@@ -1,0 +1,25 @@
+<!-- Knowledge Base View -->
+<div class="view" id="knowledgeView">
+    <div class="kb-layout">
+        <aside class="kb-categories" id="kbCategories">
+            <button type="button" class="kb-category active" data-category="all" aria-pressed="true" data-i18n="kb.allCategories">Tüm Kategoriler</button>
+            <button type="button" class="kb-category" data-category="troubleshooting" aria-pressed="false" data-i18n="kb.troubleshooting">Sorun Giderme</button>
+            <button type="button" class="kb-category" data-category="howto" aria-pressed="false" data-i18n="kb.howTo">Nasıl Yapılır</button>
+            <button type="button" class="kb-category" data-category="policy" aria-pressed="false" data-i18n="kb.policies">Politikalar</button>
+            <button type="button" class="kb-category" data-category="faq" aria-pressed="false" data-i18n="kb.faq">SSS</button>
+        </aside>
+        <div class="kb-articles">
+            <div class="kb-controls">
+                <div class="kb-search">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg >
+                    <input type="search" id="kbSearch" placeholder="Makale ara…" aria-label="Bilgi bankasında ara" data-i18n-aria="aria.articleSearch">
+                </div>
+                <button type="button" class="btn btn-primary" id="createArticleBtn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg >
+                    <span data-i18n="actions.newArticle">Yeni Makale</span>
+                </button>
+            </div>
+            <div class="articles-grid" id="articlesGrid"></div>
+        </div>
+    </div>
+</div>

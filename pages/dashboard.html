@@ -1,0 +1,105 @@
+<!-- Dashboard View -->
+<div class="view" id="dashboardView">
+    <section class="workspace-welcome" aria-labelledby="dashboardWelcome">
+        <div><h2 id="dashboardWelcome" data-i18n="dashboard.welcome">Hoş geldiniz, Administrator</h2><p id="dashboardSummary"></p></div>
+        <time class="workspace-date" id="dashboardDate"></time>
+    </section>
+    <div class="stats-grid" id="statsGrid">
+        <div class="stat-card">
+            <div class="stat-icon bg-primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg ></div>
+            <div class="stat-info"><h3 data-i18n="stats.totalTickets">Toplam Destek Talebi</h3><p class="stat-value" id="totalTicketsValue">0</p></div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon bg-cyan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg ></div>
+            <div class="stat-info"><h3 data-i18n="stats.openTickets">Açık Talepler</h3><p class="stat-value" id="openTicketsValue">0</p></div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon bg-warning"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg ></div>
+            <div class="stat-info"><h3 data-i18n="stats.inProgressTickets">İşlemde</h3><p class="stat-value" id="inProgressTicketsValue">0</p></div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon bg-success"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg ></div>
+            <div class="stat-info"><h3 data-i18n="stats.resolvedTickets">Çözülen</h3><p class="stat-value" id="resolvedTicketsValue">0</p></div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon bg-muted"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg ></div>
+            <div class="stat-info"><h3 data-i18n="stats.closedTickets">Kapalı</h3><p class="stat-value" id="closedTicketsValue">0</p></div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon bg-purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg ></div>
+            <div class="stat-info"><h3 data-i18n="stats.slaCompliance">SLA Uyumu</h3><p class="stat-value" id="slaComplianceValue">–</p><small class="dashboard-sla-scope" id="dashboardSlaScope"></small></div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon bg-orange"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg ></div>
+            <div class="stat-info"><h3 data-i18n="stats.avgResolution">Ort. Çözüm Süresi</h3><p class="stat-value" id="avgResolutionValue">0s</p></div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon bg-primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg ></div>
+            <div class="stat-info"><h3 data-i18n="stats.resolutionRate">Çözüm Oranı</h3><p class="stat-value" id="resolutionRateValue">0%</p></div>
+        </div>
+    </div>
+
+    <section class="dashboard-analytics" aria-labelledby="dashboardAnalytics">
+        <div class="analytics-heading">
+            <div><h2 data-i18n="dashboard.analytics" id="dashboardAnalytics">Talep analizi</h2><p data-i18n="dashboard.chartScope">Trend, kategori ve öncelik grafikleri seçilen dönemi gösterir.</p></div>
+            <div class="chart-period">
+                <select id="chartPeriod" aria-label="Grafik periyodu" data-i18n-aria="aria.chartPeriod">
+                    <option value="7" data-i18n="charts.last7Days">Son 7 Gün</option>
+                    <option value="30" data-i18n="charts.last30Days" selected>Son 30 Gün</option>
+                    <option value="90" data-i18n="charts.last90Days">Son 90 Gün</option>
+                </select>
+            </div>
+        </div>
+        <div class="dashboard-charts">
+        <div class="section-card chart-card">
+            <div class="card-header">
+                <h3 data-i18n="charts.weeklyTickets">Haftalık Destek Talebi Trendi</h3>
+            </div>
+            <div class="chart-container">
+                <svg id="weeklyChart" class="chart-svg" viewBox="0 0 600 250" role="img" aria-label="Destek talebi trendi" data-i18n-aria="charts.weeklyTickets"></svg >
+            </div>
+        </div>
+        <div class="section-card chart-card">
+            <div class="card-header">
+                <h3 data-i18n="charts.categoryDistribution">Kategori Dağılımı</h3>
+            </div>
+            <div class="chart-container">
+                <svg id="categoryChart" class="chart-svg" viewBox="0 0 320 260" role="img" aria-label="Kategori dağılımı pasta grafiği" data-i18n-aria="charts.categoryDistribution"></svg >
+            </div>
+            <div class="chart-legend" id="categoryLegend" hidden></div>
+        </div>
+        <div class="section-card chart-card">
+            <div class="card-header">
+                <h3 data-i18n="charts.priorityDistribution">Öncelik Dağılımı</h3>
+            </div>
+            <div class="chart-container">
+                <svg id="priorityChart" class="chart-svg" viewBox="0 0 320 260" role="img" aria-label="Öncelik dağılımı pasta grafiği" data-i18n-aria="charts.priorityDistribution"></svg >
+            </div>
+            <div class="chart-legend" id="priorityLegend" hidden></div>
+        </div>
+        </div>
+    </section>
+
+    <div class="section-card">
+        <div class="card-header">
+            <h3 id="recentTicketsHeading" data-i18n="pages.dashboard.recentTickets">Son Destek Talepleri</h3>
+            <a class="text-link" href="#tickets" data-i18n="dashboard.viewTickets">Tüm talepleri gör</a>
+        </div>
+        <div class="table-container" role="region" aria-labelledby="recentTicketsHeading" tabindex="0">
+            <table class="tickets-table ticket-list">
+                <thead>
+                    <tr>
+                        <th scope="col" data-i18n="detail.ticketId">Talep No</th>
+                        <th scope="col" data-i18n="table.subject">Konu</th>
+                        <th scope="col" data-i18n="table.requester">Talep Sahibi</th>
+                        <th scope="col" data-i18n="table.status">Durum</th>
+                        <th scope="col" data-i18n="table.priority">Öncelik</th>
+                        <th scope="col" data-i18n="table.category">Kategori</th>
+                        <th scope="col" data-i18n="table.createdAt">Oluşturulma Tarihi</th>
+                    </tr>
+                </thead>
+                <tbody id="recentTicketsBody"></tbody>
+            </table>
+        </div>
+    </div>
+</div>

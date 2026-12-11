@@ -1,0 +1,21 @@
+# Changelog
+
+## Unreleased
+
+- Added grouped navigation, Inbox triage, My Tickets, full notifications and live SLA monitoring.
+- Added assets with CSV export and maintenance history, a shared user directory and support teams connected to tickets.
+- Added incident records, service requests, a simulated approval workflow and a service catalogue.
+- Added searchable local activity history and grouped command palette results for new record types.
+- Added schema v2 migration, linked-record cleanup and validated backups for the new collections.
+
+## 1.0.0
+
+- Added ticket history, staff assignment, business-hour SLAs and in-app notifications.
+- Added date-filtered reports, staff workload, CSV export and validated JSON backups.
+- Added demo sign-in, optional remembered sessions and a collapsible navigation rail.
+- Fixed remembered sessions across tabs and verified both storage modes after a full browser restart.
+- Added reduced-motion-aware transitions for sign-in, navigation, charts and ticket activity.
+- Added a first-visit brand intro, animated product preview, interactive KPI cards and circular theme transitions.
+- Added a keyboard-accessible command palette for pages, tickets, knowledge articles and common actions.
+- Refined both themes, accessible controls, dashboard charts and ticket detail drawers.
+- Added repeatable JavaScript and Chrome regression tests.

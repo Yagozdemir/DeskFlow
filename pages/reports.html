@@ -1,0 +1,94 @@
+<!-- Reports View -->
+<div class="view" id="reportsView">
+    <div class="toolbar reports-toolbar">
+        <div class="report-period">
+            <label for="reportPeriod" class="visually-hidden" data-i18n="reports.period">Rapor dönemi</label>
+            <select id="reportPeriod" class="form-select" aria-label="Rapor dönemi" data-i18n-aria="reports.period">
+                <option value="week" data-i18n="reports.thisWeek">Bu Hafta</option>
+                <option value="month" data-i18n="reports.thisMonth">Bu Ay</option>
+                <option value="quarter" data-i18n="reports.thisQuarter">Bu Çeyrek</option>
+                <option value="year" data-i18n="reports.thisYear">Bu Yıl</option>
+                <option value="custom" data-i18n="reports.custom">Özel Aralık</option>
+            </select>
+            <input type="date" id="reportFrom" class="filter-select" aria-label="Başlangıç tarihi" data-i18n-aria="reports.from" hidden>
+            <input type="date" id="reportTo" aria-describedby="reportRangeError" class="filter-select" aria-label="Bitiş tarihi" data-i18n-aria="reports.to" hidden>
+        </div>
+        <button class="btn btn-secondary" id="exportReportBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg >
+            <span data-i18n="actions.export">Dışa Aktar</span>
+        </button>
+    </div>
+    <p id="reportRangeError" class="error-message report-range-error" role="status" data-i18n="reports.invalidRange" hidden>Tarih aralığını kontrol edin.</p>
+    <div class="reports-grid">
+        <div class="section-card report-card">
+            <div class="card-header">
+                <h3 data-i18n="reports.ticketVolume">Talep Hacmi</h3>
+            </div>
+            <div class="chart-container">
+                <svg id="volumeChart" class="chart-svg" viewBox="0 0 600 250" role="img" aria-label="Talep hacmi grafiği" data-i18n-aria="reports.ticketVolume"></svg >
+            </div>
+        </div>
+        <div class="section-card report-card">
+            <div class="card-header">
+                <h3 data-i18n="reports.slaPerformance">SLA Performansı</h3>
+            </div>
+            <div class="chart-container">
+                <svg id="slaChart" class="chart-svg" viewBox="0 0 320 260" role="img" aria-label="SLA performans grafiği" data-i18n-aria="reports.slaPerformance"></svg >
+            </div>
+            <div class="chart-legend" id="slaLegend" hidden></div>
+        </div>
+        <div class="section-card report-card">
+            <div class="card-header">
+                <h3 data-i18n="reports.resolutionTimes">Çözüm Süreleri</h3>
+            </div>
+            <div class="chart-container">
+                <svg id="resolutionChart" class="chart-svg" viewBox="0 0 600 250" role="img" aria-label="Çözüm süreleri grafiği" data-i18n-aria="reports.resolutionTimes"></svg >
+            </div>
+        </div>
+        <div class="section-card report-card">
+            <div class="card-header">
+                <h3 data-i18n="reports.teamWorkload">Ekip Yükü</h3>
+            </div>
+            <div class="chart-container">
+                <svg id="workloadChart" class="chart-svg" viewBox="0 0 600 250" role="img" aria-label="Ekip yükü grafiği" data-i18n-aria="reports.teamWorkload"></svg >
+            </div>
+            <div class="chart-legend" id="workloadLegend" hidden>
+                <span class="legend-item"><span class="legend-color workload-open"></span><span data-i18n="reports.active">Devam eden</span></span>
+                <span class="legend-item"><span class="legend-color workload-done"></span><span data-i18n="reports.completed">Tamamlanan</span></span>
+            </div>
+        </div>
+    </div>
+    <div class="section-card" id="workloadTable" hidden>
+        <div class="card-header"><h3 id="workloadHeading" data-i18n="reports.teamBreakdown">Personel Bazında Talepler</h3></div>
+        <div class="table-container" role="region" aria-labelledby="workloadHeading" tabindex="0">
+            <table class="tickets-table">
+                <thead>
+                    <tr>
+                        <th scope="col" data-i18n="table.assignedTo">Atanan Personel</th>
+                        <th scope="col" data-i18n="reports.active">Devam eden</th>
+                        <th scope="col" data-i18n="reports.completed">Tamamlanan</th>
+                    </tr>
+                </thead>
+                <tbody id="workloadBody"></tbody>
+            </table>
+        </div>
+    </div>
+    <div class="section-card">
+        <div class="card-header">
+            <h3 data-i18n="reports.detailedTable">Detaylı Tablo</h3>
+        </div>
+        <div class="table-container">
+            <table class="tickets-table">
+                <thead>
+                    <tr>
+                        <th scope="col" data-i18n="table.metric">Metrik</th>
+                        <th scope="col" data-i18n="table.value">Değer</th>
+                        <th scope="col" data-i18n="table.target">Hedef</th>
+                        <th scope="col" data-i18n="table.status">Durum</th>
+                    </tr>
+                </thead>
+                <tbody id="reportDetailsBody"></tbody>
+            </table>
+        </div>
+    </div>
+</div>

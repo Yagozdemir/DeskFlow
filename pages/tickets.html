@@ -1,0 +1,76 @@
+<!-- Tickets View -->
+<div class="view" id="ticketsView">
+    <div class="toolbar ticket-filters">
+        <div class="ticket-filter-summary">
+            <span id="ticketFilterCount" class="ticket-filter-count" aria-live="polite"></span>
+            <button type="button" class="btn-link" id="clearTicketFilters" data-i18n="filters.clear" disabled>Filtreleri temizle</button>
+        </div>
+        <input type="search" id="searchInput" class="filter-select ticket-search" data-i18n-placeholder="search.placeholder" data-i18n-aria="aria.ticketSearch" placeholder="Ara..." aria-label="Destek taleplerinde ara">
+        <label for="statusFilter" class="visually-hidden" data-i18n="filters.status">Durum filtresi</label>
+        <select id="statusFilter" class="filter-select" aria-label="Duruma göre filtrele" data-i18n-aria="filters.status">
+            <option value="all" data-i18n="filters.allStatuses">Tüm Durumlar</option>
+            <option value="open" data-i18n="status.open">Açık</option>
+            <option value="in_progress" data-i18n="status.inProgress">İşlemde</option>
+            <option value="pending" data-i18n="status.pending">Beklemede</option>
+            <option value="resolved" data-i18n="status.resolved">Çözülen</option>
+            <option value="closed" data-i18n="status.closed">Kapalı</option>
+        </select>
+        <label for="priorityFilter" class="visually-hidden" data-i18n="filters.priority">Öncelik filtresi</label>
+        <select id="priorityFilter" class="filter-select" aria-label="Önceliğe göre filtrele" data-i18n-aria="filters.priority">
+            <option value="all" data-i18n="filters.allPriorities">Tüm Öncelikler</option>
+            <option value="low" data-i18n="priority.low">Düşük</option>
+            <option value="medium" data-i18n="priority.medium">Orta</option>
+            <option value="high" data-i18n="priority.high">Yüksek</option>
+            <option value="critical" data-i18n="priority.critical">Kritik</option>
+        </select>
+        <label for="categoryFilter" class="visually-hidden" data-i18n="filters.category">Kategori filtresi</label>
+        <select id="categoryFilter" class="filter-select" aria-label="Kategoriye göre filtrele" data-i18n-aria="filters.category">
+            <option value="all" data-i18n="filters.allCategories">Tüm Kategoriler</option>
+            <option value="hardware" data-i18n="category.hardware">Donanım</option>
+            <option value="software" data-i18n="category.software">Yazılım</option>
+            <option value="network" data-i18n="category.network">Ağ</option>
+            <option value="access" data-i18n="category.access">Erişim</option>
+            <option value="other" data-i18n="category.other">Diğer</option>
+        </select>
+        <select id="assigneeFilter" class="filter-select" aria-label="Atanan personele göre filtrele" data-i18n-aria="filters.allAssignees">
+            <option value="all" data-i18n="filters.allAssignees">Tüm Personel</option>
+            <option value="unassigned" data-i18n="filters.unassigned">Atanmamış</option>
+        </select>
+        <select id="teamFilter" class="filter-select" aria-label="Destek ekibi" data-i18n-aria="desk.team"></select>
+        <label for="sortSelect" class="visually-hidden" data-i18n="filters.sort">Sıralama</label>
+        <select id="sortSelect" class="filter-select" aria-label="Sıralama seçeneği" data-i18n-aria="aria.sort">
+            <option value="date_desc" data-i18n="sort.dateDesc">En Yeni Önce</option>
+            <option value="date_asc" data-i18n="sort.dateAsc">En Eski Önce</option>
+            <option value="priority_desc" data-i18n="sort.priorityDesc">Öncelik (Yüksek → Düşük)</option>
+            <option value="priority_asc" data-i18n="sort.priorityAsc">Öncelik (Düşük → Yüksek)</option>
+            <option value="subject_asc" data-i18n="sort.subjectAsc">Konu (A-Z)</option>
+            <option value="subject_desc" data-i18n="sort.subjectDesc">Konu (Z-A)</option>
+        </select>
+    </div>
+    <div class="section-card">
+        <div class="table-container" role="region" aria-labelledby="pageTitle" tabindex="0">
+            <table class="tickets-table ticket-list">
+                <thead>
+                    <tr>
+                        <th scope="col" data-i18n="detail.ticketId">Talep No</th>
+                        <th scope="col" data-i18n="table.subject">Konu</th>
+                        <th scope="col" data-i18n="table.requester">Talep Sahibi</th>
+                        <th scope="col" data-i18n="table.assignedTo">Atanan Personel</th>
+                        <th scope="col" data-i18n="table.status">Durum</th>
+                        <th scope="col" data-i18n="table.priority">Öncelik</th>
+                        <th scope="col" data-i18n="table.category">Kategori</th>
+                        <th scope="col" data-i18n="table.createdAt">Oluşturulma Tarihi</th>
+                        <th scope="col" data-i18n="table.resolvedAt">Çözüm Tarihi</th>
+                        <th scope="col" data-i18n="table.sla">SLA</th>
+                        <th scope="col" data-i18n="table.actions">İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody id="allTicketsBody"></tbody>
+            </table>
+        </div>
+        <div class="table-footer" id="tableFooter" hidden>
+            <span class="results-info" id="resultsInfo"></span>
+            <div class="pagination" id="pagination"></div>
+        </div>
+    </div>
+</div>

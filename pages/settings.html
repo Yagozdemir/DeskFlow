@@ -1,0 +1,234 @@
+<!-- Settings View -->
+<div class="view" id="settingsView">
+    <div class="settings-layout">
+        <nav class="settings-nav" id="settingsNav">
+            <button type="button" class="settings-nav-item active" data-section="general" aria-controls="generalSection" aria-current="true" data-i18n="settings.general">Genel</button>
+            <button type="button" class="settings-nav-item" data-section="sla" aria-controls="slaSection" data-i18n="settings.sla">SLA Ayarları</button>
+            <button type="button" class="settings-nav-item" data-section="notifications" aria-controls="notificationsSection" data-i18n="settings.notifications">Bildirimler</button>
+            <button type="button" class="settings-nav-item" data-section="users" aria-controls="usersSection" data-i18n="settings.users">Kullanıcılar</button>
+            <button type="button" class="settings-nav-item" data-section="appearance" aria-controls="appearanceSection" data-i18n="settings.appearance">Görünüm</button>
+            <button type="button" class="settings-nav-item" data-section="data" aria-controls="dataSection" data-i18n="settings.data">Veri Yönetimi</button>
+        </nav>
+        <div class="settings-content">
+            <!-- General Settings -->
+            <div class="settings-section active" id="generalSection">
+                <div class="section-card">
+                    <div class="card-header">
+                        <div class="card-header-content">
+                            <h3 data-i18n="settings.companyInfo">Şirket Bilgileri</h3>
+                            <p class="section-description" data-i18n="settings.companyInfoDesc">Şirketinizin görünen adını, iletişim bilgilerini ve bölgesel ayarları yapılandırın.</p>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="companyName" data-i18n="settings.companyName">Şirket Adı</label>
+                                <input type="text" id="companyName" value="DeskFlow IT Help Desk" placeholder="Şirket adınızı girin" data-i18n-placeholder="placeholder.companyName">
+                            </div>
+                            <div class="form-group">
+                                <label for="companyEmail" data-i18n="settings.companyEmail">Destek E-posta</label>
+                                <input type="email" id="companyEmail" value="support@company.com" placeholder="destek@sirketiniz.com">
+                            </div>
+                            <div class="form-group">
+                                <label for="timezone" data-i18n="settings.timezone">Zaman Dilimi</label>
+                                <select id="timezone" class="form-select">
+                                    <option value="Europe/Istanbul" selected>Europe/Istanbul (GMT+3)</option>
+                                    <option value="UTC">UTC</option>
+                                    <option value="Europe/London">Europe/London</option>
+                                    <option value="America/New_York">America/New_York</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="dateFormat" data-i18n="settings.dateFormat">Tarih Formatı</label>
+                                <select id="dateFormat" class="form-select">
+                                    <option value="tr-TR" selected>DD.MM.YYYY</option>
+                                    <option value="en-US">MM/DD/YYYY</option>
+                                    <option value="ISO">YYYY-MM-DD</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="section-card">
+                    <div class="card-header">
+                        <div class="card-header-content">
+                            <h3 data-i18n="settings.workingHours">Çalışma Saatleri</h3>
+                            <p class="section-description" data-i18n="settings.workingHoursDesc">Haftalık çalışma takviminizi ayarlayın. Kapalı günlerde saat seçimleri devre dışı kalır.</p>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="working-hours-grid" id="workingHoursGrid"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLA Settings -->
+            <div class="settings-section" id="slaSection">
+                <div class="section-card">
+                    <div class="card-header"><h3 data-i18n="settings.slaPolicies">SLA Politikaları</h3></div>
+                    <div class="table-container">
+                        <table class="tickets-table">
+                            <thead>
+                                <tr>
+                                    <th scope="col" data-i18n="table.priority">Öncelik</th>
+                                    <th scope="col" data-i18n="settings.firstResponse">İlk Yanıt Süresi (dk)</th>
+                                    <th scope="col" data-i18n="settings.resolutionTime">Çözüm Süresi (saat)</th>
+                                    <th scope="col" data-i18n="settings.escalationTime">Çözüm Uyarısı (geçen saat)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="slaPoliciesBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Notifications Settings -->
+            <div class="settings-section" id="notificationsSection">
+                <div class="section-card">
+                    <div class="card-header"><h3 data-i18n="settings.inAppNotifications">Uygulama İçi Bildirimler</h3></div>
+                    <div class="card-body">
+                        <div class="toggle-group">
+                            <label class="wh-toggle">
+                                <input type="checkbox" id="notifyNewTicket" checked>
+                                <span class="toggle-track" aria-hidden="true"></span>
+                                <span class="toggle-caption" data-i18n="settings.notifyNewTicket">Yeni talep oluşturulduğunda</span>
+                            </label>
+                            <label class="wh-toggle">
+                                <input type="checkbox" id="notifyAssignment" checked>
+                                <span class="toggle-track" aria-hidden="true"></span>
+                                <span class="toggle-caption" data-i18n="settings.notifyAssignment">Talep atandığında</span>
+                            </label>
+                            <label class="wh-toggle">
+                                <input type="checkbox" id="notifyStatusChange" checked>
+                                <span class="toggle-track" aria-hidden="true"></span>
+                                <span class="toggle-caption" data-i18n="settings.notifyStatusChange">Durum değiştiğinde</span>
+                            </label>
+                            <label class="wh-toggle">
+                                <input type="checkbox" id="notifySlaBreach" checked>
+                                <span class="toggle-track" aria-hidden="true"></span>
+                                <span class="toggle-caption" data-i18n="settings.notifySlaBreach">SLA ihlal riski veya ihlal oluştuğunda</span>
+                            </label>
+                            <label class="wh-toggle">
+                                <input type="checkbox" id="notifyCompleted" checked>
+                                <span class="toggle-track" aria-hidden="true"></span>
+                                <span class="toggle-caption" data-i18n="settings.notifyCompleted">Talep tamamlandığında</span>
+                            </label>
+                            <label class="wh-toggle">
+                                <input type="checkbox" id="notifyDailySummary">
+                                <span class="toggle-track" aria-hidden="true"></span>
+                                <span class="toggle-caption" data-i18n="settings.notifyDailySummary">Günlük özet raporu</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Users Settings -->
+            <div class="settings-section" id="usersSection">
+                <div class="section-card">
+                    <div class="card-header">
+                        <h3 data-i18n="settings.teamMembers">Ekip Üyeleri</h3>
+                        <button class="btn btn-primary btn-sm" id="addUserBtn">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg >
+                            <span data-i18n="actions.addUser">Kullanıcı Ekle</span>
+                        </button>
+                    </div>
+                    <div class="table-container">
+                        <table class="tickets-table">
+                            <thead>
+                                <tr>
+                                    <th scope="col" data-i18n="table.name">Ad Soyad</th>
+                                    <th scope="col" data-i18n="table.email">E-posta</th>
+                                    <th scope="col" data-i18n="table.role">Rol</th>
+                                    <th scope="col" data-i18n="table.department">Departman</th>
+                                    <th scope="col" data-i18n="table.status">Durum</th>
+                                    <th scope="col" data-i18n="table.actions">İşlemler</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Appearance Settings -->
+            <div class="settings-section" id="appearanceSection">
+                <div class="section-card">
+                    <div class="card-header"><h3 data-i18n="settings.themeSettings">Tema Ayarları</h3></div>
+                    <div class="card-body">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="defaultTheme" data-i18n="settings.defaultTheme">Varsayılan Tema</label>
+                                <select id="defaultTheme" class="form-select">
+                                    <option value="light" data-i18n="theme.light">Açık</option>
+                                    <option value="dark" data-i18n="theme.dark">Koyu</option>
+                                    <option value="system" data-i18n="theme.system">Sistem</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group full-width">
+                                <label class="wh-toggle">
+                                    <input type="checkbox" id="compactMode">
+                                    <span class="toggle-track" aria-hidden="true"></span>
+                                    <span class="toggle-caption" data-i18n="settings.compactMode">Kompakt mod (daha az boşluk)</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Data Management -->
+            <div class="settings-section" id="dataSection">
+                <div class="section-card">
+                    <div class="card-header"><h3 data-i18n="settings.backupRestore">Yedekleme ve Geri Yükleme</h3></div>
+                    <div class="card-body">
+                        <div class="btn-group">
+                            <button class="btn btn-secondary" id="exportDataBtn">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg >
+                                <span data-i18n="actions.exportData">Verileri Dışa Aktar (JSON)</span>
+                            </button>
+                            <button class="btn btn-secondary" id="importDataBtn">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg >
+                                <span data-i18n="actions.importData">Verileri İçe Aktar</span>
+                            </button>
+                            <input type="file" id="importFile" accept=".json" hidden>
+                        </div>
+                    </div>
+                </div>
+                <div class="section-card">
+                    <div class="card-header"><h3 data-i18n="settings.demoData">Demo Verileri</h3></div>
+                    <div class="card-body">
+                        <div class="btn-group">
+                            <button type="button" class="btn btn-secondary" id="loadDemoDataBtn" data-i18n="actions.loadDemoData">Demo Verilerini Yükle</button>
+                        </div>
+                        <p class="desk-context" data-i18n="settings.demoDataHint">Örnek kayıtlar mevcut kayıtlarınızın yanına eklenir.</p>
+                    </div>
+                </div>
+                <div class="section-card">
+                    <div class="card-header"><h3 data-i18n="settings.dangerZone">Tehlikeli Bölge</h3></div>
+                    <div class="card-body">
+                        <div class="btn-group">
+                            <button class="btn btn-danger" id="resetDataBtn">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg >
+                                <span data-i18n="actions.resetData">Tüm Verileri Sıfırla</span>
+                            </button>
+                        </div>
+                        <p class="warning-text" data-i18n="settings.resetWarning">Bu işlem tüm destek taleplerini, ayarları ve geçmişi kalıcı olarak silecektir. Bu işlem geri alınamaz.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="settings-footer">
+                <div class="settings-footer-info" id="unsavedChangesIndicator" hidden>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg >
+                    <span data-i18n="settings.unsavedChanges">Kaydedilmemiş değişiklikleriniz var</span>
+                </div>
+                <div class="settings-footer-actions">
+                    <button class="btn btn-secondary" id="resetSettingsBtn" data-i18n="actions.resetToDefault">Varsayılana Dön</button>
+                    <button class="btn btn-primary" id="saveSettingsBtn" data-i18n="actions.saveChanges">Değişiklikleri Kaydet</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

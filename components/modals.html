@@ -1,0 +1,186 @@
+<!-- Modal for Create/Edit Ticket -->
+<div class="modal-overlay" id="ticketModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+        <div class="modal-header">
+            <h3 id="modalTitle" data-i18n="modal.newTicket">Yeni Destek Talebi Oluştur</h3>
+            <button class="modal-close" id="modalClose" aria-label="Kapat" data-i18n-aria="actions.close" data-i18n-aria="actions.close" data-i18n-aria="actions.close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg ></button>
+        </div>
+        <form class="modal-body" id="ticketForm" novalidate>
+            <input type="hidden" id="ticketCatalogId">
+            <input type="hidden" id="ticketId">
+            <div class="form-row">
+                <div class="form-group full-width">
+                    <label for="ticketSubject"><span data-i18n="form.subject">Konu</span> <span class="required">*</span></label>
+                    <input type="text" id="ticketSubject" aria-describedby="subjectError" name="subject" required maxlength="200" placeholder="Destek talebi konusu" data-i18n-placeholder="placeholder.subject">
+                    <span class="error-message" id="subjectError"></span>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="ticketRequester"><span data-i18n="form.requester">Talep Sahibi</span> <span class="required">*</span></label>
+                    <input type="text" id="ticketRequester" aria-describedby="requesterError" name="requester" required maxlength="100" placeholder="Talep eden kişi/Departman" data-i18n-placeholder="placeholder.requester">
+                    <span class="error-message" id="requesterError"></span>
+                </div>
+                <div class="form-group">
+                    <label for="ticketCategory"><span data-i18n="form.category">Kategori</span> <span class="required">*</span></label>
+                    <select id="ticketCategory" aria-describedby="categoryError" class="form-select" name="category" required>
+                        <option value="" data-i18n="form.selectCategory">Kategori seçin</option>
+                        <option value="hardware" data-i18n="category.hardware">Donanım</option>
+                        <option value="software" data-i18n="category.software">Yazılım</option>
+                        <option value="network" data-i18n="category.network">Ağ</option>
+                        <option value="access" data-i18n="category.access">Erişim</option>
+                        <option value="other" data-i18n="category.other">Diğer</option>
+                    </select>
+                    <span class="error-message" id="categoryError"></span>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="ticketPriority"><span data-i18n="form.priority">Öncelik</span> <span class="required">*</span></label>
+                    <select id="ticketPriority" aria-describedby="priorityError" class="form-select" name="priority" required>
+                        <option value="" data-i18n="form.selectPriority">Öncelik seçin</option>
+                        <option value="low" data-i18n="priority.low">Düşük</option>
+                        <option value="medium" data-i18n="priority.medium">Orta</option>
+                        <option value="high" data-i18n="priority.high">Yüksek</option>
+                        <option value="critical" data-i18n="priority.critical">Kritik</option>
+                    </select>
+                    <span class="error-message" id="priorityError"></span>
+                </div>
+                <div class="form-group">
+                    <label for="ticketStatus"><span data-i18n="form.status">Durum</span></label>
+                    <select id="ticketStatus" class="form-select" name="status">
+                        <option value="open" data-i18n="status.open">Açık</option>
+                        <option value="in_progress" data-i18n="status.inProgress">İşlemde</option>
+                        <option value="pending" data-i18n="status.pending">Beklemede</option>
+                        <option value="resolved" data-i18n="status.resolved">Çözülen</option>
+                        <option value="closed" data-i18n="status.closed">Kapalı</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="ticketDepartment" data-i18n="table.department">Departman</label>
+                    <input type="text" id="ticketDepartment" name="department" maxlength="100">
+                </div>
+                <div class="form-group">
+                    <label for="ticketAssignee"><span data-i18n="table.assignedTo">Atanan Personel</span></label>
+                    <select id="ticketAssignee" class="form-select" name="assignedTo">
+                        <option value="">-</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group full-width">
+                    <label for="ticketDescription"><span data-i18n="form.description">Açıklama</span> <span class="required">*</span></label>
+                    <textarea id="ticketDescription" aria-describedby="descriptionError" name="description" required rows="5" placeholder="Sorunun detaylı açıklaması..." data-i18n-placeholder="placeholder.description"></textarea>
+                    <span class="error-message" id="descriptionError"></span>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group"><label for="ticketAsset" data-i18n="desk.asset">IT varlığı</label><select id="ticketAsset" class="form-select"></select></div>
+                <div class="form-group"><label for="ticketTeam" data-i18n="desk.team">Destek ekibi</label><select id="ticketTeam" class="form-select"></select></div>
+                <div class="form-group"><label for="ticketRequesterRecord" data-i18n="desk.directoryUser">Talep sahibi kaydı</label><select id="ticketRequesterRecord" class="form-select"></select></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="modalCancel" data-i18n="actions.cancel">İptal</button>
+                <button type="submit" class="btn btn-primary" id="modalSubmit">
+                    <span id="submitText" data-i18n="actions.create">Oluştur</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Onay Modalı (silme / sıfırlama) -->
+<div class="modal-overlay" id="deleteModal" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+    <div class="modal modal-sm confirm-modal">
+        <div class="modal-header">
+            <h3 id="deleteModalTitle">Kaydı Sil</h3>
+            <button class="modal-close" id="deleteModalClose" aria-label="Kapat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg ></button>
+        </div>
+        <div class="modal-body">
+            <div class="confirm-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg >
+            </div>
+            <p class="confirm-message" id="deleteModalMessage">Bu kaydı silmek istediğinize emin misiniz? Bu işlem geri alınamaz.</p>
+            <p id="deleteTicketInfo" class="delete-ticket-info" hidden></p>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" id="deleteCancel" data-i18n="actions.cancel">İptal</button>
+            <button type="button" class="btn btn-danger" id="deleteConfirm" data-i18n="actions.delete">Sil</button>
+        </div>
+    </div>
+</div>
+
+<!-- Article Modal -->
+<div class="modal-overlay" id="articleModal" role="dialog" aria-modal="true" aria-labelledby="articleModalTitle">
+    <div class="modal" style="max-width: 800px;">
+        <div class="modal-header">
+            <h3 id="articleModalTitle" data-i18n="modal.newArticle">Yeni Makale Oluştur</h3>
+            <button class="modal-close" id="articleModalClose" aria-label="Kapat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg ></button>
+        </div>
+        <form class="modal-body" id="articleForm" novalidate>
+            <input type="hidden" id="articleId">
+            <div class="form-row">
+                <div class="form-group full-width">
+                    <label for="articleTitle"><span data-i18n="form.title">Başlık</span> <span class="required">*</span></label>
+                    <input type="text" id="articleTitle" aria-describedby="titleError" name="title" required maxlength="200" placeholder="Makale başlığı" data-i18n-placeholder="placeholder.articleTitle">
+                    <span class="error-message" id="titleError"></span>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="articleCategory"><span data-i18n="form.category">Kategori</span> <span class="required">*</span></label>
+                    <select id="articleCategory" aria-describedby="articleCategoryError" class="form-select" name="category" required>
+                        <option value=""><span data-i18n="form.selectCategory">Kategori seçin</span></option>
+                        <option value="troubleshooting" data-i18n="kb.troubleshooting">Sorun Giderme</option>
+                        <option value="howto" data-i18n="kb.howTo">Nasıl Yapılır</option>
+                        <option value="policy" data-i18n="kb.policies">Politikalar</option>
+                        <option value="faq" data-i18n="kb.faq">SSS</option>
+                    </select>
+                    <span class="error-message" id="articleCategoryError"></span>
+                </div>
+                <div class="form-group">
+                    <label for="articleTags"><span data-i18n="form.tags">Etiketler</span></label>
+                    <input type="text" id="articleTags" name="tags" placeholder="virgülle ayrılmış etiketler" data-i18n-placeholder="placeholder.tags">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group full-width">
+                    <label for="articleContent"><span data-i18n="form.content">İçerik</span> <span class="required">*</span></label>
+                    <textarea id="articleContent" aria-describedby="contentError" name="content" required rows="10" placeholder="Makale içeriği..." data-i18n-placeholder="placeholder.articleContent"></textarea>
+                    <span class="error-message" id="contentError"></span>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="articleStatus"><span data-i18n="form.status">Durum</span></label>
+                    <select id="articleStatus" class="form-select" name="status">
+                        <option value="draft" data-i18n="article.draft">Taslak</option>
+                        <option value="published" data-i18n="article.published">Yayınlandı</option>
+                        <option value="archived" data-i18n="article.archived">Arşivlendi</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="articleModalCancel" data-i18n="actions.cancel">İptal</button>
+                <button type="submit" class="btn btn-primary" id="articleModalSubmit">
+                    <span id="articleSubmitText" data-i18n="actions.create">Oluştur</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+<div class="modal-overlay command-overlay" id="commandPalette" role="dialog" aria-modal="true" aria-labelledby="commandTitle" inert>
+    <div class="modal command-dialog">
+        <h2 id="commandTitle" class="visually-hidden" data-i18n="command.title">Komut menüsü</h2>
+        <div class="command-input-row">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/></svg >
+            <input id="commandInput" type="text" role="combobox" autocomplete="off" spellcheck="false" aria-autocomplete="list" aria-controls="commandResults" aria-expanded="false" data-i18n-aria="command.trigger" data-i18n-placeholder="command.trigger" placeholder="Komut veya kayıt ara">
+            <button type="button" id="commandClose" class="btn btn-secondary" data-i18n-aria="actions.close">Esc</button>
+        </div>
+        <div id="commandResults" class="command-results" role="listbox" aria-labelledby="commandTitle"></div>
+        <p id="commandEmpty" class="command-empty" role="status" data-i18n="command.empty" hidden>Sonuç bulunamadı.</p>
+        <footer class="command-footer"><span><kbd>↑</kbd> <kbd>↓</kbd> <span data-i18n="command.move">Gezin</span></span><span><kbd>↵</kbd> <span data-i18n="command.run">Aç</span></span></footer>
+    </div>
+</div>
