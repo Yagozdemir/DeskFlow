@@ -1,5 +1,15 @@
 # DeskFlow
 
+## Local IT portal (v2 preview)
+
+Run `node server.cjs` with Node 26 and open http://127.0.0.1:8787/ in two tabs. Use Personel to create a ticket and IT Destek to claim and close it. Yönetici manages accounts and views workloads. Updates poll every four seconds. SQLite data lives in `%LOCALAPPDATA%\DeskFlow\portal.sqlite`. Keep the preview on loopback and use test data only. Replace demo credentials and configure production authentication before company deployment.
+
+Verification: `node --test tests/api.cjs tests/core.test.cjs` passed 18 tests. Chrome smoke test covered submission, claim, resolution, reopening and reports with a temporary database.
+
+## Original V1 demo
+
+The original interface remains at /v1. Browser data is separate from the portal. The following instructions apply to V1.
+
 DeskFlow is a frontend ITSM portfolio demo by Yağız Özdemir. It stores records in each browser profile and provides labeled sample data on the first sign-in. Sign-in, incident records and service approvals simulate service desk workflows locally. The demo has no backend, server-side multi-user sync, directory integration, automated incident detection or trusted audit trail.
 
 ![DeskFlow sign-in screen with a service desk illustration and demo credentials](docs/screenshots/login.png)
