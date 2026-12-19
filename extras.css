@@ -826,7 +826,9 @@ html:has(.tour) #root .support :is(.panorama,.metric,.df-panel,.df-account,.focu
 }
 @media(max-width:500px){.operations .day:nth-child(2):is(:hover,:focus-visible)::after{left:0;transform:none}.operations .day:nth-child(6):is(:hover,:focus-visible)::after{right:0;left:auto;transform:none}}
 
-#panel .tour-actions [data-skip]{margin-right:auto;background:none;border:none;padding:6px 2px;color:var(--df-accent);text-decoration:underline;text-underline-offset:4px;font-size:13px}
+#panel .tour-actions button{white-space:nowrap;flex:none}
+#panel .tour-actions{justify-content:flex-end;flex-wrap:wrap}
+#panel .tour-actions [data-skip]{width:auto;margin-right:auto;background:none;border:none;padding:6px 2px;color:var(--df-accent);text-decoration:underline;text-underline-offset:4px;font-size:13px}
 #panel .tour-actions [data-skip]:hover{color:var(--ink)}
 @media(max-width:380px){
  #panel .tour-card{padding:14px}
@@ -963,3 +965,443 @@ html body #root #df-helper .ask-review :is(input,select,textarea){width:100%;min
 #df-helper .ask-review>div{position:sticky;bottom:-16px;background:var(--chat-bg);padding:10px 0;border-top:1px solid var(--chat-line)}
 #df-helper .ask-review{scroll-padding-bottom:72px}
 @media(max-width:849px){#root .staff #ask-window:has(.ask-review){height:min(680px,calc(100dvh - 107px))}}
+
+/* Skyline and flight */
+.sky-depth,.sky-depth>*{position:absolute;inset:0;pointer-events:none}
+.sky-depth{z-index:-2;overflow:hidden;contain:paint}
+.sky-depth .sky-range,.sky-depth .sky-world{transition:translate .7s cubic-bezier(.15,.7,.22,1);will-change:translate}
+.sky-lights i,.forest-lights i{position:absolute;display:block;width:3px;height:3px;background:#fff;border-radius:50%;box-shadow:0 0 7px 2px #bcfaff99}
+.sky-lights i:before,.sky-lights i:after{content:"";position:absolute;width:14px;height:1px;top:1px;left:-5px;background:linear-gradient(90deg,transparent,white,transparent)}
+.sky-lights i:after{rotate:90deg}
+.forest-lights i{box-shadow:0 0 9px 2px #02bdffbb;background:#76fcff}
+#root .sky-depth .sky-route{width:100%;height:100%;fill:none;stroke:#84efff66;stroke-width:1.4}
+.sky-route path:last-child{stroke:white;stroke-dasharray:.03 .97;filter:drop-shadow(0 0 4px #00eaff)}
+@keyframes gleamStar{0%,100%{opacity:.23;transform:scale(.56)}46%{opacity:.94;transform:scale(1)}}
+@keyframes riseMote{0%{opacity:0;transform:translate3d(0,5px,0)}45%{opacity:.86}100%{opacity:0;transform:translate3d(38px,-46px,0)}}
+@keyframes planetArrival{from{opacity:.3;transform:translate3d(-6%,-9%,0) scale(1.46) rotate(-7deg)}}
+@keyframes forestArrival{from{transform:translate3d(0,24%,0) scale(1.18)}}
+@keyframes orbitDrift{50%{transform:translate3d(0,-1.45%,0) rotate(1.35deg)}}
+@keyframes trailIn{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes trailRun{0%{stroke-dashoffset:.06;opacity:0}10%{opacity:1}62%,100%{stroke-dashoffset:-.98;opacity:0}}
+@keyframes loginUnveil{from{opacity:0;transform:translate3d(22px,10px,0) scale(.97)}}
+@keyframes ignite{0%,100%{opacity:0;transform:scale(.65)}48%{opacity:.85;transform:scale(1)}}
+@keyframes launchPilot{
+ 0%{transform:translate3d(-65vw,16vh,0) rotate(39deg) scale(.28)}
+ 48%{transform:translate3d(-30vw,2vh,0) rotate(-5deg) scale(.58)}
+ 71%{transform:translate3d(-18vw,6vh,0) rotate(20deg) scale(.86)}
+ 90%{transform:translate3d(-40%,-56%,0) rotate(5deg) scale(1.04)}
+ 100%{transform:translate3d(-50%,-50%,0)}
+}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.quiet-motion) .sky-lights i{animation-name:gleamStar;animation-duration:4.3s;animation-iteration-count:infinite}
+ html:not(.quiet-motion) .forest-lights i{animation-name:riseMote;animation-iteration-count:infinite}
+ html:not(.quiet-motion) .sky-world{animation:orbitDrift 14s ease-in-out infinite}
+ html:not(.quiet-motion) .launch .sky-world{animation:planetArrival 1.9s cubic-bezier(.15,.65,.2,1) backwards,orbitDrift 14s 1.9s ease-in-out infinite}
+ html:not(.quiet-motion) .launch .sky-range{animation:forestArrival 1.55s cubic-bezier(.17,.72,.25,1) backwards}
+ html:not(.quiet-motion) .launch .sky-route path:first-child{stroke-dasharray:1;animation:trailIn 1.45s .1s ease-in-out backwards}
+ html:not(.quiet-motion) .sky-route path:last-child{animation:trailRun 6s 2.3s ease-in-out infinite backwards}
+ html:not(.quiet-motion) #root .launch .pilot{animation:launchPilot 1.78s cubic-bezier(.29,.49,.42,1) backwards}
+ html:not(.quiet-motion) #root .night-login #signin{animation:loginUnveil .68s ease-out backwards}
+ html:not(.quiet-motion) #root .night-login .roles button{animation:loginUnveil .45s .25s backwards}
+ html:not(.quiet-motion) #root .night-login .roles button:nth-child(2){animation-delay:.32s}
+ html:not(.quiet-motion) #root .night-login .roles button:nth-child(3){animation-delay:.39s}
+}
+html.quiet-motion .sky-depth *{animation:none!important;translate:none!important}
+html.quiet-motion .sky-route path:last-child{opacity:0}
+html #root .night-login{background:#061728}
+html #root .night-login:after{background:linear-gradient(0deg,#031122f5,#051a31b5 20%,transparent 45%),linear-gradient(90deg,transparent 44%,#07172f66 73%,#04112699)}
+html[data-theme=light] #root .night-login:after{background:linear-gradient(0deg,#f8fcff 2%,#e6f6ffed 23%,#e6fcff12 55%),linear-gradient(90deg,#e6fcff24,#f8fdff91)}
+html[data-theme=light] #root .night-login .sky-range{opacity:.87}
+html #root .night-login #signin{
+ background:linear-gradient(135deg,#123550fa,#0a2139f7 43%,#07192dfc) padding-box,
+ linear-gradient(145deg,#a3efffb3,#315a7a 40%,#16334e 72%,#64e9ff66) border-box;
+ border:1px solid transparent;
+ box-shadow:inset 0 1px 0 #ffffff0e,0 32px 95px #000d21a3;
+ border-radius:28px;max-width:100%;
+}
+html[data-theme=light] #root .night-login #signin{background:linear-gradient(140deg,#ffffff,#f6fbfffa);border-color:#fff;box-shadow:0 32px 76px #003a6430}
+html #root .night-login #signin:before{display:none}
+html #root .night-login #signin input{background:#05162bb3;border-color:#355571;color:#f3faff;transition:border-color .2s,box-shadow .2s}
+html #root .night-login #signin input::placeholder{color:#9eb9ce}
+html[data-theme=light] #root .night-login #signin input{background:#fff;color:#062941;border-color:#bfd7e7}
+html[data-theme=light] #root .night-login #signin input::placeholder{color:#48667c}
+html #root .night-login #signin input:focus-visible{border-color:var(--df-accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--df-accent) 15%,transparent)}
+#root .night-login #signin .field:focus-within>span{transform:scale(1.12)}
+#root .night-login #signin :is(.field>span,.login-lock svg){transition:transform .25s}
+#root .night-login #signin:focus-within .login-lock svg{transform:rotate(-10deg) scale(1.08)}
+html #root .night-login #signin .roles button{background:#122f49;color:#e9f7ff;border-color:#315370;border-radius:15px;gap:8px;padding:13px 3px;font-weight:600}
+html[data-theme=light] #root .night-login #signin .roles button{color:#074d70;background:#edf7ff;border-color:#c7e5f5}
+html body #root .night-login #signin .roles button:hover{border-color:var(--df-accent);background:color-mix(in srgb,var(--df-accent) 10%,transparent)}
+html[data-theme=dark] #root #signin :is(p,.divider){color:#afc9dd}
+html[data-theme=dark] #root .night-login :is(#theme-toggle,#motion-switch,.language-switch){background:#071c32de;border-color:#81e7ff52}
+html #root .night-login .sky-tools>button{backdrop-filter:none}
+#root .night-story .story-tag{letter-spacing:.19em;font-weight:700}
+#root .night-story h2{font-family:"Segoe UI Variable Display","Segoe UI",sans-serif;font-weight:750;letter-spacing:-.052em;line-height:1.07}
+#root .night-story p{max-width:40ch}
+html[data-theme=light] #root .night-story p{color:#1b4663}
+html[data-theme=dark] #root .night-login .primary,html[data-theme=dark] #root .support .primary{background:linear-gradient(120deg,#2ed4ff,#84fcff);color:#00243d;font-weight:700}
+html[data-theme=light] #root .night-login .primary,html[data-theme=light] #root .support .primary{background:linear-gradient(115deg,#007ba8,#005887);color:white;font-weight:650}
+@media(min-width:850px) and (max-height:760px){
+ #root .night-login #signin{padding:23px 30px}
+ #root .night-login #signin .roles button{padding-block:8px}
+ #root .night-login{padding-top:80px;padding-bottom:22px}
+ #root .night-story h2{font-size:clamp(38px,4vw,59px)}
+}
+@media(max-width:849px){
+ html #root .night-login:after{background:linear-gradient(0deg,#041528 0%,#06152d9e 50%,transparent 85%)}
+ html[data-theme=light] #root .night-login:after{background:linear-gradient(0deg,#f8fcff 0%,#e2f6ffcf 48%,transparent 90%)}
+ #root .night-login #signin .login-lock{float:right;margin:0 0 5px 8px;width:40px;height:40px}
+ #root .night-login #signin .roles button{padding:11px 2px}
+ #root .night-login #signin h1{font-size:27px}
+ #root .night-login #signin p{font-size:13px;margin-bottom:16px}
+ #root .night-login #signin .divider{margin:18px 0 12px}
+ #root .night-login #signin label{margin-bottom:12px}
+ #root .night-login #signin input{font-size:16px}
+}
+
+/* Portal colour system */
+html[data-theme=dark] {--base:#061728;--card:#0c263c;--rail:#081e32;--rim:#20435d;--copy:#eefaff;--subtle:#acc8dd;--accent:#57e2ff;--wash:#10344f;--shadow:#000d1a24;--df-accent:#57e2ff;--df-dock:#081d31;--df-highlight:#113951;--flow-border:#204760;--flow-soft:#10344f;--flow-accent:#70eaff}
+html[data-theme=light]{--base:#f3f9ff;--card:#fff;--rail:#fcfeff;--rim:#d3e4f0;--copy:#09263f;--subtle:#405f74;--accent:#006c96;--wash:#e4f6ff;--shadow:#1445750b;--df-accent:#006c96;--df-highlight:#e4f6ff;--flow-border:#cbe3f2;--flow-soft:#e8f8ff;--flow-accent:#00688e}
+html body,html body #root .support{--surface:var(--card);--line:var(--rim);--muted:var(--subtle);--ink:var(--copy);color:var(--copy);background:var(--base)}
+html body #root .support aside{background:var(--rail);border-color:var(--rim);box-shadow:0 0 24px var(--shadow)}
+html body #root .support aside :is(nav,.rail-links) button{background:transparent;color:var(--subtle);font-weight:550;letter-spacing:-.012em}
+html body #root .support aside nav button.current{background:var(--wash);color:var(--accent);box-shadow:inset 3px 0 var(--accent)}
+html body #root .support aside nav button small{background:var(--base);color:var(--subtle);font-size:12px;min-width:22px;border-radius:7px;text-align:center;font-variant-numeric:tabular-nums}
+html body #root .support aside nav .current small{color:var(--accent)}
+html body #root .support aside :is(nav,.rail-links) button:not(.current):hover{background:var(--wash);color:var(--copy)}
+#root .support aside nav button>svg{transition:transform .24s}
+#root .support aside nav button:hover>svg{transform:translateX(2px) scale(1.1)}
+html body #root .support :is(.rail-help,.head-tools>button,.profile button){color:var(--subtle);background:transparent}
+html body #root .support :is(.rail-help,.head-tools>button,.profile button):hover{color:var(--accent);background:var(--wash)}
+html body #root .support .head-tools>button:is(#theme-toggle,#workspace-motion){background:var(--card);border:1px solid var(--rim);color:var(--accent)}
+html body #root .support .head-tools>button:is(#theme-toggle,#workspace-motion):hover{border-color:var(--accent);transform:translateY(-2px)}
+html body #root .support .language-switch{background:var(--card);border-color:var(--rim)}
+#root .support .brand{letter-spacing:-.05em}
+html #root .support .rail-tips{background:radial-gradient(ellipse at 98% 0%,color-mix(in srgb,var(--accent) 18%,transparent),transparent 71%),var(--card);border-color:var(--rim);box-shadow:0 7px 20px var(--shadow)}
+html body #root .support .rail-tips :is(.tip-controls button,.tip-top button){background:transparent;color:var(--accent)}
+html body #root .support .rail-tips .next-tip{background:var(--wash)}
+html #root .support .profile .avatar{background:var(--wash);color:var(--accent);border:1px solid var(--rim)}
+#root .support .content>header{margin-bottom:14px;gap:8px}
+html body #root .support .panorama{border-radius:20px;border-color:var(--rim);box-shadow:0 9px 27px var(--shadow)}
+html[data-theme=dark] #root .support .panorama:before{background:linear-gradient(90deg,#06172afc,#071c34ce 31%,transparent 66%,#03132855)}
+html[data-theme=light] #root .support .panorama:before{background:linear-gradient(90deg,#fff 0%,#f6fdfffa 26%,#e0f5ff33 64%,#c9f4ff30)}
+html[data-theme=light] #root .support .panorama .sky-depth{opacity:.87}
+html #root .support .panorama h1{font-family:"Segoe UI Variable Display","Segoe UI",sans-serif;font-weight:730}
+html body #root .support .panorama>div:not(.sky-depth){z-index:0}
+html body #root .support .panorama>.sky-depth{max-width:none;display:block;z-index:-2}
+html #root .support .panorama .demo-toggle{background:var(--card);color:var(--copy);border:1px solid var(--rim)}
+html body #root .support .category-tile{background:linear-gradient(138deg,color-mix(in srgb,var(--tile) 9%,var(--card)),var(--card) 68%);border:1px solid var(--rim);box-shadow:0 5px 17px var(--shadow)}
+.category-tile{--tile:#00c2ff}.category-tile.c1{--tile:#608bff}.category-tile.c2{--tile:#05dfeb}.category-tile.c3{--tile:#568eff}.category-tile.c4{--tile:#00c6d5}
+#root .category-tile.c1 .cat-art{filter:hue-rotate(17deg)}
+#root .category-tile.c2 .cat-art{filter:hue-rotate(-14deg)}
+#root .category-tile.c3 .cat-art{filter:hue-rotate(12deg)}
+#root .category-tile.c4 .cat-art{filter:hue-rotate(-8deg)}
+html #root .support .home-grid .category-tile small{color:var(--subtle)}
+html body #root .support .home-grid .category-tile:is(:hover,:focus-visible){border-color:var(--accent);box-shadow:0 10px 24px color-mix(in srgb,var(--tile) 12%,transparent)}
+html body #root .support .category-tile .tile-arrow{color:var(--accent);background:var(--wash)}
+html #root .support .tools select,html #root .support #search{background-color:var(--card);border-color:var(--rim);color:var(--copy)}
+html #root .support #search::placeholder{color:var(--subtle)}
+html #root .support :is(.tools select,#search):focus-visible{border-color:var(--accent);outline:2px solid var(--accent);outline-offset:2px}
+#root .queue-title h2{font-size:21px;letter-spacing:-.035em}
+html #root .support .ticket-item,html #root .support #list>.row,html #root .support .focus-ticket{background:var(--card);border:1px solid var(--rim);border-radius:16px;box-shadow:0 5px 15px var(--shadow);transition:box-shadow .24s,border-color .24s,transform .24s}
+html body #root .support .ticket-item .row{background:none;color:var(--copy);box-shadow:none;border:none;transform:none}
+html #root .support .ticket-item .subject small{color:var(--subtle)}
+html #root .support .ticket-item:has(.unread){border-inline-start:3px solid var(--accent)}
+html body #root .support .ticket-item .take{align-self:center;margin:0 16px 0 0;font-size:13px;min-height:40px;border:1px solid var(--rim);background:var(--wash);color:var(--accent)}
+html body #root .support .ticket-item .take:hover{background:var(--accent);color:var(--df-on-accent)}
+html #root .support .ticket-item:is(:hover,:focus-within),html #root .support .focus-ticket:hover{transform:translateY(-2px);border-color:var(--accent);box-shadow:0 8px 24px var(--shadow)}
+html body #root .support #list .empty{border:1px solid var(--rim);background:radial-gradient(ellipse at 35% 80%,var(--wash),transparent 65%),var(--card);box-shadow:0 5px 17px var(--shadow)}
+html body #root .support #list .empty :is(h3,strong){color:var(--copy)}
+html body #root .support #list .empty p{color:var(--subtle)}
+html #root #df-helper{--chat-bg:var(--card);--chat-line:var(--rim);--bubble:var(--wash)}
+#df-helper .ask-launch[aria-expanded=true]{box-shadow:0 0 0 3px var(--accent)}
+#df-helper .ask-launch:after{position:absolute;content:"";width:12px;height:12px;bottom:1px;right:2px;background:#4cf3d7;border:3px solid var(--base);border-radius:50%}
+html #root .support .mobile-dock{background:var(--rail);border-color:var(--rim)}
+html #root .support .content{min-width:0}
+html #root .support .content :is(.ticket-item,.row,.subject,.tools,.queue-title){min-width:0}
+html #root .support .content #list{scroll-margin-top:15px}
+@media(max-width:760px){
+ html body #root .support .ticket-item .take{border-radius:12px;width:calc(100% - 24px);margin:0 12px 12px}
+ #root .support .content>header{margin-bottom:8px}
+ #root .support .category-tile{padding:13px}
+ html #root .support .panorama:before{background:linear-gradient(90deg,#061728fa 0%,#061728ce 52%,transparent)}
+ html[data-theme=light] #root .support .panorama:before{background:linear-gradient(90deg,#fffffff7 0%,#f6fdfff5 54%,transparent)}
+ html #root .support .panorama h1{overflow-wrap:anywhere}
+}
+@media(min-width:850px) and (max-width:1120px){html #root .support .home-grid{grid-template-columns:repeat(6,1fr);gap:10px}html #root .support .home-grid .category-tile{grid-column:span 2;padding:14px;min-height:136px}html #root .support .home-grid .category-tile:nth-child(n+4){grid-column:span 3}html #root .support .home-grid .cat-art{width:74px}}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.quiet-motion) #root button:active:not(:disabled){scale:.975}
+ html:not(.quiet-motion) #root .support .head-tools button:is(:hover,:focus-visible)>svg{transform:rotate(-8deg)}
+ #root .head-tools svg{transition:transform .26s}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* Operations data surfaces */
+#root .operations :is(.df-admin,.metrics,.charts){
+  --ops-card:#0c263c; --ops-edge:#20435d; --ops-key:#57e2ff;
+  --ops-soft:#10334e; --ops-muted:#b3cbdd; --ops-shadow:#000d1a22;
+  font-variant-numeric:tabular-nums;
+}
+html[data-theme=light] #root .operations :is(.df-admin,.metrics,.charts){
+  --ops-card:#fff; --ops-edge:#d6e6f2; --ops-key:#006e9b;
+  --ops-soft:#ebf7ff; --ops-muted:#426078; --ops-shadow:#1445750b;
+}
+#root .operations :is(.charts .chart,.metrics .metric,.df-admin.df-panel,.df-admin .df-panel){
+  background:var(--ops-card); border:1px solid var(--ops-edge);
+  box-shadow:0 6px 18px var(--ops-shadow); border-radius:18px;
+}
+#root .operations .metrics .metric{gap:4px; min-width:0; border-radius:16px}
+#root .operations .metrics .metric strong{letter-spacing:-.04em; line-height:1.12}
+#root .operations .metrics .metric b{letter-spacing:-.012em; line-height:1.25}
+#root .operations .metrics .metric[aria-pressed=true]{
+  background:linear-gradient(120deg,var(--ops-soft),var(--ops-card));
+  border-color:var(--ops-key);box-shadow:0 6px 24px color-mix(in srgb,var(--ops-key) 11%,transparent)
+}
+#root .operations .metrics .metric[aria-pressed=true]:after{left:12px;background:var(--ops-key);width:32px}
+#root .operations .metrics .metric[aria-pressed=true] strong{color:var(--ops-key)}
+#root .operations .df-admin .df-account{margin-inline:-8px;padding:15px 8px;gap:10px;overflow-wrap:anywhere}
+#root .operations .df-admin .df-identity>div{min-width:0;line-height:1.5}
+#root .operations .df-admin .df-role{border-radius:20px; font-weight:600}
+#root .operations .df-admin .df-avatar{border:1px solid color-mix(in srgb,currentColor 20%,transparent)}
+#root .operations .df-admin .df-managed .report-link{
+  min-height:38px; border-radius:10px; background:var(--ops-soft);color:var(--ops-key);border:1px solid var(--ops-edge)
+}
+#root .operations .df-admin .df-dates input{margin:0;min-height:42px}
+#root .operations .df-admin .df-dates label{color:var(--ops-muted)}
+#root .operations .df-admin .df-dates .report-link{min-height:42px}
+#root .operations .df-admin .df-overview{
+  background:linear-gradient(110deg,var(--ops-soft),var(--ops-card));gap:18px 12px
+}
+#root .operations .df-admin .df-overview>div{min-width:0;align-content:start;line-height:1.3}
+#root .operations .df-admin .df-overview svg{color:var(--ops-key)}
+#root .operations .df-admin .df-overview strong{font-size:clamp(24px,2.3vw,36px);letter-spacing:-.045em}
+#root .operations .df-admin .df-report-kpis strong{color:var(--ops-key)}
+#root .operations .df-admin .df-report-kpis .report-link{max-width:100%}
+#root .operations .df-admin .df-track{background:var(--ops-soft);height:7px}
+#root .operations .df-admin .df-track>span{background:var(--ops-key)}
+#root .operations .df-admin .df-track>span+span{background:#249acc}
+#root .operations .df-admin .df-report p{font-size:13px;line-height:1.6}
+#root .operations .charts .chart-title{flex-wrap:wrap}
+#root .operations .charts .chart-title small{padding:4px 8px;background:var(--ops-soft);border-radius:8px;color:var(--ops-muted)}
+#root .operations .charts .keys span{min-height:25px}
+#root .operations .charts .ring strong{letter-spacing:-.045em;font-size:clamp(22px,2vw,32px)}
+#root .operations .charts .no-data{padding:8px 12px;background:var(--ops-card);color:var(--ops-muted);border-radius:10px}
+#root .operations .charts .legend{flex-wrap:wrap}
+#root .operations :is(.df-admin,.charts,.metrics) :focus-visible{outline:2px solid var(--ops-key);outline-offset:3px}
+@media(min-width:1231px){
+ #root .operations .metrics .metric[aria-pressed=true]:after{left:20px;width:46px}
+}
+@media(max-width:600px){
+ #root .operations :is(.charts .chart,.metrics .metric,.df-admin.df-panel,.df-admin .df-panel){border-radius:14px}
+ #root .operations .df-admin :is(.df-report-kpis,.df-report){gap:12px}
+ #root .operations .df-admin :is(.df-dates,.df-overview,.df-report-kpis){margin-bottom:12px}
+ #root .operations .df-admin .df-dates .report-link{width:100%}
+ #root .operations .charts .distribution{gap:14px;min-height:auto}
+ #root .operations .charts .keys{gap:6px}
+}
+@media(hover:hover){
+ #root .operations .df-admin .df-account:is(:hover,:focus-within){background:var(--ops-soft)}
+ #root .operations :is(.df-admin .df-managed .report-link,.metrics .metric,.charts .chart,.df-admin .df-report-kpis .df-panel):hover{border-color:var(--ops-key)}
+}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.quiet-motion) #root .operations .metrics .metric>span{transition:transform .32s cubic-bezier(.22,.7,.35,1.4)}
+ html:not(.quiet-motion) #root .operations .metrics .metric:is(:hover,:focus-visible)>span{transform:rotate(-4deg) scale(1.08)}
+ html:not(.quiet-motion) #root .operations .charts .ring .series{transition:stroke-width .24s}
+ html:not(.quiet-motion) #root .operations .charts .ring .series:hover{stroke-width:16px}
+}
+
+/* Dialog surfaces, forms and conversation states */
+#panel {
+  --pane:#061728; --lift:#0c263c; --rim:#20445e; --action:#57e2ff;
+  --body-ink:#effaff; --secondary:#a4c4da; --focus-wash:#57e2ff22;
+  --note-ink:#ffdb96; --note-bg:#332a20;
+}
+html[data-theme=light] #panel {
+  --pane:#fff; --lift:#f3f9ff; --rim:#cfdfed; --action:#006e9b;
+  --body-ink:#09223a; --secondary:#425e74; --focus-wash:#007ea719;
+  --note-ink:#774200; --note-bg:#fff7e6;
+}
+html body:has(.support) #panel:not(.tour) {
+  --ink:var(--body-ink); --muted:var(--secondary); --line:var(--rim);
+  color:var(--ink); background:var(--pane); border-color:var(--rim);
+  scrollbar-color:var(--rim) var(--pane); scrollbar-width:thin;
+  overscroll-behavior:contain; scroll-padding-block:86px 100px;
+}
+#panel:not(.tour)::backdrop {background:#010e20a8;backdrop-filter:blur(4px)}
+html body #panel:not(.tour)>header {
+  color:var(--body-ink); background:var(--pane); border-bottom:1px solid var(--rim);
+  letter-spacing:-.025em; gap:10px;
+}
+#panel>header strong {display:flex;align-items:center;flex-wrap:wrap;gap:9px;min-width:0}
+#panel>header strong:before {content:'';height:19px;width:4px;border-radius:4px;background:var(--action)}
+#panel [data-do=dismiss]:not([data-skip]) {width:40px;height:40px;padding:0;border-radius:50%;flex:none}
+#panel>h2 {line-height:1.18;text-wrap:balance;font-size:clamp(21px,3vw,27px)}
+#panel :is(.description,.copy,.history p,.feed-entry,p.hint,.tour-card p){line-height:1.55}
+html body #panel :is(.description,.hint,.ticket-context,.owner,.solution,.audio-card,.tour-card,.feed-entry,#thread article) {
+  background:var(--lift);color:var(--body-ink);border:1px solid var(--rim)
+}
+html body #panel :is(.ticket-context,.solution,.hint){border-inline-start:3px solid var(--action)}
+#panel .facts {grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding:8px 4px}
+#panel .facts dt {font-weight:550;letter-spacing:.02em}
+#panel .facts dd {line-height:1.35}
+#panel summary {cursor:pointer;min-height:40px;line-height:1.6}
+#panel details {border-bottom:1px solid var(--rim);padding-bottom:5px}
+#panel #thread article {border-radius:4px 16px 16px}
+html body:has(.support) #panel #thread article.note,html body #panel #private-area {
+  background:var(--note-bg);border-inline-start:3px solid var(--note-ink);color:var(--note-ink)
+}
+html body #panel #private-area strong,html body #panel #thread .note small {color:var(--note-ink)}
+html body #panel .switches {display:flex;background:var(--lift);border:1px solid var(--rim);padding:4px;border-radius:15px}
+html body #panel .switches button {flex:1;min-width:0;white-space:normal;background:transparent;border:0;line-height:1.3}
+html body #panel .switches button[aria-pressed=true] {background:var(--pane);color:var(--action);box-shadow:inset 0 0 0 1px var(--rim),0 2px 8px #041b3010}
+html body #panel .switches [data-note="1"][aria-pressed=true] {background:var(--note-bg);color:var(--note-ink)}
+#panel #activity .feed-entry {padding:14px 16px;margin-block:9px;gap:3px;transition:border-color .2s,transform .2s}
+#panel #activity .feed-entry.unread {border-inline-start:4px solid var(--action)}
+#panel #activity .feed-entry:hover {border-color:var(--action);transform:translateY(-2px)}
+#panel .audio-line {gap:10px}
+#panel .audio-line h2 {font-size:18px}
+html body:has(.support) #panel :is(#create,form,.finder-label,.audio-card) :is(input:not([type=radio],[type=checkbox],[type=file],[type=range]),textarea,select) {
+  color:var(--body-ink);background:var(--pane);border:1px solid var(--rim);border-radius:12px;
+  transition:border-color .2s,box-shadow .2s;min-width:0;max-width:100%
+}
+#panel :is(input,textarea,select,button,summary):focus-visible {outline:2px solid var(--action);outline-offset:3px;box-shadow:0 0 0 5px var(--focus-wash)}
+html body #panel #create .ticket-side,html body #panel .choice-body {
+  background:radial-gradient(ellipse at 25% 0%,var(--focus-wash),transparent 70%),var(--lift)
+}
+html body #panel:has(#create),html body #panel:has(#create)>header,
+html body #panel #create,html body #panel #create .ticket-input,
+html body #panel #create footer {background:var(--pane);border-color:var(--rim)}
+#panel #create footer .primary {margin-inline-start:auto}
+#panel #create footer .draft-chip:not([hidden]) {
+  display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--ink)
+}
+#panel #create footer .draft-chip svg {
+  width:21px;height:21px;padding:4px;border-radius:50%;background:var(--focus-wash);color:var(--action)
+}
+@media(max-width:360px){
+  #panel .tour-card .tour-actions {gap:5px}
+  #panel .tour-card .tour-actions button:not([data-skip]) {padding-inline:8px;min-width:56px}
+}
+html body #panel #create #df-zone {background:var(--lift);color:var(--action);border-color:var(--action)}
+html body #panel #create #df-zone:is(:hover,.df-drag){background:var(--focus-wash);box-shadow:0 0 0 3px var(--focus-wash)}
+#panel .tour-card {padding:18px}
+#panel .tour-meter {background:var(--rim)}
+#panel .tour-meter i {background:var(--action)}
+@media (max-width:480px){
+  html body #panel:not(.tour):not(:has(.choice-body,#create)){padding-inline:16px;padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+  #panel .switches button {font-size:12px;padding-inline:4px}
+  #panel .audio-card {padding:14px}
+  #panel .audio-symbol {display:none}
+  #panel #create .ticket-side {gap:9px;padding-inline:14px}
+  #panel #create .edit-category {width:min(34%,116px);white-space:normal;line-height:1.35}
+  #panel #create footer {gap:6px;flex-wrap:wrap;padding:9px 0 calc(10px + env(safe-area-inset-bottom))}
+  #panel #create footer .primary {width:100%;min-height:44px}
+  #panel #create footer small {max-width:100%}
+  #panel #create footer .draft-chip {margin-inline:auto}
+
+}
+@media(max-height:540px){#panel #create footer{position:static}}
+@media(prefers-reduced-motion:no-preference){
+  html:not(.quiet-motion) #panel:not(.tour)::backdrop {animation:df-panel-dim .2s ease-out}
+  html:not(.quiet-motion) #panel [data-do=dismiss]:not([data-skip]) svg {transition:transform .23s}
+  html:not(.quiet-motion) #panel [data-do=dismiss]:not([data-skip]):hover svg {transform:rotate(90deg)}
+  html:not(.quiet-motion) #panel :is(.track li.reached:before,.tour-meter i){transform-origin:left;animation:df-line-in .4s ease-out}
+  html:not(.quiet-motion) #panel details[open]>:not(summary){animation:df-expand .22s ease-out}
+}
+@keyframes df-panel-dim {from{opacity:0}}
+@keyframes df-line-in {from{transform:scaleX(.1)}}
+@keyframes df-expand {from{opacity:0;transform:translateY(-5px)}}
+
+/* Global ticket search */
+html body:has(.support) #panel[open]:has(#ticket-find){
+ position:fixed;inset:0; margin:auto; width:min(700px,calc(100% - 24px));height:fit-content;
+ max-height:min(78dvh,720px); max-width:none; padding:0; overflow:hidden;
+ display:flex; flex-direction:column; border:1px solid var(--rim);border-radius:24px;
+ box-shadow:0 30px 110px #000d21a6;animation:find-open .26s cubic-bezier(.15,.8,.24,1) both;
+}
+html #panel:has(#ticket-find)::backdrop{background:#010e22ad;backdrop-filter:blur(7px)}
+html body #panel:has(#ticket-find)>header{position:static;padding:0;margin:0;height:0;min-height:0;border:0;display:block;overflow:visible;z-index:1}
+#panel:has(#ticket-find)>header strong{display:none}
+#panel:has(#ticket-find)>header [data-do]{position:absolute;top:17px;right:18px;height:34px;width:34px;border-radius:11px}
+html body #panel label.finder-label{position:relative;margin:0;display:flex;gap:12px;align-items:center;flex:none;padding:0 64px 0 22px;height:70px;box-shadow:inset 0 -1px var(--rim)}
+#panel .finder-label>svg{flex:none;width:23px;height:23px;color:var(--action)}
+html body:has(.support) #panel[open] .finder-label input#ticket-find[type=search]{width:100%;height:100%;padding:0;margin:0;min-width:0;color:var(--body-ink);background:none;border:0;border-radius:0;outline:none!important;box-shadow:none;font-size:18px;font-weight:500}
+html body #panel .finder-label:focus-within{box-shadow:inset 0 -2px var(--action)}
+#panel .lookup-tools{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:14px 20px;flex-wrap:wrap}
+#panel .finder-tabs{display:flex;gap:5px}
+html body #panel .finder-tabs button{border:1px solid transparent;background:transparent;color:var(--secondary);font-size:13px;border-radius:10px;min-height:35px;padding:7px 13px}
+html body #panel .finder-tabs button:hover{background:var(--lift)}
+html body:has(.support) #panel .finder-tabs button[aria-pressed=true]{background:color-mix(in srgb,var(--action) 13%,var(--pane));color:var(--action);border-color:color-mix(in srgb,var(--action) 32%,transparent)}
+#panel #match-count{margin:0;color:var(--secondary);font-size:13px}
+#panel #matches{padding:0 12px 12px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;min-height:0;scroll-padding:6px}
+html body #panel #matches .lookup-row{display:grid;align-items:center;width:100%;grid-template-columns:38px minmax(0,1fr) auto 18px;gap:12px;text-align:left;padding:12px;border:1px solid transparent;border-radius:14px;background:transparent;color:var(--body-ink);font-weight:500}
+#panel .lookup-row .subject{grid-column:2;grid-row:1;min-width:0}
+#panel .lookup-row .subject :is(strong,small){display:block;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+#panel .lookup-row .subject strong{font-size:15px}
+#panel .lookup-row small{font-size:12px;color:var(--secondary);margin-top:3px}
+#panel .lookup-kind{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:color-mix(in srgb,var(--action) 11%,var(--pane));color:var(--action)}
+html body #panel #matches .lookup-row:is(.picked,:focus-visible){background:var(--lift);border-color:var(--rim)}
+#panel .lookup-row>svg{opacity:.35}
+#panel .lookup-row.picked>svg{opacity:1;color:var(--action)}
+#panel .lookup-empty{display:grid;justify-items:center;text-align:center;gap:8px;padding:20px 14px 28px}
+#panel .lookup-empty strong{font-size:19px;letter-spacing:-.025em}
+#panel .lookup-empty p{margin:0 0 5px;color:var(--secondary);font-size:14px}
+#panel .lookup-empty .radar{width:66px;height:66px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle,var(--lift) 45%,transparent 48%),repeating-radial-gradient(circle,var(--rim),var(--rim) 1px,transparent 2px,transparent 10px);position:relative;margin:0 0 7px;color:var(--action)}
+.radar:after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(transparent 65%,color-mix(in srgb,var(--action) 30%,transparent),transparent);pointer-events:none}
+.radar svg{width:24px;height:24px}
+#panel .lookup-keys{padding:12px 20px;display:flex;gap:18px;align-items:center;border-top:1px solid var(--rim);color:var(--secondary);font-size:12px;background:var(--lift)}
+#panel .lookup-keys span{display:flex;gap:5px;align-items:center}
+#panel .lookup-keys kbd{padding:2px 6px;border-radius:6px;font:inherit;font-weight:600;background:var(--pane);border:1px solid var(--rim)}
+@keyframes find-open{from{opacity:0;transform:translateY(-15px) scale(.97)}}
+@keyframes sweep{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:no-preference){html:not(.quiet-motion) .radar:after{animation:sweep 3s linear infinite}}
+@media(max-width:580px){
+ html body:has(.support) #panel[open]:has(#ticket-find){max-height:calc(100dvh - 28px);border-radius:19px}
+ #panel .lookup-keys,#panel .lookup-row>svg{display:none}
+ #panel .lookup-tools{gap:6px;padding:10px 12px 6px}
+ html body #panel .finder-tabs button{padding:7px 9px;font-size:12px}
+ html body #panel label.finder-label{height:62px;padding:0 49px 0 12px;gap:8px}
+ html body:has(.support) #panel[open] .finder-label input#ticket-find[type=search]{font-size:16px}
+ #panel:has(#ticket-find)>header [data-do]{right:9px;top:14px}
+ html body #panel #matches .lookup-row{padding:9px 6px;grid-template-columns:minmax(0,1fr) auto;gap:5px}
+ #panel .lookup-row .subject{grid-column:1}
+ #panel .lookup-kind{display:none}
+ #panel .lookup-row .badge{font-size:11px}
+ #panel .lookup-empty{padding:12px 6px}
+}
+@media(max-height:470px){#panel .lookup-keys,#panel .lookup-empty .radar{display:none}html body:has(.support) #panel[open]:has(#ticket-find){max-height:95dvh}}
+body.in-flight{overflow:hidden;background:radial-gradient(ellipse at 50% 45%,var(--wash),var(--base) 68%)}
+
+/* Keep the report controls aligned even when the summary wraps. */
+#root .operations .df-admin .df-dates {
+  display:grid;grid-template-columns:minmax(0,1fr);align-items:end;gap:14px
+}
+#root .operations .df-admin .df-dates > div {align-self:center}
+#root .operations .df-admin .df-dates label {margin:0;padding:0}
+#root .operations .df-admin .df-dates :is(input,#all-periods) {
+  height:46px;min-height:46px;margin:0;box-sizing:border-box
+}
+#root .operations .df-admin .df-dates #all-periods {
+  display:inline-flex;align-items:center;justify-content:center;white-space:nowrap
+}
+@media(min-width:560px) {
+  #root .operations .df-admin .df-dates {grid-template-columns:repeat(2,minmax(0,1fr)) auto}
+  #root .operations .df-admin .df-dates > div {grid-column:1/-1}
+}
+@media(min-width:1140px) {
+  #root .operations .df-admin .df-dates {grid-template-columns:minmax(0,1fr) repeat(2,minmax(160px,20%)) auto}
+  #root .operations .df-admin .df-dates > div {grid-column:auto}
+}
+
+#ticket-find::-webkit-search-cancel-button {display:none}
+#panel .clear-query {display:none}
+#panel .finder-label:has(input:not(:placeholder-shown)) + .clear-query {
+  display:inline-flex;position:absolute;right:62px;top:15px;min-height:40px;
+  background:none;border:0;color:var(--action);font-size:13px;padding:0 6px
+}
+#panel .clear-query:hover {text-decoration:underline}
+html body #panel label.finder-label:has(input:not(:placeholder-shown)) {padding-right:132px}
+@media(max-width:600px) {
+  #panel .finder-label:has(input:not(:placeholder-shown)) + .clear-query {top:11px;right:46px}
+  html body #panel label.finder-label:has(input:not(:placeholder-shown)) {padding-right:112px}
+}

@@ -213,9 +213,10 @@ Dosya seç veya buraya sürükle|Choose files or drag them here
 Ekran görüntüsünü Ctrl + V ile yapıştırabilirsin.|Paste a screenshot with Ctrl + V.
 En fazla 5 dosya · Dosya başına 5 MB · Toplam 10 MB|Up to 5 files · 5 MB per file · 10 MB total
 Metin bu sekmede korunur.|Text is saved in this tab.
-Ekler yalnızca bellekte kalır. Yenilersen tekrar seç.|Attachments stay in memory. Select them again after refreshing.
+Sayfa yenilenirse ekleri tekrar seçmen gerekir.|Select the attachments again if you reload the page.
 Talebi gönder|Submit ticket
-Form metni bu sekmede kaydedildi.|Draft saved in this tab.
+Taslak kaydedildi|Draft saved
+Taslak geri yüklendi|Draft restored
 Kaydedilmiş taslak|Saved draft
 Taslağa devam|Continue draft
 Taslağa dön|Return to draft

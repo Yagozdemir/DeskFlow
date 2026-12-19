@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Updated the login scene, robot flight and blue themes. Added a centered keyboard-friendly ticket search and aligned tour controls, draft status and report filters.
+
 - Added local troubleshooting and editable, confirmed ticket creation in the staff assistant. The launcher now holds a tablet.
 
 - Added a local role-aware ticket assistant, Turkish and English controls, a smoother sign-in flight and a robot transition into the workspace.

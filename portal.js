@@ -775,6 +775,7 @@
         : '<svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><rect x="4" y="3" width="3" height="12" rx="1"/><rect x="11" y="3" width="3" height="12" rx="1"/></svg>';
     }
     motion(localStorage.getItem('dfMotion') === 'paused' || reduce.matches);
+    toggle.disabled = reduce.matches;
     toggle.onclick = () => {
       motion(sky.dataset.paused !== 'true');
       localStorage.setItem('dfMotion', sky.dataset.paused === 'true' ? 'paused' : 'active');
@@ -1400,13 +1401,13 @@
         ],
         { duration: 240, easing: 'ease-out' },
       );
-      el.querySelectorAll('.metric,.chart').forEach((card, i) =>
+      el.querySelectorAll('.metric,.chart,.queue-title,.tools,.df-overview,.focus-ticket').forEach((card, i) =>
         card.animate(
           [
             { opacity: 0, transform: 'translateY(12px)' },
             { opacity: 1, transform: 'translateY(0)' },
           ],
-          { duration: 270, delay: i * 42, fill: 'backwards', easing: 'ease-out' },
+          { duration: 270, delay: Math.min(i * 36, 170), fill: 'backwards', easing: 'ease-out' },
         ),
       );
     }
@@ -1437,53 +1438,133 @@
   }
   function findTickets() {
     if (!me || me.role === 'staff' || panel.open) return;
+    const en = document.documentElement.lang === 'en';
+    const tr = (a, b) => (en ? b : a);
     show(
-      'Talep ara',
-      `<label class="finder-label">Tüm taleplerde ara<input id="ticket-find" type="search" placeholder="Numara, başlık, personel veya kategori" autocomplete="off"></label>
-      <div class="finder-tabs">${['Tümü', 'Açık', 'Acil', 'Kapalı'].map((text, i) => `<button type="button" aria-pressed="${i === 0}">${text}</button>`).join('')}</div>
-      <p id="match-count" role="status"></p><div id="matches"></div>`,
+      tr('Talep ara', 'Search tickets'),
+      `
+      <label class="finder-label">${icon('search')}
+        <input id="ticket-find" type="search" aria-label="${tr('Tüm taleplerde ara', 'Search all tickets')}" placeholder="${tr('Numara, başlık, kişi veya kategori…', 'Ticket ID, title, person or category…')}" autocomplete="off" autofocus aria-controls="matches">
+      </label>
+      <button class="clear-query" type="button">${tr('Temizle', 'Clear')}</button>
+      <div class="lookup-tools"><div class="finder-tabs">${(en ? ['All', 'Open', 'Urgent', 'Closed'] : ['Tümü', 'Açık', 'Acil', 'Kapalı']).map((s, i) => `<button type="button" aria-pressed="${i === 0}">${s}</button>`).join('')}</div><small id="match-count" role="status"></small></div>
+      <div id="matches"></div>
+      <footer class="lookup-keys"><span><kbd>↑</kbd><kbd>↓</kbd> ${tr('Gezin', 'Navigate')}</span><span><kbd>Enter</kbd> ${tr('Talebi aç', 'Open ticket')}</span><span><kbd>Esc</kbd> ${tr('Kapat', 'Close')}</span></footer>`,
     );
     const input = $('#ticket-find'),
+      box = $('#matches'),
       tabs = [...panel.querySelectorAll('.finder-tabs button')];
     let filter = 0,
-      foundLimit = 20;
-    function search() {
+      limit = 16,
+      index = 0;
+    panel.querySelector('.clear-query').onclick = () => {
+      input.value = '';
+      search();
+      input.focus();
+    };
+    function selectRow(i, scroll = true) {
+      const rows = box.querySelectorAll('[data-id]');
+      if (!rows.length) return;
+      index = Math.min(rows.length - 1, Math.max(0, i));
+      const row = rows[index];
+      box.querySelector('.picked')?.classList.remove('picked');
+      row.classList.add('picked');
+      input.setAttribute('aria-describedby', row.id);
+      if (scroll) row.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    }
+    function search(reset = true) {
+      if (reset) {
+        limit = 16;
+        index = 0;
+        box.scrollTop = 0;
+      }
       const result = state.tickets.filter(matcher(input.value)).filter((t) => {
         const open = t.status !== 'closed';
         return [true, open, open && t.priority === urgency[2], !open][filter];
       });
-      $('#match-count').textContent = (preview ? 'Gerçek kayıtlar · ' : '') + result.length + ' talep';
-      $('#matches').innerHTML =
-        result
-          .slice(0, foundLimit)
-          .map((t) => ticketRow(t, true))
-          .join('') || '<p>Bu ölçütlere uygun talep yok.</p>';
-      if (result.length > foundLimit) {
-        const more = document.createElement('button');
-        more.type = 'button';
-        more.textContent = 'Daha fazla göster';
-        more.onclick = () => {
-          foundLimit += 20;
-          search();
-        };
-        $('#matches').append(more);
+      $('#match-count').textContent =
+        (preview ? tr('Gerçek kayıtlar · ', 'Live data · ') : '') +
+        result.length +
+        tr(' talep', result.length === 1 ? ' ticket' : ' tickets');
+      input.removeAttribute('aria-describedby');
+      box.innerHTML = result
+        .slice(0, limit)
+        .map(
+          (t, i) => `<button id="lookup-${t.id}" class="lookup-row" data-id="${t.id}" type="button">
+        <span class="lookup-kind">${icon(categories[t.category] || 'requests')}</span><span class="subject"><strong>${esc(t.title)}</strong><small>${number(t)} · ${name(t.ownerId)} · ${esc(t.category)}</small></span>${status(t)}${icon('arrow')}</button>`,
+        )
+        .join('');
+      if (!result.length) {
+        const filtered = filter || input.value.trim();
+        box.innerHTML = `<div class="lookup-empty"><span class="radar">${icon('search')}</span>
+          <strong>${filtered ? tr('Eşleşen talep yok', 'No matching tickets') : tr('Henüz talep yok', 'No tickets yet')}</strong>
+          <p>${filtered ? tr('Başka bir kelime dene veya filtreleri temizle.', 'Try another keyword or reset the filters.') : tr('İlk talep geldiğinde burada görünecek.', 'New tickets will appear here.')}</p>
+          ${filtered ? `<button type="button" class="lookup-reset">${tr('Filtreleri temizle', 'Reset filters')}</button>` : ''}</div>`;
+        if (filtered)
+          box.querySelector('.lookup-reset').onclick = () => {
+            input.value = '';
+            tabs[0].click();
+          };
       }
+      if (result.length > limit) {
+        const more = document.createElement('button');
+        more.className = 'lookup-next';
+        more.type = 'button';
+        more.textContent = tr('Daha fazla göster', 'Show more');
+        more.onclick = () => {
+          const start = limit;
+          limit += 16;
+          search(false);
+          selectRow(start);
+          input.focus({ preventScroll: true });
+        };
+        box.append(more);
+      }
+      selectRow(index, false);
     }
     tabs.forEach(
-      (tab, i) =>
-        (tab.onclick = () => {
+      (b, i) =>
+        (b.onclick = () => {
           filter = i;
-          tabs.forEach((b) => b.setAttribute('aria-pressed', String(b === tab)));
+          tabs.forEach((t) => t.setAttribute('aria-pressed', String(t === b)));
           search();
+          input.focus({ preventScroll: true });
         }),
     );
-    input.oninput = search;
+    input.oninput = () => search();
     input.onkeydown = (e) => {
-      if (e.key === 'Enter') $('#matches button')?.click();
+      if (e.isComposing) return;
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        box.querySelector('.picked')?.click();
+      }
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (e.key === 'ArrowDown' && index === limit - 1 && box.querySelector('.lookup-next'))
+          box.querySelector('.lookup-next').click();
+        else selectRow(index + (e.key === 'ArrowDown' ? 1 : -1));
+      }
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        dismiss();
+      }
+    };
+    box.onpointermove = (e) => {
+      const row = e.target.closest('[data-id]');
+      if (row && e.pointerType === 'mouse' && !row.classList.contains('picked'))
+        selectRow([...box.children].indexOf(row), false);
     };
     search();
     input.focus();
   }
+  panel.addEventListener('pointerdown', (e) => {
+    if (e.target !== panel || !$('#ticket-find')) return;
+    const r = panel.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) {
+      e.preventDefault();
+      dismiss();
+    }
+  });
   document.addEventListener('keydown', (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k' && me && me.role !== 'staff' && !panel.open) {
       e.preventDefault();
@@ -2373,7 +2454,7 @@
         ${urgency.map((v, k) => `<label class="impact-${k}"><input type="radio" name="priority" value="${v}" ${k === 0 ? 'checked' : ''}><span><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">${[0, 1, 2].map((j) => `<rect fill="currentColor" x="${j * 5 + 2}" y="${11 - j * 4}" height="${5 + j * 4}" width="3" rx="1" opacity="${j <= k ? 1 : 0.23}"/>`).join('')}</svg>${v}</span></label>`).join('')}
        </fieldset>
        ${uploadMarkup()}
-       <footer><small><span id="draft-state">Metin bu sekmede korunur.</span><br>Ekler yalnızca bellekte kalır. Yenilersen tekrar seç.</small><button class="primary">Talebi gönder ${icon('arrow')}</button></footer>
+       <footer><small class="draft-chip" role="status" title="Metin bu sekmede korunur." hidden>${icon('check')}<span id="draft-state"></span></small><button class="primary">Talebi gönder ${icon('arrow')}</button></footer>
        </section></form>`,
     );
     initUpload();
@@ -2381,7 +2462,10 @@
     for (const k of ['title', 'description', 'location', 'priority']) {
       if (draft[k]) f.elements.namedItem(k).value = draft[k];
     }
-    if (saved) $('#draft-state').textContent = 'Taslağın geri yüklendi.';
+    if (saved) {
+      $('#draft-state').parentElement.hidden = false;
+      $('#draft-state').textContent = 'Taslak geri yüklendi';
+    }
     if (saved || pendingFiles.length)
       sessionStorage.setItem(draftKey(), JSON.stringify(Object.fromEntries(new FormData(f))));
     if (matchMedia('(pointer: fine)').matches) f.elements.title.focus({ preventScroll: true });
@@ -2467,6 +2551,7 @@
     document.body.append(courier);
     pilot.style.visibility = 'hidden';
     root.inert = true;
+    document.body.classList.add('in-flight');
     const pose = (x, y, size, angle) => ({
       transform:
         'translate3d(' +
@@ -2514,6 +2599,7 @@
     } finally {
       courier.remove();
       root.inert = false;
+      document.body.classList.remove('in-flight');
       const target = $('.panorama .flow-bot');
       if (target) target.style.visibility = '';
     }
@@ -2587,7 +2673,12 @@
   document.oninput = (e) => {
     if (e.target.form?.id === 'create' && e.target.type !== 'file') {
       sessionStorage.setItem(draftKey(), JSON.stringify(Object.fromEntries(new FormData(e.target.form))));
-      $('#draft-state').textContent = 'Form metni bu sekmede kaydedildi.';
+      const status = $('#draft-state');
+      if (!status.dataset.saved) {
+        status.parentElement.hidden = false;
+        status.dataset.saved = 'true';
+        status.textContent = 'Taslak kaydedildi';
+      }
     }
     if (e.target.id === 'search') {
       limit = 20;
@@ -2665,11 +2756,34 @@
       return;
     }
     if (p) {
+      const oldTab = $('aside nav [aria-current]')?.getBoundingClientRect();
+      const railTop = $('aside').scrollTop;
       preview = false;
       segment = 'open';
       page = p;
       resetFilters();
       render();
+      $('aside').scrollTop = railTop;
+      const newTab = $('aside nav [aria-current]');
+      if (
+        oldTab &&
+        newTab &&
+        newTab.offsetWidth &&
+        !document.documentElement.classList.contains('quiet-motion') &&
+        !matchMedia('(prefers-reduced-motion:reduce)').matches
+      ) {
+        const rect = newTab.getBoundingClientRect();
+        const slide = document.createElement('i');
+        slide.className = 'nav-slide';
+        slide.style.cssText =
+          'position:absolute;inset:0 auto 0 0;width:3px;border-radius:8px;background:var(--accent);pointer-events:none';
+        newTab.style.position = 'relative';
+        newTab.append(slide);
+        slide.animate(
+          [{ transform: 'translateY(' + (oldTab.top - rect.top) + 'px)' }, { transform: 'translateY(0)' }],
+          { duration: 325, easing: 'cubic-bezier(.2,.85,.28,1)' },
+        ).onfinish = () => slide.remove();
+      }
       entrance();
       window.scrollTo(0, 0);
       return;

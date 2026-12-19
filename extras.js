@@ -302,14 +302,8 @@ function startNightScene(canvas) {
   if (!ctx) return () => {};
   const banner = canvas.classList.contains('sky-strip');
   const tau = 2 * Math.PI;
-  let W, H, X, Y, R, scale, sky, orb, land, points, seed, frame, observer;
-  let tx = 0,
-    ty = 0,
-    x = 0,
-    y = 0,
-    clock = 0,
-    last = 0,
-    stopped = false;
+  let W, H, X, Y, R, scale, sky, orb, land, points, seed, observer;
+  let stopped = false;
   const rand = () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296;
   function layer(w, h) {
     const c = document.createElement('canvas');
@@ -338,10 +332,10 @@ function startNightScene(canvas) {
   function backdrop() {
     const g = layer(W, H);
     g.fillStyle = gradient(g, 0, 0, 0, H, [
-      [0, '#001f2e'],
-      [0.19, '#003e5c'],
-      [0.39, '#00c2ff'],
-      [0.54, '#7befff'],
+      [0, '#02102c'],
+      [0.19, '#082452'],
+      [0.39, '#008ac4'],
+      [0.54, '#88eeff'],
       [0.635, '#7befff'],
       [0.73, '#007ea7'],
       [1, '#001f2e'],
@@ -504,7 +498,7 @@ function startNightScene(canvas) {
       }
       g.fill();
     }
-    const palette = ['#00c2ff', '#007ea7', '#007ea7', '#003e5c', '#003e5c', '#001f2e', '#001f2e'];
+    const palette = ['#47c5e8','#158fbf','#15649b','#0b497e','#0b395e','#092643','#041a31'];
     for (let k = 0; k < 7; k++) {
       const coords = [];
       const ridge = (a, b, c, d, n) => {
@@ -536,6 +530,18 @@ function startNightScene(canvas) {
         [1, '#001f2e'],
       ]);
       g.fill();
+      if(k<4 && !banner){
+        g.save();
+        g.clip();
+        for(let n=0;n<coords.length;n+=7){
+          const [sx,sy]=coords[n];
+          const [nx,ny]=coords[Math.min(n+6,coords.length-1)];
+          if(ny>=sy)continue;
+          g.fillStyle=gradient(g,sx,sy,sx,sy+H*.08,[[0,'#adf7ff3b'],[1,'#69d8ff00']]);
+          g.beginPath();g.moveTo(sx,sy);g.lineTo(nx,ny);g.lineTo(sx-H*.068,sy+H*.085);g.fill();
+        }
+        g.restore();
+      }
       if (k >= 3) {
         let prev = -50;
         for (const [u, v] of coords) {
@@ -576,99 +582,90 @@ function startNightScene(canvas) {
     land = mountain();
     draw();
   }
-  // Keep the full-size landscape static on sign-in. Only composited layers fly.
-  const pilot = banner ? null : document.querySelector('.pilot');
-  function wake(){
-    const endX = W*(W<850?.74:.50),endY=H*(W<850?.17:.45);
-    const path=new Path2D();
-    path.moveTo(0,endY+H*.19);
-    path.bezierCurveTo(endX*.52,endY-H*.03,endX*.15,endY+H*.4,endX,endY);
-    ctx.strokeStyle=gradient(ctx,0,0,endX,0,[[0,'#00c2ff00'],[.58,'#00bbff50'],[1,'#9dffffae']]);
-    ctx.lineWidth=1.6;
-    ctx.stroke(path);
-  }
-  function draw() {
-    if (!sky) return;
-    ctx.setTransform(scale, 0, 0, scale, 0, 0);
-    ctx.drawImage(sky, 0, 0, W, H);
-    ctx.fillStyle = '#e6fcff';
-    for (const [a, b, p] of points) {
-      ctx.globalAlpha = 0.5 + 0.48 * Math.sin(clock * 1.7 + p);
-      ctx.fillRect(a - 1.6, b, 3.2, 0.8);
-      ctx.fillRect(a, b - 1.6, 0.8, 3.2);
-    }
-    ctx.globalAlpha = 1;
-    const t = (clock + 0.15) % 6;
-    if (t < 1.65) {
-      const a = W * ((banner ? 0.92 : 0.51) - 0.32 * t),
-        b = H * (0.015 + 0.18 * t);
-      ctx.globalAlpha = Math.sin((t / 1.65) * Math.PI);
-      ctx.strokeStyle = gradient(ctx, a, b, a + 110, b - 49, [
-        [0, 'white'],
-        [1, '#e6fcff00'],
-      ]);
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.moveTo(a, b);
-      ctx.lineTo(a + 110, b - 49);
-      ctx.stroke();
-      glow(ctx, a, b, 6, '#e6fcff');
-      ctx.globalAlpha = 1;
-    }
-    if(!banner){
-      ctx.fillStyle=gradient(ctx,0,0,0,H*.53,[[0,'#001022ba'],[1,'#00335100']]);
-      ctx.fillRect(0,0,W,H*.53);
-      glow(ctx,X-R*.55,Y-R*.7,R*1.7,'#47edff77');
-    }
-    ctx.drawImage(orb, X - 2.3 * R + x * 8, Y - 1.65 * R + y * 7 + Math.sin(clock * 0.55) * 5, 4.6 * R, 3.3 * R);
-    ctx.drawImage(land, -32 - x * 13, -16 - y * 8, W + 64, H + 38);
-    if(!banner)wake();
-    if (banner||W>=850) {
-      // Fireflies drift at different depths above the forest.
-      for (let i = 0; i < Math.min(54, W / 21); i++) {
-        const phase = i * 2.4;
-        const px = W * ((i * .618 + clock * .009) % 1) + 12 * Math.sin(clock + phase);
-        const py = H * (.68 + .21 * Math.sin(phase * 4) + .085 * Math.cos(clock * .8 + phase));
-        ctx.globalAlpha = .45 + .4 * Math.sin(phase + clock * 1.6);
-        glow(ctx, px, py, 5 + i % 4, '#00c2ff99');
-        ctx.fillStyle = '#bbfcff';
-        ctx.beginPath();
-        ctx.arc(px, py, .75 + (i % 3) * .38, 0, tau);
-        ctx.fill();
+const host=canvas.parentElement;
+  const pilot=host.querySelector('.pilot');
+  const layers=document.createElement('div');
+  layers.className='sky-depth';
+  layers.setAttribute('aria-hidden','true');
+  canvas.after(layers);
+  function draw(){
+    ctx.setTransform(scale,0,0,scale,0,0);
+    ctx.drawImage(sky,0,0,W,H);
+    const shade=gradient(ctx,0,0,0,H*.52,[[0,'#020e2ee6'],[.5,'#091b5580'],[1,'#00225100']]);
+    ctx.fillStyle=shade;
+    ctx.fillRect(0,0,W,H*.52);
+    // Curtains of light above the horizon. Each band is baked once at viewport size.
+    ctx.save();
+    ctx.globalCompositeOperation='screen';
+    for(let k=0;k<2;k++){
+      const step=Math.max(1,W/1550);
+      for(let a=0;a<W;a+=step){
+        const t=a/W, wave=.072*Math.sin(t*12+k*.9)+.021*Math.sin(t*30+k);
+        const base=H*(.39-.32*t+wave+k*.06);
+        const reach=H*(.18+.11*Math.sin(t*14+k)**2);
+        const color=k?'#32ffe0':'#5796ff';
+        ctx.globalAlpha=(.3+.4*rand())*(.28+.61*Math.sin(9*t+1+k)**2);
+        ctx.fillStyle=gradient(ctx,a,base-reach,a,base+H*.05,[[0,color+'00'],[.62,color+'4b'],[.8,color+'a6'],[1,color+'00']]);
+        ctx.fillRect(a,base-reach,step+.3,reach+H*.05);
       }
-      ctx.globalAlpha = 1;
     }
-  }
-  function tick(now) {
-    if (!canvas.isConnected || stopped) {
-      dispose();
-      return;
+    ctx.restore();
+    glow(ctx,X-R*.63,Y-R*.68,R*1.35,'#6beaff99');
+    // A second, small moon lit by the same source as the main planet.
+    if(!banner&&W>850){
+      const a=X+R*1.7,b=Y-R*.84,r=R*.135;
+      glow(ctx,a,b,r*2.5,'#83e5ff55');
+      const moon=ctx.createRadialGradient(a-r*.7,b-r*.78,0,a,b,r*1.15);
+      [[0,'#ffffff'],[.12,'#b8f6ff'],[.4,'#51b7e4'],[.65,'#1a5988'],[1,'#0c2a56']].forEach(([t,c])=>moon.addColorStop(t,c));
+      ctx.fillStyle=moon;ctx.beginPath();ctx.arc(a,b,r,0,tau);ctx.fill();
     }
-    if (canvas.dataset.paused !== 'true' && !document.hidden && now - last >= 32) {
-      clock += Math.min(0.06, (now - last) / 1000);
-      last = now;
-      x += (tx - x) * 0.082;
-      y += (ty - y) * 0.082;
-      draw();
+    const lights=document.createElement('div');
+    lights.className='sky-lights';
+    const motes=document.createElement('div');
+    motes.className='forest-lights';
+    for(const [a,b,p] of points.slice(0,22)){
+      const spark=document.createElement('i');
+      spark.style.cssText=`left:${a/W*100}%;top:${b/H*100}%;animation-delay:-${p}s`;
+      lights.append(spark)
     }
-    frame = requestAnimationFrame(tick);
+    for(let i=0;i<(banner?12:20);i++){
+      const spark=document.createElement('i');
+      spark.style.cssText=`left:${rand()*100}%;top:${55+rand()*40}%;animation-delay:-${rand()*8}s;animation-duration:${5+rand()*6}s`;
+      motes.append(spark)
+    }
+    orb.className='sky-world';
+    orb.style.cssText=`width:${R*4.6}px;height:${R*3.3}px;left:${X-2.3*R}px;top:${Y-1.65*R}px`;
+    land.className='sky-range';
+    land.style.cssText=`width:${W+64}px;height:${H+38}px;left:-32px;top:-16px`;
+    layers.replaceChildren(lights,orb,land,motes);
+    if(!banner){
+      const route=document.createElementNS('http://www.w3.org/2000/svg','svg');
+      route.classList.add('sky-route');
+      route.setAttribute('viewBox','0 0 1000 600');
+      route.setAttribute('preserveAspectRatio','none');
+      const path=W<850?'M-20 123 Q315 194 740 102':'M-30 380 C205 215 80 471 500 270';
+      route.innerHTML=`<path d="${path}" pathLength="1"/><path d="${path}" pathLength="1"/>`;
+      layers.append(route)
+    }
+    sky=null;
   }
-  function pointer(e) {
-    tx = (e.clientX / innerWidth) * 2 - 1;
-    ty = (e.clientY / innerHeight) * 2 - 1;
-    if(pilot && canvas.dataset.paused!=='true')pilot.style.translate = (tx*13)+'px '+(ty*10)+'px';
+  function pointer(e){
+    if(!orb||canvas.dataset.paused==='true'||e.pointerType!=='mouse')return;
+    const dx=e.clientX/innerWidth*2-1,dy=e.clientY/innerHeight*2-1;
+    orb.style.translate=`${dx*11}px ${dy*7}px`;
+    land.style.translate=`${-dx*10}px ${-dy*6}px`;
+    if(pilot)pilot.style.translate=`${dx*16}px ${dy*12}px`
   }
-  function dispose() {
-    stopped = true;
-    cancelAnimationFrame(frame);
+  function dispose(){
+    stopped=true;
     observer?.disconnect();
-    window.removeEventListener('pointermove', pointer);
-    sky = orb = land = null;
+    window.removeEventListener('pointermove',pointer);
+    layers.remove();
+    sky=orb=land=null
   }
-  window.addEventListener('pointermove', pointer, { passive: true });
-  observer = new ResizeObserver(resize);
+  window.addEventListener('pointermove',pointer,{passive:true});
+  observer=new ResizeObserver(resize);
   observer.observe(canvas);
-  if(banner)frame = requestAnimationFrame(tick);
   return dispose;
 }
 
@@ -806,4 +803,3 @@ function mountTheme(){
 }
 setPortalTheme(localStorage.getItem('deskflow.theme')==='light'?'light':'dark');
 window.addEventListener('storage',e=>{if(e.key==='deskflow.theme')setPortalTheme(e.newValue==='light'?'light':'dark')});
-
