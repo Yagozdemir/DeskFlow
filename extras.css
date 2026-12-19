@@ -726,3 +726,102 @@ html.quiet-motion .support :is(.tip-art,.cat-art,.metric,.rail-create:before,.em
  #root .support .panorama:not(.home)>div{max-width:72%}
  #root .support .panorama.home .flow-bot{top:50%;translate:0 -50%}
 }
+/* Operations workspace */
+#root .operations .panorama{min-height:158px}
+#root .operations .welcome{min-height:190px}
+#root .operations .panorama .flow-bot{height:94%;width:auto;right:7%;top:3%;mask:none;stroke:none;opacity:1;z-index:0}
+#root .operations .panorama:has(button) .flow-bot{right:17%}
+#root .operations .panorama button{position:relative;z-index:1}
+#root .operations .metric{
+ --ice:#f3ffff;--glint:#94faff;--gem:#00c2ff;--depth:#005981;
+ display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;
+ padding:14px 20px;gap:4px 6px;align-items:center;min-height:126px;
+ position:relative;isolation:isolate;overflow:hidden;text-wrap:balance;
+ background:linear-gradient(115deg,#003249,#002436);border-color:#14516c;
+ transition:transform .26s,border-color .26s,box-shadow .26s;
+}
+#root .operations .metric.s0{--glint:#8cdeff;--gem:#28acff;--depth:#13578e;--i:1}
+#root .operations .metric.s2{--glint:#c5fcff;--gem:#5fd2ed;--depth:#1e6084;--i:2}
+#root .operations .metric.s3{--glint:#a0ffef;--gem:#29dfcc;--depth:#006b80;--i:3}
+html[data-theme=light] #root .operations .metric{--ice:#fff;--glint:#ffc7d6;--gem:#f43460;--depth:#960b37;background:#fff;border-color:#eddce0}
+html[data-theme=light] #root .operations .metric.s2{--glint:#ffe2de;--gem:#f36864;--depth:#ad153b}
+#root .operations .metric:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at var(--px,18%) var(--py,30%),color-mix(in srgb,var(--gem) 24%,transparent),transparent 72%);opacity:.53;transition:opacity .24s}
+#root .operations .metric>span{display:block;grid-column:1;grid-row:1;width:86px;max-width:100%;height:auto;background:none;margin-left:-7px}
+#root .operations .stat-art{width:100%;height:auto;overflow:visible;display:block;filter:drop-shadow(0 5px 8px color-mix(in srgb,var(--gem) 23%,transparent))}
+#root .operations .metric strong{position:static;grid-column:2;grid-row:1;justify-self:end;font-size:36px}
+#root .operations .metric b{grid-row:2;grid-column:1/-1;font-weight:650}
+#root .operations .metric:is(:hover,:focus-visible,[aria-pressed=true]){border-color:var(--df-accent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--df-accent) 24%,transparent)}
+#root .operations .metric:is(:hover,[aria-pressed=true]):before{opacity:1}
+#root .operations .metric:hover{transform:translateY(-4px)}
+#root .operations .metric[aria-pressed=true]:after{content:"";height:3px;width:26%;bottom:0;left:20px;background:var(--df-accent);position:absolute;border-radius:5px}
+.operations .stat-spark{transform-box:fill-box;transform-origin:center}
+.operations :is(.df-account,.chart,.df-report-kpis .df-panel,.df-avatar,.keys span){transition:background-color .22s,transform .25s,border-color .22s}
+#root .operations :is(.chart,.df-report-kpis .df-panel):hover{border-color:var(--df-accent);transform:translateY(-3px)}
+.operations .df-account:hover .df-avatar{transform:rotate(-7deg) scale(1.12)}
+.operations .keys span:hover{transform:translateX(4px)}
+.operations .row:hover .badge{box-shadow:0 0 16px color-mix(in srgb,var(--df-accent) 18%,transparent)}
+@keyframes opsLine{from{transform:scaleX(0)}}
+@keyframes opsRing{from{stroke-dasharray:0 100}}
+@keyframes opsPing{0%,100%{box-shadow:0 0 0 0 transparent}50%{box-shadow:0 0 0 4px color-mix(in srgb,var(--df-accent) 13%, transparent)}}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.quiet-motion) .operations .stat-art{animation:artGlide 4.5s ease-in-out calc(-1s * var(--i,0)) infinite}
+ html:not(.quiet-motion) .operations .stat-spark{animation:dfGlimmer 1.85s ease-in-out infinite alternate}
+ html:not(.quiet-motion) .operations .metric[aria-pressed=true]:after{animation:opsLine .42s ease-out}
+ html:not(.quiet-motion) .operations .df-track{transform-origin:left;animation:opsLine .85s ease-out}
+ html:not(.quiet-motion) .operations .df-overview svg{animation:artGlide 4.4s ease-in-out infinite}
+ html:not(.quiet-motion) .operations .series{animation:opsRing 1s ease-out}
+ html:not(.quiet-motion) .operations .row.unread .badge{animation:opsPing 2s ease-in-out infinite}
+ html:not(.quiet-motion) .operations :is(.df-account,.df-overview>div,.keys>span){animation:flowPop .36s ease-out backwards}
+ html:not(.quiet-motion) .operations :is(.df-account,.df-overview>div,.keys>span):nth-child(2){animation-delay:.06s}
+ html:not(.quiet-motion) .operations :is(.df-account,.df-overview>div,.keys>span):nth-child(3){animation-delay:.12s}
+ html:not(.quiet-motion) .operations :is(.df-account,.df-overview>div,.keys>span):nth-child(n+4){animation-delay:.18s}
+}
+@media(max-width:1230px){
+ #root .operations .panorama:has(button) .flow-bot{right:22%;width:21%;height:auto;top:10%}
+ #root .operations .panorama:has(button)>div{max-width:50%}
+ #root .operations .metric{padding:10px 12px;font-size:13px}
+ #root .operations .metric strong{font-size:29px}
+}
+@media(max-width:730px){
+ #root .operations .panorama,#root .operations .welcome.panorama{min-height:136px;display:block;padding:14px}
+ #root .operations .panorama>div,#root .operations .panorama:has(button)>div{max-width:62%}
+ #root .operations .panorama .flow-bot,#root .operations .panorama:has(button) .flow-bot{width:36%;height:auto;top:50%;translate:0 -50%;right:1%;max-width:152px}
+ #root .operations .panorama button{margin-top:8px;min-height:32px}
+ #root .operations .panorama small{margin:0 0 4px}
+ #root .operations .metric{min-height:87px;gap:2px;padding:7px 12px;font-size:12px}
+ #root .operations .metric>span{width:55px}
+ #root .operations .metric strong{font-size:24px}
+}
+html:has(#panel.tour){overflow:hidden}
+html body #panel.tour[open]{position:fixed;inset:0;margin:0;width:100%;height:100%;padding:0;background:transparent;box-shadow:none;border:none;overflow:hidden;animation:none;max-width:none;max-height:none;border-radius:0}
+#panel.tour::backdrop{backdrop-filter:none;background:transparent}
+.tour-frame{position:absolute;pointer-events:none;box-shadow:0 0 0 200vmax #00101ed1,0 0 28px #7befff4d;border:2px solid var(--df-accent);border-radius:16px;transition:top .32s,left .32s,width .32s,height .32s}
+#panel .tour-card{position:absolute;width:min(350px,calc(100% - 20px));max-height:calc(100dvh - 20px);overflow:auto;background:#002a3e;color:#e6fcff;border:1px solid #23738b;padding:18px 20px;border-radius:20px;box-shadow:0 18px 56px #0005;transition:left .3s,top .3s}
+html[data-theme=light] #panel .tour-card{background:#fff;color:#281824;border-color:#f6c4d2}
+html[data-theme=light] .tour-frame{border-color:#ff6388;box-shadow:0 0 0 200vmax #200516b8,0 0 25px #ff325944}
+.tour-top,.tour-actions{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#panel .tour-top b{font-size:13px;color:var(--df-accent)}
+#panel .tour-card h2{font-size:21px;margin:16px 0 4px;letter-spacing:-.035em}
+#panel .tour-card p{font-size:14px;line-height:1.55;margin:6px 0 18px;color:inherit}
+#panel .tour-top button{padding:6px;min-height:30px}
+#panel .tour-card button[data-do=toggle-tips]{margin-bottom:10px}
+#panel .tour-card .primary{width:auto;min-width:100px;margin:0}
+#panel .tour-actions button:disabled{opacity:.45;cursor:default}
+.tour-meter{background:var(--df-highlight);height:4px;border-radius:4px;margin-top:9px}
+.tour-meter i{display:block;height:100%;border-radius:4px;background:var(--df-accent);transition:width .3s}
+html:has(.tour) #root .support :is(.panorama,.metric,.df-panel,.df-account,.focus-ticket,#list>*){animation:none!important}
+@media(max-height:530px){#panel .tour-card{padding:10px 15px}#panel .tour-card p{margin:4px 0 8px;font-size:13px}#panel .tour-card h2{margin-top:6px;font-size:17px}}
+
+.operations .day{position:relative;border-radius:8px;transition:background-color .24s}
+.operations .day:is(:hover,:focus-visible){background:color-mix(in srgb,var(--df-accent) 10%,transparent);z-index:2}
+.operations .day:is(:hover,:focus-visible)::after{content:attr(data-summary);position:absolute;top:4px;left:50%;transform:translateX(-50%);background:var(--df-dock);border:1px solid var(--flow-border);color:var(--df-accent);font-size:12px;white-space:nowrap;border-radius:8px;padding:6px 9px;box-shadow:0 4px 16px #001f2e22;pointer-events:none}
+.operations .day:first-child:is(:hover,:focus-visible)::after{left:0;transform:none}
+.operations .day:nth-child(7):is(:hover,:focus-visible)::after{left:auto;right:0;transform:none}
+.operations .plot:has(.day:is(:hover,:focus-visible)) .no-data{opacity:0}
+.operations .plot .no-data{pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.quiet-motion) .operations .bar{animation:rise .55s cubic-bezier(.2,.8,.3,1) calc(.055s * var(--i,0)) backwards}
+ html:not(.quiet-motion) .operations .metric strong{animation:flowPop .38s ease-out backwards}
+ html:not(.quiet-motion) .operations .ticket-item:hover .row>svg{animation:arrowDrift .55s ease-in-out infinite alternate}
+}
+@media(max-width:500px){.operations .day:nth-child(2):is(:hover,:focus-visible)::after{left:0;transform:none}.operations .day:nth-child(6):is(:hover,:focus-visible)::after{right:0;left:auto;transform:none}}

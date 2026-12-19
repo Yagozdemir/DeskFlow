@@ -402,6 +402,7 @@
     }
     if (!$('#report-start') || !$('.df-dates:focus-within')) list();
     paintFeed();
+    if (stopGuide) updateGuide?.();
     alerts.paint();
     if (window.scrollY !== top) window.scrollTo(0, top);
   }
@@ -730,6 +731,7 @@
     panel.close();
     panel.replaceChildren();
     selected = null;
+    stopGuide?.();
   }
   panel.oncancel = (e) => {
     if ($('#create[aria-busy]')) e.preventDefault();
@@ -877,14 +879,14 @@
       .map(
         ([k, [label, key, test]], i) => `
      <button class="metric s${[1, 0, 2, 3][i]}" data-filter="${k}" aria-pressed="${segment === k}">
-      <span>${icon(key)}</span>${label}<strong>${tickets.filter(test).length}</strong>${icon('arrow')}
+      <span>${metricArt(i)}</span><b>${label}</b><strong>${tickets.filter(test).length}</strong>${icon('arrow')}
      </button>`,
       )
       .join('')}</div>
     <div class="charts">
       <section class="chart"><div class="chart-title"><h2>Talep hareketleri</h2><small>Son 7 gün</small></div>
       <div class="legend"><span class="s0">Yeni talep</span><span class="s3">Kapatma işlemi</span></div>
-      <div class="plot">${days.map(([day, a, c]) => `<div class="day" aria-label="${day} · ${a} açılan, ${c} kapanan"><div>${[a, c].map((n, j) => `<div class="bar s${j ? 3 : 0}" style="height:${(n * 85) / max}%"><b>${n || ''}</b></div>`).join('')}</div><small>${day}</small></div>`).join('')}
+      <div class="plot">${days.map(([day, a, c], i) => `<div style="--i:${i}" class="day" tabindex="0" role="img" aria-label="${day} · ${a} açılan, ${c} kapanan" data-summary="${a} açılan · ${c} kapanan"><div>${[a, c].map((n, j) => `<div class="bar s${j ? 3 : 0}" style="height:${(n * 85) / max}%"><b>${n || ''}</b></div>`).join('')}</div><small>${day}</small></div>`).join('')}
       ${days.every((d) => !d[1] && !d[2]) ? '<span class="no-data">Son 7 günde hareket yok</span>' : ''}</div></section>
       <section class="chart"><div class="chart-title"><h2>Durum dağılımı</h2><small>Tüm zamanlar</small></div>
       <div class="distribution"><div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="51"/>${rings}</svg><strong>${tickets.length}</strong><small>Toplam</small></div>
@@ -1021,53 +1023,335 @@
     <select id="order" aria-label="Sıralama"><option value="smart">Önerilen sıra</option><option value="recent" ${order === 'recent' ? 'selected' : ''}>Son güncellenen</option><option value="old" ${order === 'old' ? 'selected' : ''}>En eski talep</option><option value="urgent" ${order === 'urgent' ? 'selected' : ''}>Önce acil işler</option></select>
     <small id="result-count" role="status"></small></div>`;
   }
+  let stopGuide, updateGuide;
   function guide() {
-    const steps =
-      me.role === 'staff'
-        ? [
-            [
-              'Yeni talep aç',
-              'Kartlardan bir kategori seç. Hangi cihazda, nerede ve ne zaman sorun yaşadığını anlat.',
-            ],
-            [
-              'Dosya ekle',
-              'Ekran görüntüsünü Ctrl + V ile yapıştır veya dosyaları formun üzerine bırak. Göndermeden önce özel bilgileri gizle.',
-            ],
-            ['Yanıtları takip et', 'Taleplerim sayfasında kaydı aç. Yazışmalar bölümünden IT ekibine bilgi ekle.'],
-            [
-              'Çözümü incele',
-              'Kapatılanlar bölümünde çözüm notunu görebilirsin. Sorun devam ediyorsa talebi yeniden aç.',
-            ],
-          ]
-        : [
-            [
-              'Bildirimleri ayarla',
-              'Bildirimler içindeki Ayarlar sekmesinden sesi açıp deneyebilirsin. Yeni talep kartına tıklarsan ilgili kayıt açılır.',
-            ],
-            [
-              'Talep seç',
-              'Talep havuzundan bir kayıt aç. “Üzerime al” ile talep Üzerimdeki talepler bölümüne taşınır.',
-            ],
-            ['İletişime geç', 'Mesajlar personele görünür. Ekip içi bilgi paylaşırken Dahili not sekmesini seç.'],
-            [
-              'Takip et',
-              'Yanıt veya parça bekliyorsan talebi beklemeye al. Gerekirse başka bir IT çalışanına devret.',
-            ],
-            [
-              'Çözümü kaydet',
-              'Yaptığın işlemi açıkça yaz ve talebi kapat. Personel yeniden açarsa talep havuza döner.',
-            ],
-          ];
-    show(
-      'DeskFlow rehberi',
-      button('toggle-tips', tipsOff() ? 'İpuçlarını göster' : 'İpuçlarını gizle') +
-        steps
-          .map(
-            ([t, d], i) =>
-              `<section class="guide-step"><b>${i + 1}</b><div><strong>${t}</strong><p>${d}</p></div></section>`,
-          )
-          .join(''),
+    if (panel.open) return;
+    const staff = me.role === 'staff';
+    const home = staff ? 'mine' : 'dashboard';
+    const session = {
+      page,
+      segment,
+      query,
+      priority,
+      order,
+      excludeSelf,
+      limit,
+      preview,
+      top: scrollY,
+      rail: $('aside').scrollTop,
+    };
+    const steps = staff
+      ? [
+          [
+            'mine',
+            '.rail-create',
+            'Yeni talep aç',
+            'Buradan sorununu IT ekibine iletebilirsin. Kaydedilmiş bir taslağın varsa devam etme seçeneği de burada.',
+          ],
+          ['mine', '.home-grid .category-tile, .focus-ticket', '', ''],
+          [
+            'mine',
+            '#search',
+            'Talebini bul',
+            'Talep numarasını, başlığı veya kategoriyi yaz. Alttaki filtrelerden aciliyeti ve sıralamayı değiştirebilirsin.',
+          ],
+          [
+            'mine',
+            '#list .ticket-item, #list .empty',
+            'Yanıtları takip et',
+            'Açık talebini seçerek son durumu görebilir ve Yazışmalar bölümünden IT ekibine mesaj gönderebilirsin.',
+          ],
+          [
+            'closed',
+            'nav [data-page=closed]',
+            'Çözümleri incele',
+            'Kapatılanlar bölümünden çözüm notunu okuyabilirsin. Sorun devam ediyorsa talebi yeniden açabilirsin.',
+          ],
+        ]
+      : [
+          [
+            'dashboard',
+            '[data-filter=open]',
+            'Açık talepleri gör',
+            'Bu kartlar alttaki listeyi süzer. Atama bekleyenleri, üzerindeki işleri ve kapanan talepleri ayrı ayrı görebilirsin.',
+          ],
+          [
+            'dashboard',
+            '.rail-create',
+            'Tüm taleplerde ara',
+            'Buradan veya Ctrl + K ile her sayfada numara, başlık, kişi ya da kategori arayabilirsin.',
+          ],
+          [
+            'pool',
+            '[data-page=pool]',
+            'Havuzu kontrol et',
+            'Henüz atanmamış talepler burada toplanır. Önerilen sırada işi engelleyen talepleri önce görürsün.',
+          ],
+          [
+            'pool',
+            '#list .take, #list .empty',
+            'Talebi üstlen',
+            'Talep geldiğinde satırdaki Üzerime al düğmesiyle çalışmaya başla. Talep senin listene geçer.',
+          ],
+          [
+            'mine',
+            '[data-page=mine]',
+            'Yanıt yaz veya not bırak',
+            'Üstlendiğin talebi aç. Personele yanıt bölümünü talep sahibi de görür. Dahili notları yalnızca IT ekibi okur.',
+          ],
+          [
+            'mine',
+            '#list .row, #list .empty',
+            'Takip et ve kapat',
+            'Talep detayında bekleme nedeni ve takip tarihi seçebilirsin. Sorun çözülünce Talebi kapat ile çözümünü kaydet.',
+          ],
+          [
+            'team',
+            '.switches',
+            'Ekip işlerini ayır',
+            'Tüm ekip sana atanmış işleri de içerir. Yalnızca diğer çalışanları görmek için Ben hariç seçeneğini kullan.',
+          ],
+          [
+            'dashboard',
+            '.chart',
+            'Haftayı incele',
+            'Bu grafikte son yedi günün yeni talepleri ve kapatma işlemleri yer alır. Yeniden açılan bir talebin önceki kapanışı sayılmaya devam eder.',
+          ],
+          ...(me.role === 'admin'
+            ? [
+                [
+                  'users',
+                  '[data-do=add]',
+                  'Personel hesabı oluştur',
+                  'Yeni çalışan için kullanıcı adı, departman ve yetki belirle. Mobilde Personel ve Raporlar sayfalarını Diğer menüsünde bulabilirsin.',
+                ],
+                [
+                  'users',
+                  '[data-account]',
+                  'Hesapları düzenle',
+                  'Düzenle ile rolü değiştirebilir veya hesabı pasifleştirebilirsin. Açık görev varsa yeni sorumlusunu seç.',
+                ],
+                [
+                  'reports',
+                  '.df-dates',
+                  'Dönem seç',
+                  'Burada seçtiğin tarihler arasında açılan taleplerin ilk yanıt süresini, yeniden açılma oranını ve iş dağılımını inceleyebilirsin.',
+                ],
+              ]
+            : []),
+        ];
+    steps.push(
+      [
+        home,
+        '[data-do=updates]',
+        'Bildirimleri takip et',
+        staff
+          ? 'Yeni yanıtları buradan açabilirsin. Bir bildirimi okumak diğerlerini etkilemez.'
+          : 'Okunmamış hareketleri burada bulabilirsin. Ayarlar sekmesinde yeni talep sesini seçebilir ve deneyebilirsin.',
+      ],
+      [
+        home,
+        '#workspace-motion, #theme-toggle',
+        'Görünümü kişiselleştir',
+        'Hareketi duraklatabilir ve güneş ya da ay simgesiyle temayı değiştirebilirsin. Tercihlerin bu tarayıcıda saklanır.',
+      ],
     );
+    const controller = new AbortController();
+    const options = { signal: controller.signal };
+    let index = 0,
+      frameId;
+    alerts.hideNotice();
+    panel.classList.add('tour');
+    panel.setAttribute('aria-label', 'DeskFlow kullanım rehberi');
+    panel.innerHTML = `<div class="tour-frame" aria-hidden="true"></div><section class="tour-card">
+ <div class="tour-top"><b></b><button data-do="dismiss" aria-label="Rehberi kapat">${icon('close')}</button></div>
+ <div class="tour-meter"><i></i></div>
+ <div aria-live="polite" aria-atomic="true"><h2></h2><p></p></div>
+ <button data-do="toggle-tips">${tipsOff() ? 'İpuçlarını göster' : 'İpuçlarını gizle'}</button>
+ <div class="tour-actions"><button data-back>Geri</button><button class="primary" data-next>İleri</button></div></section>`;
+    const card = $('.tour-card'),
+      frame = $('.tour-frame'),
+      next = $('[data-next]'),
+      back = $('[data-back]');
+    panel.showModal();
+    function target() {
+      return (
+        [...root.querySelectorAll(steps[index][1])].find((el) => el.getClientRects().length) || $('.panorama')
+      );
+    }
+    function position() {
+      const r = target().getBoundingClientRect(),
+        gap = 16;
+      const w = innerWidth,
+        h = innerHeight;
+      const left = Math.max(5, r.left - 6),
+        top = Math.max(5, r.top - 6);
+      const right = Math.min(w - 5, r.right + 6),
+        bottom = Math.min(h - 5, r.bottom + 6);
+      Object.assign(frame.style, {
+        left: left + 'px',
+        top: top + 'px',
+        width: right - left + 'px',
+        height: bottom - top + 'px',
+      });
+      const cw = card.offsetWidth,
+        ch = card.offsetHeight;
+      let x = (left + right - cw) / 2,
+        y = bottom + gap;
+      if (right + gap + cw < w - 8) {
+        x = right + gap;
+        y = (top + bottom - ch) / 2;
+      } else if (left - gap - cw > 8) {
+        x = left - gap - cw;
+        y = (top + bottom - ch) / 2;
+      } else if (top > h - bottom) y = top - gap - ch;
+      card.style.left = Math.max(10, Math.min(w - cw - 10, x)) + 'px';
+      card.style.top = Math.max(10, Math.min(h - ch - 10, y)) + 'px';
+    }
+    function layout() {
+      cancelAnimationFrame(frameId);
+      const el = target();
+      const rect = el.getBoundingClientRect();
+      if (!el.closest('.mobile-dock')) {
+        const full = rect.width + card.offsetWidth + 48 > innerWidth;
+        const align =
+          full && rect.top > innerHeight * 0.28 && rect.bottom < innerHeight * 0.72 ? 'start' : 'nearest';
+        el.scrollIntoView({ block: align, inline: 'nearest', behavior: 'instant' });
+      }
+      position();
+      frameId = requestAnimationFrame(position);
+    }
+    function step() {
+      let [dest, , title, copy] = steps[index];
+      if (dest !== page || index === 0) {
+        page = dest;
+        preview = false;
+        segment = 'open';
+        resetFilters();
+        render();
+        window.scrollTo(0, 0);
+      }
+      if (!title) {
+        const active = !!$('.focus-ticket');
+        title = active ? 'Son yanıtı gör' : 'Bir kategori seç';
+        copy = active
+          ? 'Güncel talebini bu karttan açabilirsin. Yeni bir sorun için Yeni talep düğmesini kullan.'
+          : 'Sorununa en yakın kartı seç. Açılan formda dosya ekleyebilir veya Ctrl + V ile ekran görüntüsü yapıştırabilirsin.';
+      }
+      $('.tour-top b').textContent = `Kullanım rehberi · ${index + 1} / ${steps.length}`;
+      $('.tour-meter i').style.width = ((index + 1) / steps.length) * 100 + '%';
+      card.querySelector('h2').textContent = title;
+      card.querySelector('p').textContent = copy;
+      card.querySelector('[data-do=toggle-tips]').hidden = index !== steps.length - 1;
+      next.textContent = index === steps.length - 1 ? 'Bitir' : 'İleri';
+      back.disabled = !index;
+      card.scrollTop = 0;
+      layout();
+    }
+    updateGuide = layout;
+    stopGuide = () => {
+      stopGuide = null;
+      updateGuide = null;
+      controller.abort();
+      cancelAnimationFrame(frameId);
+      panel.classList.remove('tour');
+      ({ page, segment, query, priority, order, excludeSelf, limit, preview } = session);
+      render();
+      window.scrollTo(0, session.top);
+      $('aside').scrollTop = session.rail;
+      const trigger = [...root.querySelectorAll('.rail-help,.head-tools [data-do=guide]')].find(
+        (el) => el.getClientRects().length,
+      );
+      trigger?.focus({ preventScroll: true });
+    };
+    next.onclick = () => {
+      if (index === steps.length - 1) return dismiss();
+      index++;
+      step();
+    };
+    back.onclick = () => {
+      if (index) {
+        index--;
+        step();
+        if (!index) next.focus({ preventScroll: true });
+      }
+    };
+    panel.addEventListener(
+      'keydown',
+      (e) => {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+          e.preventDefault();
+          (e.key === 'ArrowRight' ? next : back).click();
+        }
+      },
+      options,
+    );
+    window.addEventListener('resize', layout, options);
+    window.addEventListener('scroll', position, options);
+
+    step();
+    next.focus({ preventScroll: true });
+  }
+  function metricArt(index) {
+    const id = 'df-stat-' + index;
+    const grad = (key, stops, direction = 'x2=".35" y2="1"') =>
+      `<linearGradient id="${id}-${key}" ${direction}>${stops.map((color, i) => `<stop offset="${i / (stops.length - 1)}" stop-color="var(--${color})"/>`).join('')}</linearGradient>`;
+    const metal = `url(#${id}-metal)`,
+      glass = `url(#${id}-glass)`,
+      rim = `url(#${id}-rim)`,
+      shade = `url(#${id}-shade)`;
+    const spark = (x, y, size) =>
+      `<g transform="translate(${x} ${y}) scale(${size})"><path class="stat-spark" fill="var(--ice)" d="M0-6Q.6-.6 5 0Q.6.6 0 6Q-.6.6-5 0Q-.6-.6 0-6"/></g>`;
+    const shapes = [
+      `<g transform="rotate(-12 50 40)">
+      <rect x="24" y="12" width="53" height="39" rx="6" fill="${rim}" stroke="var(--glint)"/>
+      <rect x="20" y="17" width="54" height="39" rx="6" fill="${metal}"/>
+      <path d="M22 21h54q5 0 5 5v9a6 6 0 0 0 0 12v9q0 6-6 6H22q-6 0-6-6v-9a6 6 0 0 0 0-12v-8q0-6 6-6Z" fill="${shade}" transform="translate(1 4)"/>
+      <path d="M22 21h54q5 0 5 5v9a6 6 0 0 0 0 12v9q0 6-6 6H22q-6 0-6-6v-9a6 6 0 0 0 0-12v-8q0-6 6-6Z" fill="${glass}" stroke="${metal}" stroke-width="2"/>
+      <path d="M61 24v36" stroke="var(--ice)" stroke-dasharray="2 4" stroke-width="2"/>
+      <path d="M31 35h19m-19 8h13" stroke="var(--ice)" stroke-width="4"/>
+      <path d="M31 51h21" stroke="var(--glint)" stroke-width="2"/>
+      <path d="M20 31v-3q0-4 4-4h18" stroke="white" stroke-opacity=".8" stroke-width="1.5"/>
+    </g>`,
+      `<g transform="rotate(-9 50 40)">
+      <path d="M22 45V36a28 28 0 0 1 56 0v9" stroke="${shade}" stroke-width="10"/>
+      <path d="M22 41v-7a28 28 0 0 1 56 0v7" stroke="${metal}" stroke-width="7"/>
+      <path d="M20 29Q23 10 43 5" stroke="white" stroke-opacity=".85" stroke-width="1.7"/>
+      <path d="M75 47q2 18-21 18" stroke="${rim}" stroke-width="4"/>
+      <rect x="44" y="61" width="17" height="8" rx="4" fill="${metal}"/>
+      ${[0, 1]
+        .map(
+          (side) => `<g transform="${side ? 'translate(100 0) scale(-1 1)' : 'translate(0 0)'}">
+        <rect x="13" y="34" width="20" height="23" rx="9" fill="${rim}"/>
+        <rect x="20" y="29" width="16" height="32" rx="7" fill="${shade}" stroke="${rim}"/>
+        <rect x="18" y="28" width="14" height="31" rx="6" fill="${glass}" stroke="${metal}" stroke-width="1.5"/>
+        <path d="M21 42v-8q0-3 4-3" stroke="white" stroke-opacity=".86" stroke-width="2"/>
+      </g>`,
+        )
+        .join('')}
+    </g>`,
+      `<path d="M14 42l14-18 42-5 16 18-2 21-59 7Z" fill="${shade}" stroke="${rim}" stroke-width="3"/>
+    <path d="M14 42l14-18 42-5 16 18" stroke="${metal}" stroke-width="3"/>
+    <path d="M14 42l20-2 8 8 19-2 6-9 19-1v20q0 5-6 6l-58 6q-8 0-8-7Z" fill="${glass}" stroke="${rim}" stroke-width="2"/>
+    <path d="M15 42l19-2 8 8 19-2 6-9 18-1M18 47v11" stroke="var(--ice)" stroke-width="2"/>
+    <path d="M27 57l9-1" stroke="var(--glint)" stroke-width="3"/>
+    <g class="stat-spark"><path d="M44 7l12-1v16l10-1-16 19-16-16 10-1Z" fill="${shade}" transform="translate(1 3)"/>
+    <path d="M44 7l12-1v16l10-1-16 19-16-16 10-1Z" fill="${metal}" stroke="var(--ice)" stroke-width="1.4"/></g>`,
+      `<g transform="rotate(15 50 39)">
+      <ellipse cx="55" cy="37" rx="27" ry="32" fill="${shade}" stroke="${rim}" stroke-width="2"/>
+      <ellipse cx="49" cy="37" rx="27" ry="32" fill="${rim}" stroke="${metal}" stroke-width="2.5"/>
+      <ellipse cx="49" cy="37" rx="23" ry="27" fill="${glass}" stroke="var(--glint)" stroke-width="1.2"/>
+      <path d="M26 31Q30 12 45 9" stroke="white" stroke-width="2" opacity=".8"/>
+      <path d="M35 39l11 9 15-24" stroke="${shade}" stroke-width="8" transform="translate(1 3)"/>
+      <path d="M35 39l11 9 15-24" stroke="var(--ice)" stroke-width="7"/>
+    </g>`,
+    ];
+    return `<svg class="stat-art" viewBox="0 0 100 80" fill="none" aria-hidden="true" focusable="false" stroke-linejoin="round" stroke-linecap="round">
+    <defs>${grad('metal', ['ice', 'glint', 'gem'])}${grad('glass', ['glint', 'gem', 'depth'], 'x2=".7" y2="1"')}${grad('rim', ['glint', 'gem', 'depth', 'glint'], 'x2="1" y2=".3"')}${grad('shade', ['gem', 'depth', 'depth'])}
+    <radialGradient id="${id}-shadow"><stop stop-color="var(--gem)" stop-opacity=".55"/><stop offset="1" stop-color="var(--gem)" stop-opacity="0"/></radialGradient></defs>
+    <ellipse cx="50" cy="74" rx="33" ry="5" fill="url(#${id}-shadow)"/>
+    ${shapes[index]}${spark(12, 19, 0.8)}${spark(87, 13, 0.58)}${spark(90, 57, 0.45)}
+  </svg>`;
   }
   function progress(t) {
     const pos = t.status === 'new' ? 0 : t.status === 'closed' ? 2 : 1;
@@ -1223,7 +1507,7 @@
     'pointermove',
     (event) => {
       if (document.documentElement.classList.contains('quiet-motion') || event.pointerType !== 'mouse') return;
-      const tile = event.target.closest('.category-tile');
+      const tile = event.target.closest('.category-tile,.operations .metric');
       if (!tile) return;
       const rect = tile.getBoundingClientRect();
       tile.style.setProperty('--px', event.clientX - rect.left + 'px');
@@ -1262,7 +1546,7 @@
     alerts.paint();
     const hero = $('.panorama');
     hero.insertAdjacentHTML('afterbegin', '<canvas class="sky-strip" aria-hidden="true"></canvas>');
-    if (hero.classList.contains('home')) hero.insertAdjacentHTML('beforeend', flowBot);
+    if (!staff || hero.classList.contains('home')) hero.insertAdjacentHTML('beforeend', flowBot);
     mountWorkspaceTools();
     disposeSky = startNightScene($('.sky-strip'));
     $('.rail-tips').hidden = tipsOff();

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added animated IT and admin dashboards, illustrated counters, chart details and a role-specific guided tour with spotlight, keyboard navigation and return to the previous view.
+
 - Restored the animated portal landscape and added an original floating support robot, fireflies, interactive category art and a paper plane for empty queues. Workspace motion controls apply to the full scene.
 
 - Applied the 23 portal review recommendations across sign-in, mobile navigation, both themes, the triage queue, drafts, notifications, private notes, activity history, account administration and reporting. Added isolated company mode and automated workflow tests.

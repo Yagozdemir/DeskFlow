@@ -567,7 +567,7 @@ function startNightScene(canvas) {
     Y = H * (mobile ? 0.15 : 0.34);
     R = Math.min(W * (mobile ? 0.218 : 0.146), H * (mobile ? 0.11 : 0.224));
     if (banner) {
-      X = W * (W < 550 ? 0.86 : 0.66);
+      X = W * (W < 550 ? 0.86 : canvas.closest('.operations') ? 0.56 : 0.66);
       Y = H * 0.38;
       R = Math.min(W * 0.088, H * 0.34);
     }
