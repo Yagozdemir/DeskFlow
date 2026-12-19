@@ -135,7 +135,7 @@ async function main() {
     await fs.mkdir(downloads);
     const server = http.createServer(async (request, response) => {
         const pathname = new URL(request.url, 'http://localhost').pathname;
-        const file = pathname === '/deskflow/' ? 'index.html' : pathname.slice('/deskflow/'.length);
+        const file = pathname === '/deskflow/' ? 'v1.html' : pathname.slice('/deskflow/'.length);
         if (!pathname.startsWith('/deskflow/') || !/^[\w./-]+$/.test(file) || file.includes('..')) {
             response.writeHead(404).end();
             return;

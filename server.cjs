@@ -510,7 +510,7 @@ function api(route, req, body) {
 }
 const mime = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml' };
 const files =
-  /^\/(?:index\.html|favicon\.svg|app\.js|service-desk\.js|styles\.css|portal\.(?:js|css|html)|art\.svg|locale\.js|extras\.(?:js|css)|(?:pages|components)\/[\w-]+\.html)$/;
+  /^\/(?:v1\.html|favicon\.svg|app\.js|service-desk\.js|styles\.css|portal\.(?:js|css|html)|art\.svg|locale\.js|extras\.(?:js|css)|(?:pages|components)\/[\w-]+\.html)$/;
 const port = Number(process.env.PORT || 8787);
 http
   .createServer(async (req, res) => {
@@ -522,7 +522,7 @@ http
       const route = new URL(req.url, 'http://127.0.0.1').pathname;
       if (!route.startsWith('/api/')) {
         const asset =
-          route === '/v1' ? '/index.html' : route === '/' || route === '/index.html' ? '/portal.html' : route;
+          route === '/v1' ? '/v1.html' : route === '/' || route === '/index.html' ? '/portal.html' : route;
         check(
           files.test(asset) &&
             (demo || /^\/(?:portal\.(?:js|html|css)|locale\.js|extras\.(?:js|css)|favicon\.svg|art\.svg)$/.test(asset)),

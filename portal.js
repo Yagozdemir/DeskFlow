@@ -1093,7 +1093,7 @@
           ],
           [
             'mine',
-            '#list .ticket-item, #list .empty',
+            '#list .ticket-item, #list .empty > div',
             'Yanıtları takip et',
             'Açık talebini seçerek son durumu görebilir ve Yazışmalar bölümünden IT ekibine mesaj gönderebilirsin.',
           ],
@@ -1125,7 +1125,7 @@
           ],
           [
             'pool',
-            '#list .take, #list .empty',
+            '#list .take, #list .empty > div',
             'Talebi üstlen',
             'Talep geldiğinde satırdaki Üzerime al düğmesiyle çalışmaya başla. Talep senin listene geçer.',
           ],
@@ -1137,7 +1137,7 @@
           ],
           [
             'mine',
-            '#list .row, #list .empty',
+            '#list .row, #list .empty > div',
             'Takip et ve kapat',
             'Talep detayında bekleme nedeni ve takip tarihi seçebilirsin. Sorun çözülünce Talebi kapat ile çözümünü kaydet.',
           ],
@@ -1220,16 +1220,10 @@
         gap = 16;
       const w = innerWidth,
         h = innerHeight;
-      const left = Math.max(5, r.left - 6),
+      let left = Math.max(5, r.left - 6),
         top = Math.max(5, r.top - 6);
-      const right = Math.min(w - 5, r.right + 6),
+      let right = Math.min(w - 5, r.right + 6),
         bottom = Math.min(h - 5, r.bottom + 6);
-      Object.assign(frame.style, {
-        left: left + 'px',
-        top: top + 'px',
-        width: right - left + 'px',
-        height: bottom - top + 'px',
-      });
       const cw = card.offsetWidth,
         ch = card.offsetHeight;
       let x = (left + right - cw) / 2,
@@ -1240,7 +1234,19 @@
       } else if (left - gap - cw > 8) {
         x = left - gap - cw;
         y = (top + bottom - ch) / 2;
-      } else if (top > h - bottom) y = top - gap - ch;
+      } else if (top > h - bottom) {
+        y = Math.max(10, top - gap - ch);
+        top = Math.max(top, y + ch + gap);
+      } else {
+        y = Math.min(h - ch - 10, bottom + gap);
+        bottom = Math.min(bottom, y - gap);
+      }
+      Object.assign(frame.style, {
+        left: left + 'px',
+        top: top + 'px',
+        width: right - left + 'px',
+        height: bottom - top + 'px',
+      });
       card.style.left = Math.max(10, Math.min(w - cw - 10, x)) + 'px';
       card.style.top = Math.max(10, Math.min(h - ch - 10, y)) + 'px';
     }

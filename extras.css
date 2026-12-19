@@ -1500,3 +1500,9 @@ html[data-theme=dark] #root .support .panorama:before {
 @media(max-width:480px) {
   #panel .view-receipt time {margin-inline-start:25px;flex-basis:100%}
 }
+@media(max-height:660px) {
+  html #panel.tour .tour-card {padding:10px 14px;max-height:calc(100dvh - 96px)}
+  html #panel.tour .tour-card h2 {margin:8px 0 4px;font-size:18px}
+  html #panel.tour .tour-card p {margin:4px 0 10px;font-size:13px}
+}
+html body #panel.tour .tour-card .tour-actions button:is(:hover,:focus,:active) {transform:none;translate:none}

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="dark light">
+    <meta name="description" content="DeskFlow — IT Service Desk & Ticket Management System. A professional frontend demo for managing support tickets, SLA, knowledge base, reports and settings.">
+    <title data-i18n="app.title">DeskFlow — IT Service Desk & Ticket Management System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body data-theme="dark" data-lang="tr">
+    <div class="app-loading" id="appLoading" role="status"><span data-i18n="router.loading">Yükleniyor…</span></div>
+    <div class="brand-intro" id="brandIntro" aria-hidden="true" hidden>
+        <div class="intro-lockup">
+            <svg class="intro-mark" viewBox="0 0 64 64" fill="none">
+                <rect x="1" y="1" width="62" height="62" rx="16"/>
+                <path class="intro-outline" pathLength="1" d="M21 17h10a15 15 0 0 1 0 30H21Z"/>
+                <path class="intro-lines" pathLength="1" d="M27 26h5m-5 6h8m-8 6h5"/>
+            </svg >
+            <div class="intro-name" id="introName">DeskFlow</div>
+            <div class="intro-caption">SERVICE DESK</div>
+        </div>
+    </div>
+    <div class="auth-wave" id="authWave" aria-hidden="true" hidden></div>
+    <div id="login-container" hidden></div>
+    <div id="workspace" hidden>
+        <div class="sidebar-overlay" id="sidebarOverlay" aria-hidden="true" hidden></div>
+        <div id="sidebar-container"></div>
+
+        <main class="main-content" id="mainContent">
+            <div id="header-container"></div>
+            <div id="page-container"></div>
+        </main>
+
+        <div id="modals-container"></div>
+    </div>
+
+    <div class="toast" id="toast" role="alert" aria-live="polite"></div>
+
+    <script src="service-desk.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

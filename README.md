@@ -1,87 +1,66 @@
-# DeskFlow
+# DeskFlow 2.0
 
-## Local IT portal (v2 preview)
+**Kurum içi IT destek taleplerini tek ekrandan takip edin.** Personel bir sorun bildirir, IT ekibi ortak havuzdan talebi üstlenir ve çözümü kaydeder. Personel, talebin ilk kez kim tarafından görüldüğünü ve şu anda kimin ilgilendiğini ayrı ayrı görebilir.
 
-Run `node server.cjs` with Node 26 and open http://127.0.0.1:8787/ in two tabs. Use Personel to create a ticket and IT Destek to claim and close it. Yönetici manages accounts and views workloads. A signed-in IT or administrator tab receives new-ticket events over an authenticated stream. Periodic checks cover updates and stream outages. SQLite data lives in `%LOCALAPPDATA%\DeskFlow\portal.sqlite`. Keep the preview on loopback and use test data only.
+[Önizleme](https://yagozdemir.github.io/DeskFlow/) · [V2 indir](https://github.com/Yagozdemir/DeskFlow/archive/refs/tags/v2.0.0.zip) · [Sürüm notları](CHANGELOG.md) · [English](#english)
 
-Set DESKFLOW_MODE=company to use separate company.sqlite storage without demo login, previews or /v1. On first startup supply DESKFLOW_ADMIN_PASSWORD (8–256 characters) through the environment for the admin account. Remove the bootstrap variable after initialization. Both modes bind to loopback. Company mode does not provide network deployment, TLS or single sign-on.
+![DeskFlow V2 yönetici paneli, örnek talep sayıları ve iş kuyruğu](docs/screenshots/v2-dashboard.png)
 
-Opening an existing local database migrates it automatically. Only confirmed creation, message and current closure records are backfilled. Earlier transitions without timestamps remain unknown. Charts count closing events, including repeated closures. Date filters select tickets by local creation day. Report medians use the first public IT response or closure. Reopening rates count distinct tickets reopened out of those closed at least once.
+## Başlangıç
 
-Open Bildirimler and choose Ayarlar to enable sound, choose a tone, adjust volume or play a test. Browser autoplay rules may require interaction after a reload. Suspended tabs may receive events late. Changes to existing tickets do not trigger a new-ticket chime.
-
-Attach screenshots with Ctrl+V, drag and drop, or select up to five files. Each file can be up to 5 MiB with a combined limit of 10 MiB. Supported extensions are PNG, JPG, JPEG, WebP, PDF, TXT, LOG, CSV, DOCX, XLSX and PPTX. Unsubmitted files stay in tab memory and must be selected again after reload. Submitted files are stored with the ticket in SQLite. Only the owner and support roles can retrieve them. File signature checks do not scan for malware.
-
-Run `node --test tests/api.cjs tests/core.test.cjs tests/attachments.cjs tests/timeline.cjs` for API and core tests. Run `node tests/portal-flow.cjs` to verify both modes, notification states, pagination, private notes, waiting, resolution, reopening and accounts. Both browser tests require playwright-core and Chrome. The optional browser test `node tests/portal-media.cjs` needs playwright-core and Chrome (set CHROME_PATH outside the default Windows installation). It uses a temporary in-memory database and verifies file selection, paste, drag and drop, downloads, audio generation, mute and tone choice.
-
-## Original V1 demo
-
-The original interface remains at /v1. Browser data is separate from the portal. The following instructions apply to V1.
-
-DeskFlow is a frontend ITSM portfolio demo by Yağız Özdemir. It stores records in each browser profile and provides labeled sample data on the first sign-in. Sign-in, incident records and service approvals simulate service desk workflows locally. The demo has no backend, server-side multi-user sync, directory integration, automated incident detection or trusted audit trail.
-
-![DeskFlow sign-in screen with a service desk illustration and demo credentials](docs/screenshots/login.png)
-![DeskFlow dashboard in dark mode, showing ticket statistics and charts](docs/screenshots/dashboard.png)
-
-## Features
-
-- Split-screen demo sign-in, cross-tab session sync, a collapsible sidebar and responsive workspace
-- First-visit brand intro and animated product preview with clearly labeled sample data
-- Grouped sidebar, Inbox triage, My Tickets and a full notification centre synchronized with the header
-- Command palette with Ctrl+K or ⌘K for navigation, grouped record search, new tickets and theme changes
-- Ticket creation, clearable filters, staff and team assignment, internal notes and an activity timeline
-- Business-hour SLA monitoring with first-response targets, live remaining times and resolution targets
-- Asset inventory, CSV export and maintenance history linked to tickets and the shared user directory
-- Support teams with editable leads, member lists, and workload and SLA results derived from existing tickets
-- Incident records with linked tickets, impact, urgency and history, plus a service catalogue and request approval simulation
-- Filterable local activity history for sign-ins, ticket changes, approvals, inventory and data operations
-- Dashboard, date-filtered reports, team workload and CSV export
-- Searchable knowledge base, in-app notifications and JSON backup and restore
-- Turkish and English interfaces, circular theme transitions with a CSS fallback, and motion that respects reduced-motion preferences
-
-The SLA clock uses the configured weekly schedule and time zone. Resolving or closing a ticket freezes its recorded targets and durations. Reopening resumes calculation from the original creation time and preserves the first response.
-
-## Setup
-
-Built with HTML5, CSS3, vanilla JavaScript, SVG and LocalStorage. Serve the project directory over HTTP.
+[Node.js 26](https://nodejs.org/) ile test edildi. ZIP dosyasını çıkarın ve proje klasöründe çalıştırın.
 
 ```sh
-python -m http.server 8000
+node server.cjs
 ```
 
-Open `http://localhost:8000/`. DeskFlow uses relative URLs and hash routing for static hosts such as GitHub Pages. **Settings → Data Management** provides JSON backup and restore.
+[127.0.0.1:8787](http://127.0.0.1:8787/) adresini açın. Uygulama Node.js ile gelen SQLite modülünü kullanır. Çalıştırmak için paket kurulumu gerekmez. GitHub Pages yalnızca ekran önizlemelerini sunar.
 
-## Data and Backups
+### İki sekmede deneyin
 
-Schema v2 keeps existing ticket, user, notification and SLA storage keys. Tickets can link to an asset, requester profile, support team and catalogue entry. User profiles have an optional position and creation time. The service desk store holds assets, teams, incidents, service requests, the demo account link and activity history. Views query these shared records directly.
+1. İlk sekmede **Personel** ile giriş yapın. **Yeni talep** üzerinden bir sorun bildirin. Ekran görüntüsü eklemek için Ctrl+V kullanabilirsiniz.
+2. İkinci sekmede **IT Destek** ile giriş yapın. **Talep havuzu** üzerinden kaydı açın. İlk sekmede görüntüleme zamanı görünür. **Üzerime al** ile sorumluluğu devralın.
+3. Personelle yazışın, gerekiyorsa IT ekibine özel not bırakın. Çözümü girip talebi kapatın. Personel çözüm notunu okuyabilir ve sorun sürüyorsa talebi yeniden açabilir.
+4. **Yönetici** hesabıyla personel kayıtlarını, açık iş dağılımını ve raporları inceleyin.
 
-The first start after an upgrade adds the v2 fields and preserves existing records and identifiers. **Settings → Data Management → Load Demo Data** lets you confirm adding a dated sample pack alongside your records. Loading it again adds only missing samples. Backups include the new collections and activity history. The importer still accepts v1 backups and validates the records before writing. When a referenced asset, team, incident ticket or user disappears, the app removes the obsolete link while retaining the related record and its historical text.
-
-## Demo Sign-In
-
-Use **admin** for both the username and password. **Remember me** stores the demo marker in LocalStorage so the session survives a full restart with the same browser profile and site address. A regular sign-in stores the marker in sessionStorage for the current tab. Tabs on the same origin share the remembered session. Signing out clears the session while retaining tickets and preferences.
-
-This sign-in is a client-side navigation demo for GitHub Pages. The credentials are public and provide no authentication or authorization. Only a demo session marker is stored. Keep sensitive information out of the demo.
-
-## Project Structure
-
-| Path | Purpose |
+| Personel | IT ekibi |
 | --- | --- |
-| `index.html`, `app.js`, `service-desk.js`, `styles.css`, `favicon.svg` | App shell, shared data and routing, ITSM views, styles and icon |
-| `components/` | Header, navigation and shared dialogs |
-| `pages/` | Sign-in, dashboard, tickets, knowledge base, reports, settings and the shared ITSM layout |
-| `docs/screenshots/` | Sign-in and dashboard screenshots from the running demo |
-| `tests/` | JavaScript and headless Chrome tests |
+| ![Kategori, etki ve dosya alanları](docs/screenshots/v2-request.png) | ![Ctrl+K ile talep arama ve durum filtreleri](docs/screenshots/v2-search.png) |
 
-## Testing
+## Kullanım notları
 
-Run with Node.js 22 or later. Set `DESKFLOW_CHROME` to the browser executable if Chromium or Chrome is installed outside the default location. The browser suite serves the app under a subdirectory in a fresh profile, and can also use a local Live Server URL through `DESKFLOW_TEST_URL`.
+- **Arama ve bildirimler** — IT ve yönetici hesaplarında Ctrl+K ile arama yapın. Bildirimler bölümünden ses ve ses düzeyini seçin. Tarayıcı, ses için önce sayfayla etkileşim isteyebilir. Askıya alınan sekmelerde güncellemeler gecikebilir.
+- **Dosyalar** — En fazla 5 dosya, dosya başına 5 MiB ve toplam 10 MiB. PNG, JPG, JPEG, WebP, PDF, TXT, LOG, CSV, DOCX, XLSX ve PPTX desteklenir. Form metni sekmede tutulur. Yenileme sonrası dosyaları tekrar seçin. Gönderilen ekler SQLite içinde saklanır. Dosya kontrolleri kötü amaçlı yazılım taraması yapmaz.
+- **Yardım** — Sağ alttaki yerel asistan yaygın sorunlar için adımlar önerir. Hazırladığı talebi düzenleyip onaylayabilirsiniz. İlk girişteki rehberi menüden tekrar açabilirsiniz. Türkçe ve İngilizce dil seçenekleri, açık ve koyu temalar ve hareketleri durdurma seçeneği bulunur.
+- **Raporlar** — Tarih aralığı açılış gününe göre filtreler. İlk yanıt süresi ilk herkese açık IT mesajı veya kapanışa göre hesaplanır. Görüntüleme tek başına yanıt sayılmaz. Grafiklerde her kapanış sayılır. Yeniden açılma oranı en az bir kez kapatılan benzersiz talepleri esas alır.
+
+## Çalışma modları ve veriler
+
+Varsayılan demo modunda yalnızca örnek veri kullanın. Windows üzerinde veritabanı `%LOCALAPPDATA%\DeskFlow\portal.sqlite` konumundadır. Diğer sistemlerde varsayılan dizin `~/DeskFlow` olur. `DB_PATH` ile dosya yolunu, `PORT` ile portu değiştirebilirsiniz. Mevcut veritabanını güncellemeden önce sunucuyu durdurup yedek alın. Şema ilk çalıştırmada otomatik güncellenir.
+
+Ayrı hesaplarla yerel kullanım için `DESKFLOW_MODE=company` ayarlayın. İlk başlatmada `DESKFLOW_ADMIN_PASSWORD` değişkenini güvenli bir şekilde tanımlayın (8–256 karakter). Kurulumdan sonra bu değişkeni kaldırın. İlk kullanıcı adı `admin` olur. Bu mod varsayılan olarak `company.sqlite` kullanır ve demo girişlerini, örnek görünümü, V1 erişimini kapatır.
+
+Her iki mod da yalnızca 127.0.0.1 üzerinde dinler. Ağ dağıtımı, TLS ve kurumsal tek oturum açma ayrıca planlanmalıdır. Eski tarayıcı demosu demo modunda [yerel /v1](http://127.0.0.1:8787/v1) üzerinden çalışır. V1 tarayıcı kayıtları V2 veritabanına aktarılmaz.
+
+## English
+
+DeskFlow is a local IT help desk built with Node.js, SQLite and vanilla JavaScript. Staff submit tickets and see when support first opens them. IT agents claim, transfer, discuss and resolve tickets. Administrators manage users and review workloads. The interface supports Turkish and English.
+
+Run `node server.cjs` with Node.js 26 and open [localhost](http://127.0.0.1:8787/) in two tabs. Select **EN**, then try staff and IT support with sample data. The server binds to loopback. The [GitHub Pages preview](https://yagozdemir.github.io/DeskFlow/) shows the interface without running the backend.
+
+## Tests
+
+Sunucu testleri Node.js ile çalışır. Tarayıcı testleri için Chrome ve proje dizininden erişilebilen `playwright-core` gerekir.
 
 ```sh
-node --test tests/core.test.cjs
+node --test tests/api.cjs tests/core.test.cjs tests/attachments.cjs tests/timeline.cjs
+npm install --no-save --no-package-lock playwright-core
+node tests/portal-flow.cjs
+node tests/portal-media.cjs
+node tests/portal-assistant.cjs
 node tests/browser.cjs
 ```
 
-Run the enterprise browser scenarios with `DESKFLOW_ENTERPRISE_TEST=5` set in the environment. The number selects the last stage to run, so `3` runs Inbox, inventory and incident/request scenarios.
+Son komut eski V1 demosunu kontrol eder.
 
 **Yağız Özdemir** · [GitHub](https://github.com/Yagozdemir)
