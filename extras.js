@@ -606,6 +606,21 @@ function startNightScene(canvas) {
     }
     ctx.drawImage(orb, X - 2.3 * R + x * 8, Y - 1.65 * R + y * 7 + Math.sin(clock * 0.55) * 5, 4.6 * R, 3.3 * R);
     ctx.drawImage(land, -32 - x * 13, -16 - y * 8, W + 64, H + 38);
+    if (banner) {
+      // Fireflies drift at different depths above the forest.
+      for (let i = 0; i < Math.min(54, W / 21); i++) {
+        const phase = i * 2.4;
+        const px = W * ((i * .618 + clock * .009) % 1) + 12 * Math.sin(clock + phase);
+        const py = H * (.68 + .21 * Math.sin(phase * 4) + .085 * Math.cos(clock * .8 + phase));
+        ctx.globalAlpha = .45 + .4 * Math.sin(phase + clock * 1.6);
+        glow(ctx, px, py, 5 + i % 4, '#00c2ff99');
+        ctx.fillStyle = '#bbfcff';
+        ctx.beginPath();
+        ctx.arc(px, py, .75 + (i % 3) * .38, 0, tau);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
   }
   function tick(now) {
     if (!canvas.isConnected || stopped) {

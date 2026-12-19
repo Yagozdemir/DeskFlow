@@ -68,6 +68,7 @@
     motion.id = 'workspace-motion';
     function paintMotion() {
       const quiet = paused();
+      $('.sky-strip').dataset.paused = String(quiet);
       document.documentElement.classList.toggle('quiet-motion', quiet);
       motion.title = media.matches
         ? 'Cihazda hareket azaltma açık'
@@ -925,6 +926,70 @@
   };
   const urgency = ['Normal', 'İşimi yavaşlatıyor', 'İşimi engelliyor'];
   const draftKey = () => 'dfTicketDraft-' + me.id;
+  const flowBot = `<svg class="flow-bot" viewBox="0 0 240 210" aria-hidden="true" fill="none" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="shell-glass" x2=".7" y2="1"><stop stop-color="#fff"/><stop offset=".45" stop-color="#efffff"/><stop offset=".77" stop-color="#99def8"/><stop offset="1" stop-color="#3090bd"/></linearGradient>
+<linearGradient id="bot-trim" x2=".2" y2="1"><stop stop-color="#aaffff"/><stop offset=".42" stop-color="#00c2ff"/><stop offset="1" stop-color="#005998"/></linearGradient>
+<linearGradient id="visor" x2=".25" y2="1"><stop stop-color="#006189"/><stop offset=".4" stop-color="#002640"/><stop offset="1" stop-color="#001225"/></linearGradient>
+<radialGradient id="thrust"><stop stop-color="white"/><stop offset=".35" stop-color="#7befff"/><stop offset="1" stop-color="#00c2ff" stop-opacity="0"/></radialGradient>
+</defs>
+<g transform="rotate(-10 120 100)">
+<ellipse class="jet" cx="124" cy="172" rx="14" ry="32" fill="url(#thrust)"/>
+<path d="M107 146l5 14q13 5 25 0l3-16" fill="url(#bot-trim)" stroke="#004669" stroke-width="3"/>
+<path d="M88 109Q87 159 125 155Q157 153 155 105Z" fill="url(#shell-glass)" stroke="#b4f6ff" stroke-width="2"/>
+<path d="M113 128h10a7 7 0 010 14h-10v-5h10a2 2 0 000-4h-10Z" fill="#007ea7"/>
+<g class="wave-hand" stroke="#d2fcff" stroke-width="2">
+<path d="M85 122Q73 115 65 105" stroke="#004762" stroke-width="12" stroke-linecap="round"/>
+<rect width="26" height="39" rx="13" transform="rotate(-27 56 99)" x="43" y="78" fill="url(#shell-glass)"/>
+<path d="M38 76l-8-6m19-2-3-10m-15 31-11-1" stroke-linecap="round" stroke="#7befff" stroke-width="3"/>
+</g>
+<rect x="158" y="108" width="23" height="41" rx="12" transform="rotate(-32 170 128)" fill="url(#shell-glass)" stroke="#b4f6ff" stroke-width="2"/>
+<path d="M132 44l9-22" stroke="#8eeeff" stroke-width="4"/>
+<circle cx="142" cy="21" r="7" fill="url(#bot-trim)" stroke="#fff" stroke-width="2"/>
+<rect x="69" y="36" width="112" height="86" rx="41" fill="url(#shell-glass)" stroke="#eaffff" stroke-width="2"/>
+<rect x="66" y="61" width="17" height="35" rx="9" fill="url(#bot-trim)"/>
+<rect x="76" y="49" width="89" height="61" rx="29" fill="url(#visor)" stroke="#55bfe4" stroke-width="3"/>
+<path d="M86 72Q91 55 112 56H135" stroke="white" stroke-opacity=".35" stroke-width="4" stroke-linecap="round"/>
+<g stroke="#7befff" stroke-linecap="round" class="bot-face">
+<path class="blink" d="M101 74v9m35-9v9" stroke-width="7"/>
+<path d="M113 91q6 6 12 0" stroke-width="3"/>
+</g>
+<path d="M174 85q0 25-33 20" stroke="#00668b" stroke-width="4"/>
+<rect x="132" y="100" width="14" height="8" rx="4" fill="#00c2ff"/>
+<rect x="165" y="61" width="22" height="37" rx="11" fill="url(#bot-trim)" stroke="#b4f6ff" stroke-width="2"/>
+<path d="M179 72v12" stroke="white" stroke-width="3" stroke-linecap="round"/>
+</g></svg>`;
+  const flight = `<svg class="df-plane" xmlns="http://www.w3.org/2000/svg" width="220" height="110" viewBox="0 0 220 110" aria-hidden="true" focusable="false" fill="none">
+  <defs>
+    <linearGradient id="dfFold" x2=".65" y2="1">
+      <stop stop-color="white"/><stop offset=".42" stop-color="var(--wing)"/><stop offset="1" stop-color="var(--edge)"/>
+    </linearGradient>
+    <linearGradient id="dfWing" x1=".25" y1=".14" x2=".74" y2="1">
+      <stop stop-color="white"/><stop offset=".35" stop-color="var(--wing)"/><stop offset=".98" stop-color="var(--tip)"/>
+    </linearGradient>
+    <radialGradient id="dfVapor">
+      <stop stop-color="var(--edge)" stop-opacity=".38"/><stop offset="1" stop-color="var(--edge)" stop-opacity="0"/>
+    </radialGradient>
+    <path id="dfSpark" d="M0 -7 Q.8 -.8 6 0 Q.8 .8 0 7 Q-.8 .8 -6 0 Q-.8 -.8 0 -7"/>
+  </defs>
+  <ellipse cx="133" cy="50" rx="86" ry="49" fill="url(#dfVapor)" opacity=".68"/>
+  <ellipse cx="134" cy="95" rx="41" ry="5" fill="url(#dfVapor)"/>
+  <path class="df-route" d="M7 72C36 97 78 74 63 57C51 43 30 72 60 83Q84 92 114 66" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-dasharray="4 6" opacity=".78"/>
+  <g fill="currentColor">
+    <use href="#dfSpark" x="74" y="24" class="df-star"/>
+    <use href="#dfSpark" x="184" y="54" class="df-star"/>
+    <use href="#dfSpark" x="165" y="86" class="df-star"/>
+    <circle cx="33" cy="43" r="2"/><circle cx="93" cy="63" r="1.5"/><circle cx="195" cy="34" r="1.6"/><circle cx="50" cy="94" r="1.3"/>
+  </g>
+  <g class="df-flight" stroke-linejoin="round" stroke-width="1.1">
+    <path d="M112 56L116 79L173 13Z" fill="var(--tip)" stroke="var(--edge)"/>
+    <path d="M116 79L140 66L173 13L122 59Z" fill="var(--edge)" stroke="var(--edge)"/>
+    <path d="M83 42L173 13L112 56Z" fill="url(#dfFold)" stroke="var(--rim)"/>
+    <path d="M122 59L173 13L151 83Z" fill="url(#dfWing)" stroke="var(--rim)"/>
+    <path d="M112 56L173 13L122 59L116 79L119 58L165 20Z" fill="var(--wing)"/>
+    <path d="M92 42L132 30M151 76L163 39" stroke="white" stroke-opacity=".74" stroke-linecap="round"/>
+  </g>
+</svg>`;
   function intro(staff, title) {
     const tips = {
       pool: 'Henüz kimseye atanmayan talepler burada. Bir talebi açıp “Üzerime al” ile çalışmaya başla.',
@@ -1154,6 +1219,18 @@
     <button class="rail-help" type="button" data-do="guide">${icon('knowledge')}Kullanım rehberi${icon('arrow')}</button>`;
   }
 
+  document.addEventListener(
+    'pointermove',
+    (event) => {
+      if (document.documentElement.classList.contains('quiet-motion') || event.pointerType !== 'mouse') return;
+      const tile = event.target.closest('.category-tile');
+      if (!tile) return;
+      const rect = tile.getBoundingClientRect();
+      tile.style.setProperty('--px', event.clientX - rect.left + 'px');
+      tile.style.setProperty('--py', event.clientY - rect.top + 'px');
+    },
+    { passive: true },
+  );
   function render() {
     disposeSky?.();
     disposeSky = null;
@@ -1183,7 +1260,11 @@
     list();
     mountTheme();
     alerts.paint();
+    const hero = $('.panorama');
+    hero.insertAdjacentHTML('afterbegin', '<canvas class="sky-strip" aria-hidden="true"></canvas>');
+    if (hero.classList.contains('home')) hero.insertAdjacentHTML('beforeend', flowBot);
     mountWorkspaceTools();
+    disposeSky = startNightScene($('.sky-strip'));
     $('.rail-tips').hidden = tipsOff();
     if (page === 'dashboard') $('.content').append($('.charts'));
   }
@@ -1449,7 +1530,7 @@
             : ticketRow(t),
         )
         .join('') ||
-      `<div class="empty">${icon('inbox')}<h3>${query || priority ? 'Eşleşen talep yok' : 'Burada henüz talep yok'}</h3>${query || priority ? button('clear', 'Filtreleri temizle') : page === 'pool' ? 'Yeni talepler otomatik olarak burada görünecek.' : me.role === 'staff' && page === 'mine' ? 'Destek almak için yeni bir talep oluşturabilirsin.' : ''}</div>`;
+      `<div class="empty">${flight}<div><h3>${query || priority ? 'Eşleşen talep yok' : page === 'mine' && me.role === 'staff' ? 'Henüz açık talebin yok' : 'Burada henüz talep yok'}</h3>${query || priority ? button('clear', 'Filtreleri temizle') : page === 'pool' ? '<p>Yeni talepler otomatik olarak burada görünecek.</p>' : page === 'mine' && me.role === 'staff' ? '<p>Bir sorun mu var? IT ekibine ilet, gelişmeleri buradan takip et.</p>' + button('create', 'Talep oluştur', 'primary') : ''}</div></div>`;
     if (items.length > limit) html += button('more', 'Daha fazla göster · ' + (items.length - limit));
     syncRows(box, html);
   }

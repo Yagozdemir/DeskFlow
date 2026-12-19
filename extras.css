@@ -542,22 +542,6 @@ html[data-theme=light] :is(#panel,#root) :is(input,textarea)::placeholder { colo
 [data-theme=light] :is(#root,#panel) :is(.cat-art,.picked-art,.tip-art) { filter:drop-shadow(0 5px 6px #53132717) }
 :is(#root,#panel) .category-tile .cat-art { width:min(81%,80px) }
 
-/* Keep the animated landscape on the login screen. */
-#root .support .panorama {
-  min-height:0;
-  padding:14px 18px;
-  gap:12px;
-  border-radius:14px;
-  box-shadow:none;
-  background:linear-gradient(108deg,var(--df-dock),var(--df-highlight));
-}
-#root .support .panorama:before { display:none }
-#root .support .panorama > div { max-width:none;text-shadow:none }
-#root .support .panorama h1 { margin:0;font-size:clamp(20px,1.65vw,26px) }
-#root .support .panorama p { margin:4px 0 0;font-size:13px;max-width:78ch }
-#root .support .panorama small { display:none }
-#root .support .welcome.panorama > div { display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px }
-#root .support .welcome.panorama span { margin:0;font-size:13px }
 #root .head-tools #workspace-motion {
   display:grid; place-items:center; flex:none;
   width:40px; height:40px; padding:0;
@@ -642,4 +626,103 @@ html body #root .ticket-item .follow.due {color:var(--df-accent)}
  #root .support .welcome.panorama span{font-size:12px}
  #root .support .ticket-item .row{padding:14px;gap:8px}
 }
+#root .support .empty svg.df-plane {
+  --wing:#a1faff; --edge:#00c2ff; --tip:#00719f; --rim:#dbffff;
+  color:#7befff; display:block; width:min(220px,100%); height:auto; margin:0;
+  overflow:visible; animation:none; transform:none;
+}
+html[data-theme=light] #root .support .empty svg.df-plane {
+  --wing:#ffcedb; --edge:#f03c69; --tip:#a60838; --rim:#de4065;
+  color:#c31948;
+}
+.df-flight,.df-star {transform-box:fill-box;transform-origin:center}
+@media (prefers-reduced-motion:no-preference) {
+  html:not(.quiet-motion) .df-plane .df-flight {animation:dfSoar 4s ease-in-out infinite}
+  html:not(.quiet-motion) .df-plane .df-route {animation:dfSlip 1.8s linear infinite}
+  html:not(.quiet-motion) .df-plane .df-star {animation:dfGlimmer 2.7s ease-in-out infinite alternate}
+  html:not(.quiet-motion) .df-plane .df-star:nth-child(2) {animation-delay:-1.5s}
+  html:not(.quiet-motion) .df-plane .df-star:nth-child(3) {animation-delay:-2.6s}
+}
+@keyframes dfSoar {
+  0%,100% {transform:translate(-2px,3px) rotate(3deg)}
+  50% {transform:translate(4px,-5px) rotate(-4deg)}
+}
+@keyframes dfSlip { to {stroke-dashoffset:-30} }
+@keyframes dfGlimmer { from {opacity:.32;transform:scale(.54)} to {opacity:1;transform:scale(1.12)} }
+/* Living workspace */
+#root .support .panorama {min-height:144px;padding:24px 30px;border-radius:22px;border-color:color-mix(in srgb,var(--df-accent) 33%, transparent)}
+#root .support .panorama.home{min-height:clamp(206px,24vh,272px)}
+#root .support .panorama:before{display:block;background:linear-gradient(90deg,#001b2afa 0%,#001f2ed9 28%,#00233600 62%,#00172930)}
+html[data-theme=light] #root .support .panorama:before{background:linear-gradient(90deg,#fff 0%,#fff4f7f7 31%,#ffd7e12b 68%,#ffcedc3d)}
+#root .support .panorama>div{max-width:59%;display:block}
+#root .support .panorama h1{font-size:clamp(24px,2.35vw,36px);letter-spacing:-.045em;margin:4px 0 8px;text-wrap:balance}
+#root .support .panorama.home h1{font-size:clamp(30px,2.8vw,46px)}
+#root .support .panorama small{display:block;font-size:14px;font-weight:650;color:var(--df-accent);margin-bottom:9px}
+#root .support .panorama p,#root .support .panorama span{font-size:14px;line-height:1.5}
+#root .support .panorama .flow-bot{position:absolute;right:5%;height:90%;width:auto;top:6%;pointer-events:none;overflow:visible;filter:drop-shadow(0 8px 16px #001a3499)}
+[data-theme=light] #root .support .panorama .flow-bot{filter:hue-rotate(155deg) drop-shadow(0 8px 14px #72082d55)}
+.bot-face{filter:drop-shadow(0 0 4px #00ceff)}
+.wave-hand{transform-origin:85px 122px}
+.jet,.blink{transform-box:fill-box;transform-origin:center}
+@keyframes botDrift{0%,100%{transform:translateY(4%) rotate(4deg)}50%{transform:translate(-5%,-4%) rotate(-3deg)}}
+@keyframes highFive{0%,14%,28%,100%{transform:rotate(0)}7%,21%{transform:rotate(27deg)}}
+@keyframes blinkEyes{0%,62%,66%,100%{transform:scaleY(1)}64%{transform:scaleY(.08)}}
+@keyframes jetPulse{to{transform:scale(.78,.7);opacity:.55}}
+@keyframes artGlide{0%,100%{transform:translateY(2px) rotate(-2deg)}50%{transform:translateY(-5px) rotate(2deg)}}
+@keyframes flowPop{from{opacity:0;translate:0 16px;scale:.97}to{opacity:1;translate:0;scale:1}}
+@keyframes flowShine{0%,68%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+@keyframes arrowDrift{to{transform:translate(2px,-2px)}}
+@media(min-width:850px){
+ #root .support aside .rail-tips[hidden]+.rail-help{margin-top:auto}
+ #root .support .home-grid{gap:16px;margin:20px 0 30px}
+ #root .support .home-grid .category-tile{padding:20px;min-height:178px}
+ #root .support .home-grid .cat-art{width:min(95%,108px);margin-bottom:10px}
+ #root .support .home-grid strong{font-size:clamp(15px,1.2vw,19px)}
+ #root .support .home-grid small{font-size:13px}
+}
+#root .support .home-grid .tile-arrow{border-radius:50%;background:color-mix(in srgb,var(--df-accent) 10%, transparent);width:30px;height:30px}
+:is(#root,#panel) .category-tile:before{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(ellipse at var(--px,22%) var(--py,22%),color-mix(in srgb,var(--df-accent) 23%,transparent),transparent 65%);opacity:.35;transition:opacity .3s}
+:is(#root,#panel) .category-tile:is(:hover,:focus-visible):before{opacity:1}
+#root .support .home-grid .category-tile:hover{transform:translateY(-5px);box-shadow:0 10px 26px color-mix(in srgb,var(--df-accent) 13%,transparent);border-color:var(--df-accent)}
+#root .support .empty:has(.df-plane){display:flex;align-items:center;justify-content:center;gap:18px;padding:26px 20px;text-align:left;min-height:178px;background:radial-gradient(ellipse at 40% 90%,var(--df-highlight),transparent 80%),var(--surface);border:1px solid var(--flow-border);border-radius:20px}
+#root .support .empty h3{margin:0 0 6px;font-size:19px}
+#root .support .empty p{margin:0;max-width:44ch;line-height:1.6}
+#root .support .empty .primary{margin:14px 0 0;padding:10px 18px;min-height:38px}
+.c0{--i:0}.c1{--i:1}.c2{--i:2}.c3{--i:3}.c4{--i:4}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.quiet-motion) .flow-bot{animation:botDrift 5s ease-in-out infinite}
+ html:not(.quiet-motion) .wave-hand{animation:highFive 6s ease-in-out infinite}
+ html:not(.quiet-motion) .blink{animation:blinkEyes 4.2s ease infinite}
+ html:not(.quiet-motion) .jet{animation:jetPulse .34s ease-in-out infinite alternate}
+ html:not(.quiet-motion) :is(#root,#panel) :is(.cat-art,.picked-art){animation:artGlide 4s ease-in-out calc(-.72s * var(--i,0)) infinite}
+ html:not(.quiet-motion) :is(#root,#panel) .category-tile{animation:flowPop .52s cubic-bezier(.2,.8,.25,1) calc(.065s * var(--i,0)) backwards}
+ html:not(.quiet-motion) #root .rail-create:before{animation:flowShine 5.5s ease-in-out infinite}
+ html:not(.quiet-motion) .category-tile:hover .tile-arrow svg{animation:arrowDrift .48s ease-in-out alternate infinite}
+ html:not(.quiet-motion) #panel[open] :is(form,.choice-body,.ticket-context,.feed-entry,.guide-step){animation:flowPop .32s ease-out backwards}
+ html:not(.quiet-motion) #root .support :is(.panorama,.focus-ticket,.df-panel){animation:flowPop .42s ease-out backwards}
+}
+@media(max-width:1050px){
+ #root .support .panorama .flow-bot{height:auto;width:25%;right:1%;top:15%}
+ #root .support .panorama{padding:20px}
+}
+@media(max-width:700px){
+ #root .support .panorama{min-height:105px;padding:14px}
+ #root .support .panorama.home{min-height:176px}
+ #root .support .panorama.home h1{font-size:clamp(22px,6vw,30px)}
+ #root .support .panorama h1{font-size:21px}
+ #root .support .panorama .flow-bot{width:37%;right:0;top:23%}
+ #root .support .panorama>div{max-width:64%}
+ #root .support .panorama p,#root .support .panorama span,#root .support .panorama small{font-size:12px}
+ #root .support .panorama:before{background:linear-gradient(90deg,#001f2ef7,#001f2ec7 52%,transparent)}
+ html[data-theme=light] #root .support .panorama:before{background:linear-gradient(90deg,#fff,#fff6f8fa 55%,transparent)}
+ #root .support .empty:has(.df-plane){flex-direction:column;gap:6px;text-align:center}
+ #root .support .empty svg.df-plane{width:150px}
+ #root .support .empty .primary{margin:14px auto 0}
+}
 
+html[data-theme=light] #root .rail-links button>svg{color:var(--df-accent)}
+html.quiet-motion .support :is(.tip-art,.cat-art,.metric,.rail-create:before,.empty svg){animation:none!important}
+@media(max-width:550px){
+ #root .support .panorama:not(.home)>div{max-width:72%}
+ #root .support .panorama.home .flow-bot{top:50%;translate:0 -50%}
+}

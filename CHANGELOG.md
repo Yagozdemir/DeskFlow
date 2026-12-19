@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Restored the animated portal landscape and added an original floating support robot, fireflies, interactive category art and a paper plane for empty queues. Workspace motion controls apply to the full scene.
+
 - Applied the 23 portal review recommendations across sign-in, mobile navigation, both themes, the triage queue, drafts, notifications, private notes, activity history, account administration and reporting. Added isolated company mode and automated workflow tests.
 
 - Added persistent white and ruby daylight mode with a radial theme switch and reduced motion support. Checked 31 desktop views and verified both directions and reload in Chrome.
