@@ -2,10 +2,10 @@
   box-sizing: border-box;
 }
 :root {
-  --purple: #603ee5;
-  --ink: #1b1a36;
-  --muted: #686a81;
-  --line: #e3e3ee;
+  --purple: #00c2ff;
+  --ink: #003e5c;
+  --muted: #00c2ff;
+  --line: #e6fcff;
   font:
     15px/1.5 'Segoe UI Variable',
     'Segoe UI',
@@ -73,8 +73,8 @@ button {
   font-size: 14px;
 }
 button:hover {
-  background: #f5f3ff;
-  border-color: #cbc0ff;
+  background: #e6fcff;
+  border-color: #e6fcff;
   color: var(--purple);
   transform: translateY(-1px);
 }
@@ -82,7 +82,7 @@ button:active {
   transform: scale(0.98);
 }
 :focus-visible {
-  outline: 3px solid #bdb1ff;
+  outline: 3px solid #e6fcff;
   outline-offset: 2px;
 }
 button:disabled {
@@ -93,13 +93,13 @@ button:disabled {
   background: var(--purple);
   color: white;
   border: 0;
-  box-shadow: 0 5px 13px #4923d826;
+  box-shadow: 0 5px 13px #00c2ff26;
   min-height: 46px;
 }
 .primary:hover {
-  background: #4d2aca;
+  background: #00c2ff;
   color: white;
-  box-shadow: 0 7px 16px #4923d83b;
+  box-shadow: 0 7px 16px #00c2ff3b;
 }
 .brand {
   font-size: 26px;
@@ -125,7 +125,7 @@ i {
   height: 8px;
   border-radius: 100%;
   background: currentColor;
-  box-shadow: 0 0 0 4px #ede9ff;
+  box-shadow: 0 0 0 4px #e6fcff;
   margin-left: 4px;
 }
 #signin p {
@@ -149,7 +149,7 @@ textarea {
   resize: vertical;
 }
 input::placeholder {
-  color: #86869b;
+  color: #00c2ff;
 }
 .field {
   position: relative;
@@ -207,7 +207,7 @@ input::placeholder {
 }
 .shell {
   min-height: 100dvh;
-  background: #f7f7fc;
+  background: #e6fcff;
 }
 aside {
   background: white;
@@ -232,7 +232,7 @@ nav small {
   margin-left: auto;
 }
 .current {
-  background: #eeeaff;
+  background: #e6fcff;
   color: var(--purple);
 }
 .profile {
@@ -314,24 +314,24 @@ header {
   font-size: 12px;
   padding: 5px 10px;
   border-radius: 30px;
-  background: #f1efff;
-  color: #5936d8;
+  background: #e6fcff;
+  color: #00c2ff;
   font-weight: 600;
   white-space: nowrap;
 }
 .badge.active {
-  background: #e4f1ff;
-  color: #135ca8;
+  background: #e6fcff;
+  color: #007ea7;
 }
 .badge.waiting,
 .note {
-  background: #fff2d6;
-  color: #844604;
+  background: #e6fcff;
+  color: #003e5c;
 }
 .badge.closed,
 .solution {
-  background: #e4f8f1;
-  color: #136044;
+  background: #e6fcff;
+  color: #003e5c;
 }
 .empty {
   text-align: center;
@@ -362,7 +362,7 @@ dialog[open] {
   animation: slide 0.25s ease-out;
 }
 dialog::backdrop {
-  background: #14112e55;
+  background: #001f2e55;
   backdrop-filter: blur(3px);
 }
 dialog header {
@@ -505,17 +505,17 @@ article small {
 .support,
 body:has(.support) dialog {
   color-scheme: dark;
-  --ink: #f5f4ff;
-  --muted: #a7a8c1;
-  --purple: #b69aff;
-  --line: #303147;
-  --surface: #191b2c;
-  --canvas: #10111e;
+  --ink: #e6fcff;
+  --muted: #7befff;
+  --purple: #7befff;
+  --line: #003e5c;
+  --surface: #001f2e;
+  --canvas: #001f2e;
   color: var(--ink);
   background: var(--canvas);
 }
 .support aside {
-  background: #141524;
+  background: #001f2e;
 }
 .support :is(button, input, select, textarea, .row, .person, .empty),
 body:has(.support) dialog :is(input, textarea, select, button) {
@@ -523,22 +523,22 @@ body:has(.support) dialog :is(input, textarea, select, button) {
 }
 .support :is(button:hover, .current),
 body:has(.support) dialog button:hover {
-  background: #30294c;
-  color: #d1bcff;
+  background: #003e5c;
+  color: #e6fcff;
 }
 .support aside nav button,
 .support aside .profile button {
   background: transparent;
 }
 .support aside nav button:is(:hover, .current) {
-  background: #30294c;
+  background: #003e5c;
 }
 .support nav .current {
-  box-shadow: inset 3px 0 #ab89ff;
-  color: #c8adff;
+  box-shadow: inset 3px 0 #7befff;
+  color: #e6fcff;
 }
 .support nav small {
-  background: #ffffff0d;
+  background: #e6fcff0d;
   color: inherit;
   border-radius: 6px;
   padding: 1px 7px;
@@ -559,7 +559,7 @@ body:has(.support) dialog button:hover {
 }
 .crumb {
   font-weight: 500;
-  color: #e3dafa;
+  color: #e6fcff;
   white-space: nowrap;
 }
 .support .profile strong {
@@ -577,12 +577,12 @@ body:has(.support) dialog button:hover {
   height: 30px;
 }
 body:has(.support) dialog .primary {
-  background: #6b42e4;
+  background: #00c2ff;
 }
 body:has(.support) dialog .solution,
 body:has(.support) dialog .note {
   color: var(--ink);
-  background: #252a42;
+  background: #003e5c;
 }
 .support .row {
   font-size: 14px;
@@ -592,20 +592,20 @@ body:has(.support) dialog .note {
   align-self: center;
 }
 .support .badge {
-  background: #342c56;
-  color: #c3a6ff;
+  background: #003e5c;
+  color: #e6fcff;
 }
 .support .badge.active {
-  background: #1b3856;
-  color: #79c5ff;
+  background: #003e5c;
+  color: #7befff;
 }
 .support .badge.waiting {
-  background: #483623;
-  color: #ffc676;
+  background: #003e5c;
+  color: #7befff;
 }
 .support .badge.closed {
-  background: #163c38;
-  color: #60e3bf;
+  background: #003e5c;
+  color: #7befff;
 }
 .welcome,
 .metrics,
@@ -628,14 +628,14 @@ body:has(.support) dialog .note {
 }
 .welcome {
   background:
-    radial-gradient(ellipse at 80% 145%, #865df7, transparent 60%), linear-gradient(110deg, #282045, #492b96);
+    radial-gradient(ellipse at 80% 145%, #7befff, transparent 60%), linear-gradient(110deg, #003e5c, #007ea7);
   position: relative;
   isolation: isolate;
   overflow: hidden;
   border-radius: 18px;
   padding: 20px 24px;
-  border: 1px solid #765bc977;
-  color: #edeaff;
+  border: 1px solid #00c2ff77;
+  color: #e6fcff;
 }
 .welcome svg {
   position: absolute;
@@ -644,10 +644,10 @@ body:has(.support) dialog .note {
   width: 74%;
   height: 100%;
   fill: none;
-  stroke: #c8b3ff66;
+  stroke: #e6fcff66;
   stroke-width: 1.15;
   z-index: -1;
-  mask-image: linear-gradient(90deg, transparent, #000 45%);
+  mask-image: linear-gradient(90deg, transparent, #001f2e 45%);
 }
 .welcome h1 {
   font-size: clamp(26px, 2.2vw, 36px);
@@ -655,15 +655,15 @@ body:has(.support) dialog .note {
   color: white;
 }
 .welcome small {
-  color: #d6cafb;
+  color: #e6fcff;
   font-weight: 500;
 }
 .welcome span {
   font-size: 14px;
 }
 .support .demo-toggle {
-  background: #25184da1;
-  border-color: #ffffff4f;
+  background: #003e5ca1;
+  border-color: #e6fcff4f;
   color: white;
   backdrop-filter: blur(9px);
   padding: 10px 15px;
@@ -679,16 +679,16 @@ body:has(.support) dialog .note {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 .s0 {
-  --tone: #ad90ff;
+  --tone: #7befff;
 }
 .s1 {
-  --tone: #69bdff;
+  --tone: #7befff;
 }
 .s2 {
-  --tone: #ffc174;
+  --tone: #7befff;
 }
 .s3 {
-  --tone: #50dbb4;
+  --tone: #00c2ff;
 }
 .support .metric,
 .chart {
@@ -705,7 +705,7 @@ body:has(.support) dialog .note {
   padding: 14px;
   font-size: 13px;
   gap: 6px;
-  color: #d6d6ec;
+  color: #e6fcff;
   position: relative;
   background:
     radial-gradient(ellipse at 105% 115%, color-mix(in srgb, var(--tone) 12%, transparent), transparent 68%),
@@ -738,7 +738,7 @@ body:has(.support) dialog .note {
 .support .metric:is(:hover, [aria-pressed='true']) {
   border-color: var(--tone);
   background-color: color-mix(in srgb, var(--tone) 7%, var(--surface));
-  box-shadow: 0 4px 18px #07071938;
+  box-shadow: 0 4px 18px #001f2e38;
 }
 .chart {
   padding: 18px;
@@ -859,7 +859,7 @@ body:has(.support) dialog .note {
   min-width: 115px;
   width: 44%;
   font-size: 13px;
-  color: #cbcbdf;
+  color: #e6fcff;
 }
 .keys b {
   margin-left: auto;
@@ -1010,30 +1010,30 @@ body:has(.support) dialog .note {
   width: min(100%, 432px);
 }
 #signin .eyebrow {
-  color: #80e3d4;
+  color: #7befff;
 }
 #signin .eyebrow i {
-  box-shadow: 0 0 0 5px #5edfce17;
+  box-shadow: 0 0 0 5px #7befff17;
 }
 #signin h1 {
   font-size: clamp(32px, 3vw, 46px);
   font-weight: 720;
 }
 #signin label {
-  color: #e0def4;
+  color: #e6fcff;
 }
 #signin input,
 #signin .roles button {
-  background: #191b2c;
+  background: #001f2e;
   border-color: var(--line);
 }
 #signin input::placeholder {
-  color: #969ab7;
+  color: #7befff;
 }
 #signin input:focus-visible {
-  border-color: #ac92ff;
+  border-color: #7befff;
   outline: 0;
-  box-shadow: 0 0 0 4px #8b6bff21;
+  box-shadow: 0 0 0 4px #7befff21;
 }
 #signin .field button {
   background: transparent;
@@ -1043,15 +1043,15 @@ body:has(.support) dialog .note {
   color: var(--purple);
 }
 #signin .primary {
-  background: linear-gradient(105deg, #7850ed, #6640dc);
+  background: linear-gradient(105deg, #7befff, #00c2ff);
   box-shadow:
-    inset 0 1px 0 #ffffff4a,
-    0 8px 24px #4726ac48;
+    inset 0 1px 0 #e6fcff4a,
+    0 8px 24px #007ea748;
 }
 #signin .primary:hover {
   box-shadow:
-    inset 0 1px 0 #ffffff66,
-    0 10px 28px #6843df66;
+    inset 0 1px 0 #e6fcff66,
+    0 10px 28px #00c2ff66;
   transform: translateY(-2px);
 }
 #signin .primary span {
@@ -1063,7 +1063,7 @@ body:has(.support) dialog .note {
 #signin .primary:disabled span {
   width: 18px;
   height: 18px;
-  border: 2px solid #ffffff80;
+  border: 2px solid #e6fcff80;
   border-top-color: white;
   border-radius: 50%;
   animation: sign-in-wait 0.8s linear infinite;
@@ -1084,8 +1084,8 @@ body:has(.support) dialog .note {
   font-size: 12px;
 }
 #signin .roles [data-icon] {
-  background: #30274c;
-  color: #bca5ff;
+  background: #003e5c;
+  color: #e6fcff;
   padding: 8px;
   border-radius: 11px;
   margin-bottom: 4px;
@@ -1096,8 +1096,8 @@ body:has(.support) dialog .note {
 }
 #signin .roles button:hover,
 #signin .roles button:focus-visible {
-  background: #242039;
-  border-color: #9378e1;
+  background: #003e5c;
+  border-color: #7befff;
 }
 #signin .roles button:hover [data-icon] {
   transform: translateY(-2px);
@@ -1183,8 +1183,8 @@ body:has(.support) dialog .note {
 }
 .df-avatar,
 .df-role {
-  background: #2e294d;
-  color: #d2bfff;
+  background: #003e5c;
+  color: #e6fcff;
   font-weight: 650;
 }
 .df-avatar {
@@ -1195,12 +1195,12 @@ body:has(.support) dialog .note {
   border-radius: 14px;
 }
 .df-kind-staff {
-  color: #9bd2ff;
-  background: #203754;
+  color: #7befff;
+  background: #003e5c;
 }
 .df-kind-it {
-  color: #7eedd3;
-  background: #153e3a;
+  color: #7befff;
+  background: #003e5c;
 }
 .df-role {
   white-space: nowrap;
@@ -1234,16 +1234,16 @@ body:has(.support) dialog .note {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 20px;
   margin-bottom: 18px;
-  background: radial-gradient(ellipse at 92% -60%, #603adc70, transparent 68%), var(--surface);
+  background: radial-gradient(ellipse at 92% -60%, #00c2ff70, transparent 68%), var(--surface);
 }
 .df-overview > div {
   display: grid;
   gap: 6px;
-  color: #c9c9df;
+  color: #e6fcff;
   font-size: 13px;
 }
 .df-overview svg {
-  color: #bda6ff;
+  color: #e6fcff;
 }
 .df-overview strong {
   font-size: 32px;
@@ -1255,13 +1255,13 @@ body:has(.support) dialog .note {
   gap: 18px;
 }
 .df-values {
-  color: #c6b0ff;
+  color: #e6fcff;
   font-weight: 600;
   font-size: 13px;
   flex-wrap: wrap;
 }
 .df-values span + span {
-  color: #6ee4c6;
+  color: #7befff;
 }
 .df-track {
   display: flex;
@@ -1269,14 +1269,14 @@ body:has(.support) dialog .note {
   border-radius: 10px;
   overflow: hidden;
   height: 8px;
-  background: #303148;
+  background: #003e5c;
 }
 .df-track span {
-  background: #ac8dff;
+  background: #7befff;
   transform-origin: left;
 }
 .df-track span + span {
-  background: #50dbb4;
+  background: #00c2ff;
 }
 .df-no-stats {
   display: grid;
@@ -1334,19 +1334,19 @@ body:has(.support) dialog .note {
 /* Shared support experience */
 body:has(.support),
 body:has(.night-login) {
-  background: #10111e;
+  background: #001f2e;
 }
 .support .primary,
 body:has(.support) dialog button.primary {
-  background: linear-gradient(120deg, #8456ed, #643bd9);
+  background: linear-gradient(120deg, #7befff, #00c2ff);
   color: white;
-  box-shadow: 0 6px 18px #35158355;
+  box-shadow: 0 6px 18px #007ea755;
 }
 .support .primary:hover,
 body:has(.support) dialog button.primary:hover {
-  background: #7953ee;
+  background: #7befff;
   color: white;
-  box-shadow: 0 8px 25px #6735ea45;
+  box-shadow: 0 8px 25px #00c2ff45;
 }
 .head-tools,
 .tools,
@@ -1369,7 +1369,7 @@ body:has(.support) dialog button.primary:hover {
   font-size: 12px;
 }
 .support .head-tools button:hover {
-  background: #292442;
+  background: #003e5c;
 }
 .avatar {
   display: none;
@@ -1385,8 +1385,8 @@ body:has(.support) dialog button.primary:hover {
   justify-content: space-between;
   border-radius: 18px;
   padding: clamp(18px, 2vw, 32px);
-  background: linear-gradient(110deg, #2c2351, #31245f 60%, #5944a4);
-  border: 1px solid #7358ad66;
+  background: linear-gradient(110deg, #003e5c, #003e5c 60%, #00c2ff);
+  border: 1px solid #00c2ff66;
 }
 .page-banner:before,
 .page-banner:after {
@@ -1395,11 +1395,11 @@ body:has(.support) dialog button.primary:hover {
   width: 430px;
   aspect-ratio: 1;
   border-radius: 44%;
-  border: 1px solid #cebfff40;
+  border: 1px solid #e6fcff40;
   box-shadow:
-    0 0 0 17px #c4b0ff0a,
-    0 0 0 36px #c4b0ff0e,
-    0 0 0 60px #c4b0ff09;
+    0 0 0 17px #e6fcff0a,
+    0 0 0 36px #e6fcff0e,
+    0 0 0 60px #e6fcff09;
   z-index: -1;
   right: -85px;
   top: -65px;
@@ -1412,7 +1412,7 @@ body:has(.support) dialog button.primary:hover {
 }
 .page-banner small {
   font-weight: 600;
-  color: #d1beff;
+  color: #e6fcff;
 }
 .page-banner h1 {
   margin: 6px 0 9px;
@@ -1420,12 +1420,12 @@ body:has(.support) dialog button.primary:hover {
 }
 .page-banner p {
   font-size: 14px;
-  color: #dedbf4;
+  color: #e6fcff;
   max-width: 65ch;
 }
 .support .page-banner .primary {
-  background: #f3ecff;
-  color: #4824a9;
+  background: #e6fcff;
+  color: #007ea7;
   padding: 12px 18px;
 }
 .support .page-banner .primary:hover {
@@ -1443,20 +1443,20 @@ body:has(.support) dialog button.primary:hover {
   max-width: 100%;
   padding: 8px 12px;
   font-size: 13px;
-  color: #c9c9df;
+  color: #e6fcff;
 }
 .tools small {
   margin-left: auto;
 }
 .urgent {
-  color: #ffba83;
+  color: #7befff;
   font-weight: 600;
 }
 .support .empty {
-  background: radial-gradient(ellipse at 50% 0, #2c254a, transparent 65%), var(--surface);
+  background: radial-gradient(ellipse at 50% 0, #003e5c, transparent 65%), var(--surface);
   padding: 35px 14px;
   border-style: dashed;
-  border-color: #444361;
+  border-color: #007ea7;
 }
 .support .empty button {
   margin: 16px auto 0;
@@ -1472,12 +1472,12 @@ body:has(.support) dialog button.primary:hover {
   position: relative;
 }
 .support .row[data-id]:hover {
-  border-color: #7664af;
+  border-color: #00c2ff;
   transform: translateY(-2px);
   color: white;
 }
 .support .row[data-id] > svg {
-  color: #ab97ff;
+  color: #7befff;
   transition: transform 0.2s;
 }
 .support .row[data-id]:hover > svg {
@@ -1524,13 +1524,13 @@ dialog article,
 body:has(.support) dialog {
   padding: 0 24px 28px;
   border-left: 1px solid var(--line);
-  box-shadow: -22px 0 90px #05060c66;
-  background: #131526;
+  box-shadow: -22px 0 90px #001f2e66;
+  background: #001f2e;
 }
 body:has(.support) dialog header {
   position: sticky;
   top: 0;
-  background: #131526f5;
+  background: #001f2ef5;
   z-index: 2;
   padding: 14px 0;
   backdrop-filter: blur(16px);
@@ -1540,32 +1540,32 @@ body:has(.support) dialog h2 {
   letter-spacing: -0.02em;
 }
 body:has(.support) dialog :is(input, select, textarea) {
-  border-color: #383b57;
+  border-color: #003e5c;
 }
 body:has(.support) dialog input[type='checkbox'] {
-  accent-color: #9675ff;
+  accent-color: #7befff;
 }
 body:has(.support) dialog :is(article, .description, .hint, .owner, .solution) {
   padding: 15px;
   border-radius: 14px;
-  background: #1c1e33;
-  border: 1px solid #323450;
+  background: #003e5c;
+  border: 1px solid #003e5c;
 }
 body:has(.support) dialog .hint {
-  color: #cec9ef;
+  color: #e6fcff;
   font-size: 14px;
-  border-left: 3px solid #9470f5;
+  border-left: 3px solid #7befff;
 }
 body:has(.support) dialog .solution {
-  background: #173130;
-  border-color: #255249;
+  background: #001f2e;
+  border-color: #003e5c;
 }
 body:has(.support) dialog article.note {
-  background: #392d25;
-  border-color: #78522d;
+  background: #003e5c;
+  border-color: #007ea7;
 }
 dialog article.note small {
-  color: #ffd598;
+  color: #7befff;
 }
 dialog .actions {
   flex-wrap: wrap;
@@ -1575,17 +1575,17 @@ dialog .actions button {
 }
 dialog summary {
   font-size: 14px;
-  color: #bcaafa;
+  color: #e6fcff;
   padding: 7px 0;
 }
 dialog #create .primary,
-dialog #add .primary,
+dialog #7befff .primary,
 dialog #resolve .primary {
   width: 100%;
   margin-top: 16px;
 }
 #draft-state {
-  color: #a6dacd;
+  color: #7befff;
 }
 dialog .owner {
   margin: 12px 0 18px;
@@ -1594,7 +1594,7 @@ dialog .owner {
 }
 .owner b {
   margin-left: auto;
-  color: #efeafa;
+  color: #e6fcff;
 }
 .facts {
   display: grid;
@@ -1623,7 +1623,7 @@ dialog .owner {
   justify-items: center;
   gap: 8px;
   flex: 1;
-  color: #9497b3;
+  color: #7befff;
   font-size: 12px;
   font-weight: 600;
   isolation: isolate;
@@ -1632,7 +1632,7 @@ dialog .owner {
   content: '';
   height: 2px;
   position: absolute;
-  background: #34374f;
+  background: #003e5c;
   width: 100%;
   right: 50%;
   top: 11px;
@@ -1642,22 +1642,22 @@ dialog .owner {
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  background: #30334a;
-  box-shadow: 0 0 0 4px #131526;
+  background: #003e5c;
+  box-shadow: 0 0 0 4px #001f2e;
 }
 .track li.reached {
-  color: #69e0c0;
+  color: #7befff;
 }
 .track li.reached:before,
 .track .reached > * {
-  background: #4ad2b2;
-  color: #102a28;
+  background: #00c2ff;
+  color: #001f2e;
 }
 .track svg {
   padding: 4px;
 }
 .track li[aria-current] span {
-  border: 6px solid #28534e;
+  border: 6px solid #003e5c;
   animation: pop 0.32s;
 }
 .guide-step {
@@ -1665,8 +1665,8 @@ dialog .owner {
   margin: 24px 0;
 }
 .guide-step b {
-  background: #302655;
-  color: #cbb5ff;
+  background: #003e5c;
+  color: #e6fcff;
   border-radius: 12px;
   min-width: 36px;
   text-align: center;
@@ -1678,11 +1678,11 @@ dialog .owner {
   line-height: 1.6;
 }
 body:has(.support) #toast {
-  background: #30284d;
-  color: #fff;
-  border: 1px solid #64518f;
+  background: #003e5c;
+  color: #e6fcff;
+  border: 1px solid #00c2ff;
   animation: toast-in 0.22s ease-out;
-  box-shadow: 0 12px 38px #0b091966;
+  box-shadow: 0 12px 38px #001f2e66;
 }
 @keyframes toast-in {
   from {
@@ -1726,8 +1726,8 @@ body:has(.support) #toast {
   .support .profile .avatar {
     display: grid;
     place-items: center;
-    background: #3b2e64;
-    color: #d8ceff;
+    background: #003e5c;
+    color: #e6fcff;
     border-radius: 50%;
     height: 36px;
     grid-area: 1/1/3;
@@ -1809,7 +1809,7 @@ body:has(.support) #toast {
 }
 .df-file-head small,
 #df-volatile {
-  color: #a9ded4;
+  color: #7befff;
 }
 #create #df-picker {
   display: none;
@@ -1820,17 +1820,17 @@ body:has(.support) #toast {
   flex-direction: column;
   gap: 5px;
   padding: 18px 10px;
-  border: 1px dashed #716293;
-  color: #e6dfff;
-  background: #23213c;
+  border: 1px dashed #00c2ff;
+  color: #e6fcff;
+  background: #003e5c;
 }
 #create #df-zone svg {
-  color: #b699ff;
+  color: #7befff;
   transition: transform 0.2s ease;
 }
 #create #df-zone:is(.df-drag, :hover, :focus-visible) {
-  border-color: #b6a1ff;
-  background: #302750;
+  border-color: #7befff;
+  background: #003e5c;
 }
 #create #df-zone:is(.df-drag, :hover) svg {
   transform: translateY(-3px);
@@ -1850,7 +1850,7 @@ body:has(.support) #toast {
 }
 #df-upload-error:not(:empty) {
   margin-top: 9px;
-  color: #ffc1ae;
+  color: #e6fcff;
   font-size: 13px;
 }
 .df-file {
@@ -1861,8 +1861,8 @@ body:has(.support) #toast {
   padding: 10px;
   margin-top: 9px;
   border-radius: 12px;
-  border: 1px solid #35364f;
-  background: #1a1c30;
+  border: 1px solid #003e5c;
+  background: #003e5c;
 }
 .df-ext,
 .df-files .df-thumb {
@@ -1873,8 +1873,8 @@ body:has(.support) #toast {
   place-items: center;
   overflow: hidden;
   padding: 0;
-  background: #302950;
-  color: #d1baff;
+  background: #003e5c;
+  color: #e6fcff;
   font-size: 11px;
   font-weight: 700;
 }
@@ -1902,7 +1902,7 @@ body:has(.support) #toast {
   padding: 9px;
   min-height: 40px;
   min-width: 40px;
-  color: #cfbaff;
+  color: #e6fcff;
   font-size: 13px;
 }
 .df-file.df-enlarged {
@@ -1928,12 +1928,12 @@ body:has(.support) #toast {
 
 /* Night scene and translucent login panel */
 body:has(.night-login) {
-  background: #0b0c22;
+  background: #001f2e;
 }
 .night-login {
-  --muted: #bfbdd9;
-  --line: #d1c9ff36;
-  --purple: #cbb6ff;
+  --muted: #7befff;
+  --line: #e6fcff36;
+  --purple: #e6fcff;
   min-height: 100svh;
   display: grid;
   align-items: center;
@@ -1942,9 +1942,9 @@ body:has(.night-login) {
   position: relative;
   overflow: hidden;
   padding: clamp(160px, 29svh, 285px) 16px 32px;
-  color: #fafaff;
+  color: #e6fcff;
   color-scheme: dark;
-  background: linear-gradient(#100a2d, #503781 54%, #201639);
+  background: linear-gradient(#001f2e, #007ea7 54%, #003e5c);
 }
 #night-sky,
 .night-login:after {
@@ -1958,7 +1958,7 @@ body:has(.night-login) {
 .night-login:after {
   content: '';
   z-index: -1;
-  background: linear-gradient(0deg, #07091cd9, transparent 60%);
+  background: linear-gradient(0deg, #001f2ed9, transparent 60%);
 }
 .sky-tools {
   position: absolute;
@@ -1970,24 +1970,24 @@ body:has(.night-login) {
 }
 .sky-tools .brand {
   font-size: clamp(23px, 2.2vw, 35px);
-  text-shadow: 0 3px 19px #18102b;
+  text-shadow: 0 3px 19px #001f2e;
 }
 .sky-tools img {
   width: 1.35em;
   filter: hue-rotate(33deg) brightness(1.5);
-  box-shadow: 0 0 26px #8264ff66;
+  box-shadow: 0 0 26px #7befff66;
   border-radius: 30%;
 }
 #motion-switch {
   padding: 10px;
   color: white;
-  border: 1px solid #e3dfff42;
-  background: #18162c55;
+  border: 1px solid #e6fcff42;
+  background: #001f2e55;
   backdrop-filter: blur(12px);
   border-radius: 50%;
 }
 #motion-switch:hover {
-  background: #765cbe77;
+  background: #00c2ff77;
   transform: scale(1.08);
 }
 .night-story {
@@ -1998,14 +1998,14 @@ body:has(.night-login) {
   min-width: 0;
   padding: clamp(22px, 3vw, 42px);
   background:
-    linear-gradient(145deg, #262241d9, #101126ef 85%) padding-box,
-    linear-gradient(130deg, #dbccff99, #b6b9ff24 43%, #fff2) border-box;
+    linear-gradient(145deg, #003e5cd9, #001f2eef 85%) padding-box,
+    linear-gradient(130deg, #e6fcff99, #e6fcff24 43%, #e6fcff22) border-box;
   border: 1px solid transparent;
   border-radius: 28px;
   backdrop-filter: blur(32px) saturate(122%);
   box-shadow:
-    0 25px 100px #06071c66,
-    inset 0 1px 1px #fff1;
+    0 25px 100px #001f2e66,
+    inset 0 1px 1px #e6fcff11;
   animation: panel-arrive 0.65s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 .night-login #signin .login-lock {
@@ -2014,11 +2014,11 @@ body:has(.night-login) {
   width: 48px;
   height: 48px;
   border-radius: 16px;
-  background: linear-gradient(145deg, #baa2ff55, #6548bb44);
-  border: 1px solid #d8c7ff55;
-  color: #dfd3ff;
+  background: linear-gradient(145deg, #7befff55, #00c2ff44);
+  border: 1px solid #e6fcff55;
+  color: #e6fcff;
   margin-bottom: 19px;
-  box-shadow: 0 0 26px #8754f233;
+  box-shadow: 0 0 26px #7befff33;
 }
 .login-lock svg {
   width: 24px;
@@ -2037,17 +2037,17 @@ body:has(.night-login) {
   margin-bottom: 16px;
 }
 .night-login #signin input {
-  background: #090c214d;
-  border-color: #d9daff33;
+  background: #001f2e4d;
+  border-color: #e6fcff33;
   padding: 13px 44px;
 }
 .night-login #signin input:focus {
-  background: #111027cc;
-  border-color: #c1a9ff;
+  background: #001f2ecc;
+  border-color: #e6fcff;
 }
 .night-login #signin .primary {
   margin-top: 21px;
-  background: linear-gradient(108deg, #9757ff, #6847ee 50%, #875fff);
+  background: linear-gradient(108deg, #7befff, #7befff 50%, #7befff);
   background-size: 150%;
   position: relative;
   overflow: hidden;
@@ -2056,7 +2056,7 @@ body:has(.night-login) {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(110deg, transparent 38%, #ffffff42 50%, transparent 62%);
+  background: linear-gradient(110deg, transparent 38%, #e6fcff42 50%, transparent 62%);
   animation: button-sheen 5s ease-in-out infinite;
   pointer-events: none;
 }
@@ -2067,9 +2067,9 @@ body:has(.night-login) {
   gap: 8px;
 }
 .night-login #signin .roles button {
-  background: #bbbbff09;
+  background: #e6fcff09;
   font-size: 12px;
-  border-color: #d5ceff2b;
+  border-color: #e6fcff2b;
   gap: 7px;
   padding: 14px 2px;
   font-weight: 500;
@@ -2080,21 +2080,21 @@ body:has(.night-login) {
   height: auto;
 }
 .night-login #signin .roles svg {
-  color: #c3afff;
+  color: #e6fcff;
   width: 20px;
   height: 20px;
 }
 .night-login #signin .roles button:hover {
-  background: #b793ff26;
+  background: #7befff26;
   color: white;
   transform: translateY(-4px);
-  border-color: #c1a7ff88;
+  border-color: #e6fcff88;
 }
 .night-login #signin .roles button:nth-child(2) svg {
-  color: #87d9ff;
+  color: #7befff;
 }
 .night-login #signin .roles button:nth-child(3) svg {
-  color: #ffbd9c;
+  color: #7befff;
 }
 @media (min-width: 850px) {
   .night-login {
@@ -2105,8 +2105,8 @@ body:has(.night-login) {
   }
   .night-login:after {
     background:
-      linear-gradient(90deg, transparent 35%, #09082580),
-      linear-gradient(0deg, #060817ed, #09062255 26%, transparent 46%);
+      linear-gradient(90deg, transparent 35%, #001f2e80),
+      linear-gradient(0deg, #001f2eed, #001f2e55 26%, transparent 46%);
   }
   .night-login #signin {
     justify-self: end;
@@ -2116,7 +2116,7 @@ body:has(.night-login) {
     justify-self: start;
     align-self: end;
     padding-bottom: 2vh;
-    text-shadow: 0 4px 24px #07092166;
+    text-shadow: 0 4px 24px #001f2e66;
   }
   .story-tag {
     display: flex;
@@ -2125,7 +2125,7 @@ body:has(.night-login) {
     letter-spacing: 0.21em;
     font-weight: 650;
     font-size: 11px;
-    color: #e8dfff;
+    color: #e6fcff;
     margin-bottom: 16px;
   }
   .story-tag:before {
@@ -2133,7 +2133,7 @@ body:has(.night-login) {
     display: block;
     width: 34px;
     height: 2px;
-    background: #ddcaff;
+    background: #e6fcff;
   }
   .night-story h2 {
     font-size: clamp(40px, min(4.7vw, 7.6vh), 88px);
@@ -2147,7 +2147,7 @@ body:has(.night-login) {
   }
   .night-story h2 span + span {
     animation-delay: 0.12s;
-    background: linear-gradient(105deg, #dcc8ff, #ffbed7 80%);
+    background: linear-gradient(105deg, #e6fcff, #e6fcff 80%);
     background-clip: text;
     color: transparent;
     text-shadow: none;
@@ -2156,7 +2156,7 @@ body:has(.night-login) {
     font-size: clamp(15px, 1.2vw, 20px);
     line-height: 1.5;
     max-width: 43ch;
-    color: #ddd9f2;
+    color: #e6fcff;
     margin-top: 18px;
     animation: panel-arrive 0.7s 0.23s both;
   }
@@ -2206,19 +2206,19 @@ body:has(.night-login) {
   margin: 24px 0 10px;
 }
 .c0 {
-  --accent: #b495ff;
+  --accent: #7befff;
 }
 .c1 {
-  --accent: #65baff;
+  --accent: #7befff;
 }
 .c2 {
-  --accent: #51e0c4;
+  --accent: #00c2ff;
 }
 .c3 {
-  --accent: #ffbb63;
+  --accent: #7befff;
 }
 .c4 {
-  --accent: #ff8dc5;
+  --accent: #7befff;
 }
 .home-grid {
   margin: 16px 0 34px;
@@ -2237,11 +2237,11 @@ body:has(.support) .category-grid .category-tile {
   min-width: 0;
   border-radius: 18px;
   overflow: hidden;
-  color: #f6f5ff;
+  color: #e6fcff;
   background:
     radial-gradient(ellipse at 28% 20%, color-mix(in srgb, var(--accent) 15%, transparent), transparent 66%),
-    #1a1c2f;
-  border: 1px solid color-mix(in srgb, var(--accent) 23%, #242338);
+    #001f2e;
+  border: 1px solid color-mix(in srgb, var(--accent) 23%, #003e5c);
   transition:
     transform 0.25s,
     box-shadow 0.25s,
@@ -2253,7 +2253,7 @@ body:has(.support) .category-grid .category-tile {
 }
 .category-tile small {
   display: block;
-  color: #b9bcd2;
+  color: #7befff;
   font-weight: 400;
   font-size: 12px;
   line-height: 1.45;
@@ -2296,7 +2296,7 @@ body:has(.support) .category-grid button.category-tile:is(:hover, :focus-visible
   transform: translateY(-5px);
   border-color: var(--accent);
   box-shadow:
-    0 12px 32px #0004,
+    0 12px 32px #001f2e44,
     inset 0 0 32px color-mix(in srgb, var(--accent) 9%, transparent);
 }
 .category-tile:hover .tile-arrow {
@@ -2306,7 +2306,7 @@ body:has(.support) .category-grid button.category-tile:is(:hover, :focus-visible
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(116deg, transparent 37%, #ffffff12 50%, transparent 63%);
+  background: linear-gradient(116deg, transparent 37%, #e6fcff12 50%, transparent 63%);
   pointer-events: none;
   transform: translateX(-115%);
 }
@@ -2323,9 +2323,9 @@ body:has(.support) #panel:has(.choice-body, #create) {
   max-height: 93dvh;
   padding: 0;
   border-radius: 25px;
-  border: 1px solid #4a4564;
-  box-shadow: 0 30px 130px #05031399;
-  background: #151628;
+  border: 1px solid #007ea7;
+  box-shadow: 0 30px 130px #001f2e99;
+  background: #001f2e;
   scrollbar-width: thin;
   animation: dialog-in 0.33s cubic-bezier(0.2, 0.8, 0.25, 1) both;
 }
@@ -2334,19 +2334,19 @@ body:has(.support) #panel:has(.choice-body, #create) > header {
   padding: 12px clamp(18px, 3vw, 32px);
   font-size: 16px;
   letter-spacing: -0.02em;
-  border-bottom: 1px solid #ffffff12;
-  background: #17182bf5;
+  border-bottom: 1px solid #e6fcff12;
+  background: #001f2ef5;
   z-index: 4;
 }
 #panel:has(.choice-body, #create) > header button {
   padding: 8px;
 }
 #panel:has(.choice-body, #create)::backdrop {
-  background: #080618ba;
+  background: #001f2eba;
   backdrop-filter: blur(8px);
 }
 .choice-body {
-  background: radial-gradient(ellipse at 50% -20%, #392964, transparent 65%);
+  background: radial-gradient(ellipse at 50% -20%, #003e5c, transparent 65%);
   text-align: center;
   padding: 30px 28px 36px;
 }
@@ -2370,7 +2370,7 @@ body:has(.support) dialog .choice-body h2 {
 .path-steps {
   gap: 12px;
   font-size: 13px;
-  color: #aaa8c6;
+  color: #7befff;
   font-weight: 600;
 }
 .path-steps > span {
@@ -2379,22 +2379,22 @@ body:has(.support) dialog .choice-body h2 {
 .path-steps b {
   width: 26px;
   height: 26px;
-  background: #262841;
-  border: 1px solid #494862;
+  background: #003e5c;
+  border: 1px solid #007ea7;
   border-radius: 50%;
 }
 .path-steps .here {
   color: white;
 }
 .path-steps .here b {
-  background: #8855ee;
-  border-color: #aa87ff;
-  box-shadow: 0 0 0 4px #9a7aff14;
+  background: #7befff;
+  border-color: #7befff;
+  box-shadow: 0 0 0 4px #7befff14;
 }
 .path-steps .done b {
-  color: #65e7d4;
-  background: #133b3e;
-  border-color: #216764;
+  color: #7befff;
+  background: #003e5c;
+  border-color: #003e5c;
 }
 .path-steps .done svg {
   width: 16px;
@@ -2402,7 +2402,7 @@ body:has(.support) dialog .choice-body h2 {
 .path-steps .connector {
   height: 1px;
   width: 48px;
-  background: #525075;
+  background: #007ea7;
 }
 .resume-draft {
   margin: 24px auto 0;
@@ -2423,20 +2423,20 @@ body:has(.support) dialog .choice-body h2 {
   overflow: hidden;
   background:
     radial-gradient(ellipse at 20% 8%, color-mix(in srgb, var(--accent) 24%, transparent), transparent 70%),
-    #1c1c34;
+    #003e5c;
 }
 .ticket-side:before {
   content: '';
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: radial-gradient(#ffffff33 0.85px, transparent 1px) 0 0/17px 17px;
+  background: radial-gradient(#e6fcff33 0.85px, transparent 1px) 0 0/17px 17px;
   mask-image: linear-gradient(black, transparent);
 }
 .ticket-side .picked-art {
   width: 68px;
   flex: none;
-  filter: drop-shadow(0 14px 20px #0e092e77);
+  filter: drop-shadow(0 14px 20px #001f2e77);
   animation: levitate 5s ease-in-out infinite;
 }
 #panel #create .ticket-side h2 {
@@ -2445,16 +2445,16 @@ body:has(.support) dialog .choice-body h2 {
 }
 #panel #create .ticket-side p {
   margin: 4px 0;
-  color: #b8b8d6;
+  color: #7befff;
   font-size: 13px;
 }
 #panel #create .edit-category {
   font-size: 12px;
   padding: 8px 10px;
-  border-color: #ffffff24;
-  background: #ffffff08;
+  border-color: #e6fcff24;
+  background: #e6fcff08;
   margin-left: auto;
-  color: #ebe6ff;
+  color: #e6fcff;
 }
 #panel #create .edit-category:hover {
   color: var(--accent);
@@ -2478,8 +2478,8 @@ body:has(.support) dialog .choice-body h2 {
 }
 #panel #create input:not([type='radio'], [type='file']),
 #panel #create textarea {
-  background: #101122;
-  border-color: #343550;
+  background: #001f2e;
+  border-color: #003e5c;
   padding: 12px 14px;
   font-size: 14px;
   line-height: 1.45;
@@ -2527,8 +2527,8 @@ body:has(.support) dialog .choice-body h2 {
   justify-content: center;
   gap: 7px;
   font-size: 13px;
-  color: #c0c0dc;
-  border: 1px solid #36364f;
+  color: #7befff;
+  border: 1px solid #003e5c;
   border-radius: 11px;
   padding: 10px;
   transition:
@@ -2536,13 +2536,13 @@ body:has(.support) dialog .choice-body h2 {
     border-color 0.2s;
 }
 .impact-0 {
-  --accent: #5bdeba;
+  --accent: #7befff;
 }
 .impact-1 {
-  --accent: #ffbd63;
+  --accent: #7befff;
 }
 .impact-2 {
-  --accent: #ff8c9a;
+  --accent: #7befff;
 }
 .impact svg {
   color: var(--accent);
@@ -2554,7 +2554,7 @@ body:has(.support) dialog .choice-body h2 {
   border-color: color-mix(in srgb, var(--accent) 68%, transparent);
 }
 .impact input:focus-visible + span {
-  outline: 2px solid #baa3ff;
+  outline: 2px solid #7befff;
   outline-offset: 3px;
 }
 #panel #create .df-files {
@@ -2583,8 +2583,8 @@ body:has(.support) dialog .choice-body h2 {
   align-items: center;
   justify-content: space-between;
   gap: 14px;
-  background: #151628f5;
-  border-top: 1px solid #31314a;
+  background: #001f2ef5;
+  border-top: 1px solid #003e5c;
   padding: 16px 0 20px;
   position: sticky;
   bottom: 0;
@@ -2598,7 +2598,7 @@ body:has(.support) dialog .choice-body h2 {
 }
 #panel #create footer small {
   font-size: 12px;
-  color: #afbbd5;
+  color: #7befff;
 }
 #panel #create footer .primary svg {
   width: 17px;
@@ -2645,11 +2645,11 @@ body:has(.support) dialog .choice-body h2 {
     position: absolute;
     top: -55%;
     left: -14%;
-    border: 1px solid #ffffff14;
+    border: 1px solid #e6fcff14;
     border-radius: 47%;
     box-shadow:
-      0 0 0 28px #ffffff06,
-      0 0 0 56px #ffffff04;
+      0 0 0 28px #e6fcff06,
+      0 0 0 56px #e6fcff04;
     animation: orbit 29s linear infinite;
     z-index: -1;
   }
@@ -2660,7 +2660,7 @@ body:has(.support) dialog .choice-body h2 {
     gap: 12px;
     position: absolute;
     bottom: 32px;
-    border-top: 1px solid #ffffff1a;
+    border-top: 1px solid #e6fcff1a;
     width: 80%;
     padding-top: 16px;
     font-size: 14px;
@@ -2799,10 +2799,10 @@ body:has(.support) dialog .choice-body h2 {
   overflow: hidden;
   position: relative;
   min-height: 172px;
-  background: #29244d;
+  background: #003e5c;
   box-shadow:
-    inset 0 1px 0 #ffffff14,
-    0 8px 36px #06041829;
+    inset 0 1px 0 #e6fcff14,
+    0 8px 36px #001f2e29;
 }
 .support .panorama .sky-strip {
   position: absolute;
@@ -2822,42 +2822,42 @@ body:has(.support) dialog .choice-body h2 {
   animation: none;
   border: 0;
   box-shadow: none;
-  background: linear-gradient(90deg, #12102ef7 0%, #171430df 29%, #15132312 65%, #110b29a8);
+  background: linear-gradient(90deg, #001f2ef7 0%, #001f2edf 29%, #001f2e12 65%, #001f2ea8);
 }
 .support .panorama:after {
   content: none;
 }
 .support .panorama > div {
   max-width: 51%;
-  text-shadow: 0 2px 6px #0f0a25aa;
+  text-shadow: 0 2px 6px #001f2eaa;
 }
 .support .panorama button {
-  box-shadow: 0 4px 25px #130d3155;
+  box-shadow: 0 4px 25px #001f2e55;
 }
 .support .panorama h1 {
   margin: 8px 0;
 }
 .support .panorama small {
-  color: #e3d7ff;
+  color: #e6fcff;
 }
 .support .panorama .demo-toggle {
-  background: #13132d99;
+  background: #001f2e99;
 }
 .support .panorama .demo-toggle:hover {
-  background: #4b3589;
+  background: #007ea7;
 }
 .support aside .brand img {
   filter: hue-rotate(33deg) brightness(1.5);
 }
 .support .panorama .primary:hover {
-  color: #4425ad;
+  color: #007ea7;
 }
 @media (max-width: 720px) {
   .support .panorama > div {
     max-width: 100%;
   }
   .support .panorama:before {
-    background: linear-gradient(90deg, #130f2ce8, #130f2cac 64%, #130f2c48);
+    background: linear-gradient(90deg, #001f2ee8, #001f2eac 64%, #001f2e48);
   }
   .support .panorama .primary {
     width: auto;
@@ -2875,8 +2875,8 @@ body:has(.support) dialog .choice-body h2 {
     20% {
       opacity: 1;
       transform: none;
-      background: #193938;
-      box-shadow: 0 0 0 2px #58ebc0;
+      background: #003e5c;
+      box-shadow: 0 0 0 2px #7befff;
     }
     100% {
       box-shadow: 0 0 0 0 transparent;
@@ -2900,7 +2900,7 @@ body:has(.support) dialog .choice-body h2 {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(110deg, transparent 36%, #fff3 50%, transparent 64%);
+  background: linear-gradient(110deg, transparent 36%, #e6fcff33 50%, transparent 64%);
   transform: translateX(-120%);
   transition: transform 0.55s;
 }
@@ -2939,7 +2939,7 @@ body:has(.support) dialog .choice-body h2 {
   .staff aside {
     padding: 26px 15px 18px;
     scrollbar-width: thin;
-    scrollbar-color: #464361 transparent;
+    scrollbar-color: #007ea7 transparent;
   }
   .staff aside > * {
     flex-shrink: 0;
@@ -2955,7 +2955,7 @@ body:has(.support) dialog .choice-body h2 {
   .staff nav h2,
   .staff .rail-links h2 {
     display: block;
-    color: #9999b7;
+    color: #7befff;
     font-size: 10.5px;
     text-transform: uppercase;
     letter-spacing: 0.14em;
@@ -2976,7 +2976,7 @@ body:has(.support) dialog .choice-body h2 {
     align-items: center;
     border: 0;
     background: none;
-    color: #d7d7e9;
+    color: #e6fcff;
     gap: 10px;
     font-size: 13px;
     font-weight: 500;
@@ -2986,30 +2986,30 @@ body:has(.support) dialog .choice-body h2 {
   .staff .rail-links button:hover,
   .support .rail-help:hover {
     color: white;
-    background: #ffffff0b;
+    background: #e6fcff0b;
   }
   .rail-links button > svg:last-child,
   .rail-help svg:last-child {
     width: 15px;
     margin-left: auto;
-    color: #9190b0;
+    color: #7befff;
     transition: transform 0.2s;
   }
   .rail-links button:hover > svg:last-child,
   .rail-help:hover svg:last-child {
     transform: translateX(3px);
-    color: #d6caff;
+    color: #e6fcff;
   }
   .rail-links .issue-mark {
     display: grid;
     place-items: center;
-    color: #ad9afb;
+    color: #7befff;
   }
   .rail-links button:nth-of-type(2) .issue-mark {
-    color: #ffc77c;
+    color: #7befff;
   }
   .rail-links button:nth-of-type(3) .issue-mark {
-    color: #75d3ed;
+    color: #7befff;
   }
   .rail-links .issue-mark svg {
     width: 17px;
@@ -3035,35 +3035,35 @@ body:has(.support) dialog .choice-body h2 {
     flex: none;
     width: 7px;
     height: 7px;
-    background: #b293ff;
+    background: #7befff;
     border-radius: 50%;
   }
   .rail-dot.active {
-    background: #79c5ff;
+    background: #7befff;
   }
   .rail-dot.closed {
-    background: #60e3bf;
+    background: #7befff;
   }
   .rail-dot.waiting {
-    background: #ffc676;
+    background: #7befff;
   }
   .support .rail-tips {
     display: block;
     position: relative;
     overflow: hidden;
-    border: 1px solid #514773;
+    border: 1px solid #007ea7;
     border-radius: 16px;
     padding: 13px 15px 8px;
     margin-top: auto;
     background:
-      radial-gradient(ellipse at 90% 0%, #51439477, transparent 75%), linear-gradient(135deg, #292348, #1c1c35);
+      radial-gradient(ellipse at 90% 0%, #007ea777, transparent 75%), linear-gradient(135deg, #003e5c, #003e5c);
   }
   .support .rail-tips:before {
     content: '';
     position: absolute;
     inset: 0;
-    background: radial-gradient(#fff3 0.8px, transparent 1px) 0 0/13px 13px;
-    mask-image: linear-gradient(210deg, #000, transparent 42%);
+    background: radial-gradient(#e6fcff33 0.8px, transparent 1px) 0 0/13px 13px;
+    mask-image: linear-gradient(210deg, #001f2e, transparent 42%);
     pointer-events: none;
   }
   .tip-top {
@@ -3075,7 +3075,7 @@ body:has(.support) dialog .choice-body h2 {
   }
   .tip-top > span {
     font-size: 10px;
-    color: #cdbdff;
+    color: #e6fcff;
     letter-spacing: 0.14em;
     font-weight: 700;
   }
@@ -3093,15 +3093,15 @@ body:has(.support) dialog .choice-body h2 {
     min-height: 78px;
   }
   .tip-text p {
-    color: #c2c1da;
+    color: #7befff;
     font-size: 12px;
     line-height: 1.6;
     margin-top: 6px;
   }
   .tip-text kbd {
     font: inherit;
-    background: #ffffff0d;
-    border: 1px solid #ffffff24;
+    background: #e6fcff0d;
+    border: 1px solid #e6fcff24;
     padding: 0 3px;
     border-radius: 4px;
     color: white;
@@ -3118,28 +3118,28 @@ body:has(.support) dialog .choice-body h2 {
     padding: 0;
     border: 0;
     background: none;
-    color: #cec6ff;
+    color: #e6fcff;
   }
   .support .tip-controls button[aria-pressed]:before {
     content: '';
     width: 6px;
     height: 6px;
-    background: #8983a5;
+    background: #00c2ff;
     border-radius: 20px;
     transition: width 0.22s;
   }
   .support .tip-controls button[aria-pressed='true']:before {
     width: 16px;
-    background: #bfacff;
+    background: #e6fcff;
   }
   .support .tip-controls button.next-tip {
     margin-left: auto;
     width: 29px;
-    background: #ffffff0c;
+    background: #e6fcff0c;
     border-radius: 50%;
   }
   .support .tip-controls button.next-tip:hover {
-    background: #b79bff40;
+    background: #7befff40;
   }
   .next-tip svg {
     width: 15px;
@@ -3275,23 +3275,23 @@ body:has(.support) dialog .choice-body h2 {
   padding: 8px 12px;
 }
 body:has(.support) dialog .finder-tabs button[aria-pressed='true'] {
-  background: #402f72;
-  color: #e6dfff;
-  border-color: #9070ec;
+  background: #007ea7;
+  color: #e6fcff;
+  border-color: #7befff;
 }
 #match-count {
   font-size: 13px;
 }
 #matches button {
-  background: #1b1d30;
-  color: #ededff;
-  border-color: #383956;
+  background: #003e5c;
+  color: #e6fcff;
+  border-color: #003e5c;
 }
 #matches button:hover {
-  background: #292641;
+  background: #003e5c;
 }
 #matches .code {
-  color: #bfabff;
+  color: #e6fcff;
 }
 @media (min-width: 850px) {
   .operations .head-tools [data-do='guide'] {
@@ -3311,8 +3311,8 @@ body:has(.support) dialog .finder-tabs button[aria-pressed='true'] {
   .operations .rail-create kbd {
     display: block;
     margin-left: auto;
-    background: #ffffff21;
-    border: 1px solid #ffffff2e;
+    background: #e6fcff21;
+    border: 1px solid #e6fcff2e;
     border-radius: 5px;
     padding: 2px 6px;
     font:
@@ -3327,7 +3327,7 @@ body:has(.support) dialog .finder-tabs button[aria-pressed='true'] {
   .operations nav h2 {
     display: block;
     margin: 8px 12px;
-    color: #a09ebc;
+    color: #7befff;
     font-size: 10.5px;
     letter-spacing: 0.14em;
     text-transform: uppercase;
@@ -3336,16 +3336,16 @@ body:has(.support) dialog .finder-tabs button[aria-pressed='true'] {
     padding: 10px 12px;
   }
   .operations nav button svg {
-    color: #ae94ff;
+    color: #7befff;
   }
   .operations nav button[data-page='pool'] svg {
-    color: #70bdff;
+    color: #7befff;
   }
   .operations nav button[data-page='mine'] svg {
-    color: #f9bd70;
+    color: #7befff;
   }
   .operations nav button[data-page='closed'] svg {
-    color: #68e1bd;
+    color: #7befff;
   }
   .operations .profile {
     margin-top: 0;
@@ -3417,3 +3417,11 @@ body:has(.support) dialog .finder-tabs button[aria-pressed='true'] {
     font-size: 12px;
   }
 }
+body .support .primary,body:has(.support) dialog button.primary,.night-login #signin .primary,.support .panorama button.primary{background:linear-gradient(115deg,#00c2ff,#7befff);color:#001f2e;box-shadow:0 6px 20px #00c2ff22}
+body .support .primary:hover,body:has(.support) dialog button.primary:hover,.night-login #signin .primary:hover{background:#7befff;color:#001f2e}
+.support aside nav button.current,.support aside nav button:hover{background:#003e5c;color:#e6fcff;box-shadow:inset 3px 0 #00c2ff}
+.support aside{background:#001f2e}
+.support .chart,.support .row,.support .df-panel{border-color:#007ea777}
+.support .s0{--tone:#00c2ff}.support .s1{--tone:#7befff}.support .s2{--tone:#e6fcff}.support .s3{--tone:#007ea7}
+.support .bar.s3 b{color:#7befff}
+.night-login #signin input::placeholder,body:has(.support) input::placeholder,body:has(.support) textarea::placeholder{color:#7befffbf}

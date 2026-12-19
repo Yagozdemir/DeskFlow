@@ -11,17 +11,17 @@
   display: none;
 }
 .support .head-tools .sound-btn[data-mode='on'] {
-  color: #71e2c2;
-  background: #152f31;
-  border: 1px solid #235153;
+  color: #7befff;
+  background: #001f2e;
+  border: 1px solid #003e5c;
 }
 .support .head-tools .sound-btn[data-mode='pending'] {
-  color: #ffc879;
-  background: #413224;
+  color: #7befff;
+  background: #003e5c;
 }
 .support .head-tools .sound-btn[data-mode='off'] {
-  color: #bab8cf;
-  background: #252639;
+  color: #7befff;
+  background: #003e5c;
 }
 .support .head-tools .sound-btn:hover {
   filter: brightness(1.24);
@@ -37,14 +37,14 @@
   font-size: 11px;
   padding-inline: 4px;
   border-radius: 12px;
-  background: #8963f4;
+  background: #7befff;
   color: white;
   animation: pop 0.23s ease-out;
 }
 .audio-card {
-  background: linear-gradient(145deg, #25233e, #171a30);
+  background: linear-gradient(145deg, #003e5c, #001f2e);
   padding: 22px;
-  border: 1px solid #363650;
+  border: 1px solid #003e5c;
   border-radius: 20px;
 }
 .audio-line,
@@ -60,8 +60,8 @@
   width: 42px;
   flex: none;
   border-radius: 13px;
-  color: #bca9ff;
-  background: #3c305e;
+  color: #e6fcff;
+  background: #003e5c;
 }
 .audio-line h2 {
   font-size: 19px;
@@ -88,7 +88,7 @@
 }
 .switch span {
   display: block;
-  background: #51536b;
+  background: #007ea7;
   border-radius: 40px;
   padding: 4px;
   width: 47px;
@@ -98,28 +98,28 @@
 .switch span:before {
   content: '';
   display: block;
-  background: #fff;
+  background: #e6fcff;
   border-radius: 50%;
   width: 19px;
   height: 19px;
   transition: transform 0.2s;
 }
 .switch input:checked + span {
-  background: #7e59e8;
+  background: #7befff;
 }
 .switch input:checked + span:before {
   transform: translateX(20px);
 }
 .switch input:focus-visible + span {
-  outline: 2px solid #b8a7ff;
+  outline: 2px solid #e6fcff;
   outline-offset: 3px;
 }
 #audio-level {
   float: right;
-  color: #b69aff;
+  color: #7befff;
 }
 #audio-volume {
-  accent-color: #ad8bff;
+  accent-color: #7befff;
   padding: 0;
   height: 26px;
   cursor: pointer;
@@ -134,7 +134,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, transparent, #ffffff75, transparent);
+  background: linear-gradient(90deg, transparent, #e6fcff75, transparent);
   animation: shine 0.68s ease-out both;
 }
 @keyframes shine {
@@ -147,14 +147,14 @@
 }
 .sound-note svg {
   flex: none;
-  color: #b8a4ff;
+  color: #7befff;
 }
 .sound-note {
   padding: 8px;
 }
 .support .row.unread {
-  box-shadow: inset 3px 0 #8b6aff;
-  background: linear-gradient(110deg, #292340, #191b2c);
+  box-shadow: inset 3px 0 #7befff;
+  background: linear-gradient(110deg, #003e5c, #001f2e);
 }
 .unread .code:before {
   content: '';
@@ -163,14 +163,14 @@
   height: 6px;
   margin-right: 5px;
   border-radius: 50%;
-  background: #bc9eff;
+  background: #7befff;
 }
 .has-files {
   display: inline-flex;
   align-items: center;
   gap: 3px;
   margin-left: 9px;
-  color: #b7b4d9;
+  color: #7befff;
   font-size: 12px;
 }
 .has-files svg,
@@ -232,21 +232,21 @@ dialog .row .has-files svg {
   z-index: 8;
   display: flex;
   align-items: center;
-  background: linear-gradient(135deg, #302550, #1d2036);
-  border: 1px solid #795dc5;
+  background: linear-gradient(135deg, #003e5c, #003e5c);
+  border: 1px solid #00c2ff;
   border-radius: 18px;
-  box-shadow: 0 18px 44px #08061980;
+  box-shadow: 0 18px 44px #001f2e80;
   overflow: hidden;
   animation: enter 0.25s ease-out;
 }
 #new-ticket button {
-  color: #faf9ff;
+  color: #e6fcff;
   background: transparent;
   border: none;
   padding: 16px;
 }
 #new-ticket button:hover {
-  background: #ffffff0b;
+  background: #e6fcff0b;
 }
 #new-ticket button:focus-visible {
   outline-offset: -4px;
@@ -260,7 +260,7 @@ dialog .row .has-files svg {
 }
 .notice-open span:first-child {
   display: grid;
-  background: #5f46a6;
+  background: #00c2ff;
   place-items: center;
   height: 36px;
   border-radius: 12px;
@@ -271,11 +271,11 @@ dialog .row .has-files svg {
   gap: 3px;
 }
 .notice-open small {
-  color: #c9b5ff;
+  color: #e6fcff;
 }
 .notice-open em {
   font-size: 12px;
-  color: #c4c7e5;
+  color: #e6fcff;
   font-style: normal;
   font-weight: 400;
 }
@@ -308,7 +308,7 @@ body:has(.support) #image-viewer {
   height: 100dvh;
   margin: 0;
   padding: 0 16px 16px;
-  background: #0a0b15;
+  background: #001f2e;
 }
 #image-viewer[open] {
   display: grid;

@@ -331,18 +331,18 @@ function startNightScene(canvas) {
   function backdrop() {
     const g = layer(W, H);
     g.fillStyle = gradient(g, 0, 0, 0, H, [
-      [0, '#080c28'],
-      [0.19, '#27205f'],
-      [0.39, '#6d43ac'],
-      [0.54, '#df74ba'],
-      [0.635, '#ffb497'],
-      [0.73, '#684380'],
-      [1, '#080c1e'],
+      [0, '#001f2e'],
+      [0.19, '#003e5c'],
+      [0.39, '#00c2ff'],
+      [0.54, '#7befff'],
+      [0.635, '#7befff'],
+      [0.73, '#007ea7'],
+      [1, '#001f2e'],
     ]);
     g.fillRect(0, 0, W, H);
-    glow(g, W * 0.35, H * 0.62, W * 0.35, '#ffdc9cba', 0.26);
-    glow(g, W * 0.07, H * 0.35, W * 0.47, '#4c71ff6a', 0.8);
-    glow(g, W * 0.56, H * 0.22, W * 0.4, '#cc58f562', 0.7);
+    glow(g, W * 0.35, H * 0.62, W * 0.35, '#7befffba', 0.26);
+    glow(g, W * 0.07, H * 0.35, W * 0.47, '#7befff6a', 0.8);
+    glow(g, W * 0.56, H * 0.22, W * 0.4, '#7befff62', 0.7);
     g.globalCompositeOperation = 'screen';
     for (let j = 0; j < (banner ? 55 : 330); j++) {
       const q = rand(),
@@ -352,7 +352,7 @@ function startNightScene(canvas) {
         q * W,
         h * H,
         (0.013 + rand() * 0.093) * W,
-        rand() < 0.5 ? '#8e69f11a' : '#fa72c510',
+        rand() < 0.5 ? '#7befff1a' : '#7befff10',
         0.18 + rand() * 0.5,
       );
     }
@@ -369,7 +369,7 @@ function startNightScene(canvas) {
           0.72 * W,
           (-0.14 + j * 0.07 + 0.15 * f) * H,
         );
-        g.strokeStyle = 'rgba(133,106,250,' + (0.001 + 0.008 * Math.sin(Math.PI * f) ** 5) + ')';
+        g.strokeStyle = 'rgba(0,194,255,' + (0.001 + 0.008 * Math.sin(Math.PI * f) ** 5) + ')';
         g.lineWidth = 2;
         g.stroke();
       }
@@ -380,23 +380,23 @@ function startNightScene(canvas) {
         b = rand() * H * 0.59,
         c = rand() ** 7;
       g.globalAlpha = (0.15 + rand() * 0.76) * (1 - b / H);
-      g.fillStyle = '#f6edff';
+      g.fillStyle = '#e6fcff';
       g.beginPath();
       g.arc(a, b, 0.25 + c * 0.87, 0, tau);
       g.fill();
       if (c > 0.79) {
-        glow(g, a, b, 6, '#a7afff77');
+        glow(g, a, b, 6, '#e6fcff77');
         points.push([a, b, rand() * tau]);
       }
     }
     g.globalAlpha = 1;
-    glow(g, X, Y, R * 1.75, '#aa7fff99');
+    glow(g, X, Y, R * 1.75, '#7befff99');
     g.globalCompositeOperation = 'source-over';
     for (let i = 0; i < 115; i++) {
       const a = rand() * W,
         b = (0.465 + rand() * 0.17) * H,
         r = W * (0.003 + 0.095 * rand() ** 3);
-      glow(g, a, b, r, '#ffd3d438', 0.017 + rand() * 0.065);
+      glow(g, a, b, r, '#e6fcff38', 0.017 + rand() * 0.065);
     }
     return g.canvas;
   }
@@ -405,7 +405,7 @@ function startNightScene(canvas) {
     g.translate(R * 2.3, R * 1.65);
     g.scale(R, R);
     g.rotate(-0.29);
-    glow(g, 0, 0, 1.4, '#caacffbc');
+    glow(g, 0, 0, 1.4, '#e6fcffbc');
     function ring(front) {
       const a = front ? 0 : Math.PI,
         b = a + Math.PI;
@@ -416,7 +416,7 @@ function startNightScene(canvas) {
         g.ellipse(0, 0, r, r * 0.196, 0, a, b);
         g.lineWidth = 0.0024;
         g.globalAlpha = band * (0.22 + 0.78 * rand());
-        g.strokeStyle = front ? '#ffe2fa' : '#bdadff';
+        g.strokeStyle = front ? '#e6fcff' : '#e6fcff';
         g.stroke();
       }
       g.globalAlpha = 1;
@@ -424,7 +424,7 @@ function startNightScene(canvas) {
         g.beginPath();
         g.ellipse(0, 0, r, r * 0.196, 0, a, b);
         g.lineWidth = 0.003;
-        g.strokeStyle = '#ffecffad';
+        g.strokeStyle = '#e6fcffad';
         g.stroke();
       }
     }
@@ -434,12 +434,12 @@ function startNightScene(canvas) {
     g.arc(0, 0, 1, 0, tau);
     g.clip();
     g.fillStyle = gradient(g, -0.89, -0.55, 0.73, 0.71, [
-      [0, '#fff2fb'],
-      [0.08, '#f7b4ff'],
-      [0.26, '#b875ed'],
-      [0.5, '#7145bc'],
-      [0.75, '#352871'],
-      [1, '#171d50'],
+      [0, '#e6fcff'],
+      [0.08, '#e6fcff'],
+      [0.26, '#7befff'],
+      [0.5, '#00c2ff'],
+      [0.75, '#007ea7'],
+      [1, '#003e5c'],
     ]);
     g.fillRect(-1, -1, 2, 2);
     for (let i = 0; i < (banner ? 145 : 590); i++) {
@@ -457,26 +457,26 @@ function startNightScene(canvas) {
         g.lineTo(a, b);
       }
       g.lineWidth = 0.001 + 0.029 * rand() ** 4;
-      g.strokeStyle = rand() < 0.52 ? '#35186b18' : '#f3d1ff1a';
+      g.strokeStyle = rand() < 0.52 ? '#003e5c18' : '#e6fcff1a';
       g.stroke();
     }
     const shade = g.createRadialGradient(0.43, 0.48, 0.2, 0.4, 0.47, 1.65);
-    shade.addColorStop(0, '#131742c9');
-    shade.addColorStop(0.55, '#2d175997');
-    shade.addColorStop(0.8, '#45197c11');
-    shade.addColorStop(1, '#fffaff44');
+    shade.addColorStop(0, '#003e5cc9');
+    shade.addColorStop(0.55, '#003e5c97');
+    shade.addColorStop(0.8, '#003e5c11');
+    shade.addColorStop(1, '#e6fcff44');
     g.fillStyle = shade;
     g.fillRect(-1, -1, 2, 2);
     const edge = g.createRadialGradient(0, 0, 0.81, 0, 0, 1);
-    edge.addColorStop(0, '#f299ff00');
-    edge.addColorStop(0.89, '#e19eff40');
-    edge.addColorStop(1, '#fddfffdb');
+    edge.addColorStop(0, '#7befff00');
+    edge.addColorStop(0.89, '#7befff40');
+    edge.addColorStop(1, '#e6fcffdb');
     g.fillStyle = edge;
     g.fillRect(-1, -1, 2, 2);
     g.restore();
     ring(true);
-    glow(g, -1.64, 0.32, 0.19, '#ffceffb0');
-    glow(g, -1.64, 0.32, 0.32, '#fffafacc', 0.032);
+    glow(g, -1.64, 0.32, 0.19, '#e6fcffb0');
+    glow(g, -1.64, 0.32, 0.32, '#e6fcffcc', 0.032);
     return g.canvas;
   }
   function mountain() {
@@ -497,7 +497,7 @@ function startNightScene(canvas) {
       }
       g.fill();
     }
-    const palette = ['#996099', '#684586', '#433574', '#2c285c', '#191d45', '#10142f', '#090e22'];
+    const palette = ['#00c2ff', '#007ea7', '#007ea7', '#003e5c', '#003e5c', '#001f2e', '#001f2e'];
     for (let k = 0; k < 7; k++) {
       const coords = [];
       const ridge = (a, b, c, d, n) => {
@@ -526,7 +526,7 @@ function startNightScene(canvas) {
       g.closePath();
       g.fillStyle = gradient(g, 0, H * 0.49, 0, H, [
         [0, palette[k]],
-        [1, '#080c21'],
+        [1, '#001f2e'],
       ]);
       g.fill();
       if (k >= 3) {
@@ -539,9 +539,9 @@ function startNightScene(canvas) {
       }
     }
     g.fillStyle = gradient(g, 0, H * 0.52, 0, H, [
-      [0, '#080b2100'],
-      [0.44, '#080c24ac'],
-      [1, '#050917ff'],
+      [0, '#001f2e00'],
+      [0.44, '#001f2eac'],
+      [1, '#001f2eff'],
     ]);
     g.fillRect(-36, 0, W + 72, H + 30);
     return g.canvas;
@@ -573,7 +573,7 @@ function startNightScene(canvas) {
     if (!sky) return;
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
     ctx.drawImage(sky, 0, 0, W, H);
-    ctx.fillStyle = '#fff';
+    ctx.fillStyle = '#e6fcff';
     for (const [a, b, p] of points) {
       ctx.globalAlpha = 0.5 + 0.48 * Math.sin(clock * 1.7 + p);
       ctx.fillRect(a - 1.6, b, 3.2, 0.8);
@@ -587,14 +587,14 @@ function startNightScene(canvas) {
       ctx.globalAlpha = Math.sin((t / 1.65) * Math.PI);
       ctx.strokeStyle = gradient(ctx, a, b, a + 110, b - 49, [
         [0, 'white'],
-        [1, '#dedbff00'],
+        [1, '#e6fcff00'],
       ]);
       ctx.lineWidth = 1.6;
       ctx.beginPath();
       ctx.moveTo(a, b);
       ctx.lineTo(a + 110, b - 49);
       ctx.stroke();
-      glow(ctx, a, b, 6, '#fffaff');
+      glow(ctx, a, b, 6, '#e6fcff');
       ctx.globalAlpha = 1;
     }
     ctx.drawImage(orb, X - 2.3 * R + x * 8, Y - 1.65 * R + y * 7 + Math.sin(clock * 0.55) * 5, 4.6 * R, 3.3 * R);
@@ -635,11 +635,11 @@ function startNightScene(canvas) {
 function categoryArt(index, prefix) {
   const id = prefix + '-tile-' + index;
   const [light, mid, dark, deep] = [
-    ['#e1dbff', '#9c81ff', '#6040df', '#27126a'],
-    ['#bcf5ff', '#49baff', '#2c60f6', '#12228a'],
-    ['#bcfff1', '#30e6c4', '#0c9caa', '#064660'],
-    ['#fff0a9', '#ffb33b', '#e86514', '#822436'],
-    ['#ffdbf5', '#ff86cb', '#dc388f', '#7a175e'],
+    ['#e6fcff', '#7befff', '#00c2ff', '#003e5c'],
+    ['#e6fcff', '#7befff', '#00c2ff', '#007ea7'],
+    ['#e6fcff', '#00c2ff', '#007ea7', '#003e5c'],
+    ['#e6fcff', '#7befff', '#00c2ff', '#007ea7'],
+    ['#e6fcff', '#7befff', '#00c2ff', '#003e5c'],
   ][index];
   const grad = (name, stops, end = 'x2="85%" y2="100%"') =>
     `<linearGradient id="${id}-${name}" ${end}>${stops.map((color, i) => `<stop offset="${i / (stops.length - 1)}" stop-color="${color}"/>`).join('')}</linearGradient>`;
@@ -727,7 +727,7 @@ function categoryArt(index, prefix) {
       ${grad('face', [light, mid, dark])}
       ${grad('glass', [dark, deep])}
       ${grad('edge', [mid, dark, deep, dark], 'x2="88%" y2="18%"')}
-      ${grad('chrome', ['#ffffff', light, mid, light, '#ffffff', mid], 'x2="100%" y2="35%"')}
+      ${grad('chrome', ['#e6fcff', light, mid, light, '#e6fcff', mid], 'x2="100%" y2="35%"')}
       <radialGradient id="${id}-shadow"><stop stop-color="${dark}" stop-opacity=".52"/><stop offset="1" stop-color="${dark}" stop-opacity="0"/></radialGradient>
     </defs>
     <ellipse cx="64" cy="88" rx="54" ry="12" fill="url(#${id}-shadow)"/>
