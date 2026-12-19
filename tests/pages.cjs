@@ -42,12 +42,25 @@ async function test() {
         console.error(e.message);
       });
       await p.goto(url);
-      await p.waitForSelector('#signin select option', { state: 'attached' });
+      await p.waitForSelector('#signin input[name=username]');
+      assert.equal(await p.locator('#signin select').count(), 0);
       if (process.env.SHOTS && role === 'personel') await p.screenshot({ path: 'work/pageslogin.png' });
       await p.click('[data-demo=' + role + ']');
       await p.click('[data-skip]');
       return p;
     }
+    const manual = await c.newPage();
+    await manual.goto(url);
+    await manual.fill('#signin [name=username]', 'it2');
+    await manual.fill('#signin [name=password]', 'wrong');
+    await manual.click('#signin .primary');
+    await manual.waitForSelector('#toast:not([hidden])');
+    await manual.fill('#signin [name=password]', 'Deskflow123!');
+    await manual.click('#signin [data-do=eye]');
+    assert.equal(await manual.getAttribute('#signin [name=password]', 'type'), 'text');
+    await manual.click('#signin .primary');
+    await manual.waitForSelector('[data-skip]');
+    await manual.close();
     const staff = await login('personel'),
       it = await login('it');
     await staff.click('[data-do=create]');

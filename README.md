@@ -10,6 +10,8 @@
 
 [DeskFlow V2’yi açın](https://yagozdemir.github.io/DeskFlow/) ve **Personel** seçin. Aynı tarayıcı profilinde yeni bir sekmede aynı adresi açıp **IT Destek** seçin. İki sekme üzerinden bir talebi oluşturabilir, üstlenebilir ve kapatabilirsiniz.
 
+Hızlı giriş düğmeleri şifresiz çalışır. Elle giriş için `personel`, `it`, `it2` veya `admin` kullanıcı adını ve ortak örnek şifre `Deskflow123!` değerini kullanın. Tarayıcı demosunda eklenen hesaplar da bu örnek şifreyi kullanır.
+
 Bu demoda hesaplar örnektir. Rol seçimi erişim güvenliği sağlamaz. Talepler ve ekler yalnızca bu tarayıcının IndexedDB alanında kalır. Başka cihazlarla veya yerel sunucuyla eşitlenmez. Gerçek kişisel bilgi ve özel dosya kullanmayın. Site verilerini silmek demo kayıtlarını da siler.
 
 ## Başlangıç

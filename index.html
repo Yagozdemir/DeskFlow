@@ -10,10 +10,8 @@
     <link rel="stylesheet" href="portal.css" />
     <link rel="stylesheet" href="extras.css" />
     <style>
-      #root #signin select {display:block;width:100%;height:50px;margin-top:8px;padding:0 12px;font:inherit;border-radius:12px;color:inherit;border:1px solid #48bce28c;background:#031b2b}
       #root #signin .setup {display:block;text-align:center;font-size:13px;color:inherit;margin-top:22px;text-underline-offset:4px}
       #root #signin .setup:hover {color:var(--accent)}
-      html[data-theme=light] #root #signin select {background:white;color:#003e5c}
     </style>
   </head>
   <body>
@@ -36,7 +34,26 @@
           <div class="login-lock" data-icon="access"></div>
           <h1>Hoş geldin</h1>
           <p>Bu demo yalnızca bu tarayıcıda çalışır. Gerçek bilgi veya dosya kullanma.</p>
-          <label>Demo hesabı<select required name="username"></select></label>
+          <label
+            >Kullanıcı adı<span class="field"
+              ><span data-icon="users"></span
+              ><input name="username" autocomplete="off" required placeholder="personel" /></span
+          ></label>
+          <label
+            >Şifre<span class="field"
+              ><span data-icon="access"></span
+              ><input
+                name="password"
+                type="password"
+                placeholder="Deskflow123!"
+                autocomplete="off"
+                required /><button
+                type="button"
+                data-do="eye"
+                aria-label="Şifreyi göster"
+                data-icon="ticket-detail"
+              ></button></span
+          ></label>
           <button class="primary">Giriş yap <span data-icon="arrow"></span></button>
           <div class="divider">Test hesabıyla giriş</div>
           <div class="roles">
@@ -48,9 +65,9 @@
         </form>
       </section>
     </template>
-    <script src="browser-demo.js"></script>
+    <script src="browser-demo.js?v=202"></script>
     <script src="extras.js?v=201"></script>
     <script src="locale.js?v=201"></script>
-    <script src="portal.js?v=201"></script>
+    <script src="portal.js?v=202"></script>
   </body>
 </html>

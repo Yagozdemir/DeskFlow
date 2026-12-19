@@ -134,8 +134,10 @@ window.deskFlowDemo = (() => {
   function handle(db, files, path, d, token, tag) {
     if (path === 'accounts') return db.users.filter((u) => u.active);
     if (path === 'login') {
-      const u = db.users.find((u) => u.active && u.username === (d.demo || d.username));
-      check(u, 'Etkin bir demo hesabı seçin.');
+      const username = d.demo || d.username?.trim().toLowerCase();
+      const u = db.users.find((u) => u.active && u.username === username);
+      // Shared sample credentials only. No passwords are saved in browser storage.
+      check(u && (d.demo || d.password === 'Deskflow123!'), 'Kullanıcı adı veya şifre hatalı.', 401);
       return { token: 'pages-' + u.id };
     }
     const user = db.users.find((u) => 'pages-' + u.id === token && u.active);

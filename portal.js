@@ -781,11 +781,9 @@
     root.replaceChildren($('#login').content.cloneNode(true));
     if (!demoMode) root.querySelectorAll('.roles,.divider').forEach((el) => el.remove());
     else if (browserDemo) {
-      const select = $('#signin select');
       $('#signin .divider').textContent = 'Hızlı giriş';
       api('accounts')
         .then((users) => {
-          select.replaceChildren(...users.map((u) => new Option(u.name + ' · @' + u.username, u.username)));
           for (const b of root.querySelectorAll('[data-demo]'))
             b.disabled = !users.some((u) => u.username === b.dataset.demo);
         })
@@ -837,7 +835,7 @@
       try {
         return await browserDemo.api(path, data, token, conditional ? stateTag : '');
       } catch (err) {
-        if (err.status === 401) login();
+        if (err.status === 401 && path !== 'login') login();
         throw err;
       }
     }
