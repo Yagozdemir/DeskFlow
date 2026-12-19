@@ -67,6 +67,8 @@
     token = null;
     delete sessionStorage.dfPortal;
     state = me = page = null;
+    preview = false;
+    segment = 'open';
     query = '';
     root.replaceChildren($('#login').content.cloneNode(true));
     root.querySelectorAll('[data-icon]').forEach((el) => (el.innerHTML = icon(el.dataset.icon)));
@@ -84,12 +86,110 @@
     }
     return result;
   }
+  let segment = 'open',
+    preview = false;
+  const groups = {
+    open: ['Açık talepler', 'requests', (t) => t.status !== 'closed'],
+    mine: ['Üzerimdekiler', 'my-tickets', (t) => t.status !== 'closed' && t.assigneeId === me.id],
+    pool: ['Atama bekleyenler', 'inbox', (t) => t.status === 'new'],
+    closed: ['Kapanan talepler', 'check', (t) => t.status === 'closed'],
+  };
+  function examples() {
+    const subjects = [
+      'VPN bağlantısı kesiliyor',
+      'Yazıcı çevrimdışı görünüyor',
+      'E-posta hesabı kilitlendi',
+      'İkinci ekran algılanmıyor',
+      'Ortak klasöre erişemiyorum',
+      'Dizüstü bilgisayar yavaşladı',
+      'Kablosuz ağa bağlanamıyorum',
+    ];
+    return Array.from({ length: 26 }, (_, i) => {
+      const created = new Date();
+      created.setDate(created.getDate() - [0, 1, 2, 3, 4, 5, 6, 2, 1, 3, 4, 1, 5][i % 13]);
+      const status = ['new', 'active', 'waiting', 'closed', 'closed', 'active', 'closed', 'new', 'closed'][i % 9];
+      const updated = new Date(created);
+      if (status === 'closed' && created.toDateString() !== new Date().toDateString())
+        updated.setDate(updated.getDate() + 1);
+      return {
+        id: 1000 + i,
+        title: subjects[i % 7],
+        category: ['Ağ', 'Donanım', 'Hesap', 'Donanım', 'Erişim', 'Donanım', 'Ağ'][i % 7],
+        priority: 'Normal',
+        status,
+        assigneeId: status === 'new' ? null : i % 3 === 2 ? -1 : me.id,
+        createdAt: created.toISOString(),
+        updatedAt: updated.toISOString(),
+      };
+    }).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  }
+  const records = () => (preview ? examples() : state.tickets);
+  function dashboard() {
+    const tickets = records(),
+      today = new Date();
+    const days = Array.from({ length: 7 }, (_, i) => {
+      const day = new Date(today);
+      day.setDate(day.getDate() + i - 6);
+      const same = (v) => new Date(v).toDateString() === day.toDateString();
+      return [
+        day.toLocaleDateString('tr-TR', { weekday: 'short' }),
+        tickets.filter((t) => same(t.createdAt)).length,
+        tickets.filter((t) => t.status === 'closed' && same(t.updatedAt)).length,
+      ];
+    });
+    const max = Math.max(4, ...days.flatMap((d) => d.slice(1)));
+    let offset = 0;
+    const counts = Object.keys(statuses).map((k) => tickets.filter((t) => t.status === k).length);
+    const rings = counts
+      .map((c, i) => {
+        const pct = (100 * c) / (tickets.length || 1),
+          start = offset;
+        offset += pct;
+        return c
+          ? `<circle class="series s${i}" cx="60" cy="60" r="51" pathLength="100" stroke-dasharray="${pct} 100" stroke-dashoffset="-${start}"/>`
+          : '';
+      })
+      .join('');
+    const waves = Array.from(
+      { length: 26 },
+      (_, i) =>
+        `<path d="M0 ${130 + i * 3} C190 ${125 - i * 6} 225 ${-65 + i * 8} 400 ${47 + i * 3} S630 ${140 - i * 6} 800 ${-70 + i * 6}"/>`,
+    ).join('');
+    return `<section class="welcome">
+      <svg viewBox="0 0 800 160" preserveAspectRatio="none" aria-hidden="true">${waves}</svg>
+      <div><small>${today.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', weekday: 'long' })}</small>
+      <h1>Merhaba, ${esc(me.name.split(' ')[0])}</h1>
+      <span>${preview ? 'Örnek verileri görüntülüyorsun.' : counts[0] ? counts[0] + ' talep havuzda atama bekliyor.' : 'Havuzda atama bekleyen talep yok.'}</span></div>
+      ${button('preview', preview ? 'Gerçek verilere dön' : 'Örnek görünüm', 'demo-toggle')}
+    </section>
+    <div class="metrics">${Object.entries(groups)
+      .map(
+        ([k, [label, key, test]], i) => `
+     <button class="metric s${[1, 0, 2, 3][i]}" data-filter="${k}" aria-pressed="${segment === k}">
+      <span>${icon(key)}</span>${label}<strong>${tickets.filter(test).length}</strong>${icon('arrow')}
+     </button>`,
+      )
+      .join('')}</div>
+    <div class="charts">
+      <section class="chart"><div class="chart-title"><h2>Talep hareketleri</h2><small>Son 7 gün</small></div>
+      <div class="legend"><span class="s0">Açılan</span><span class="s3">Kapanan</span></div>
+      <div class="plot">${days.map(([day, a, c]) => `<div class="day" aria-label="${day} · ${a} açılan, ${c} kapanan"><div>${[a, c].map((n, j) => `<div class="bar s${j ? 3 : 0}" style="height:${(n * 85) / max}%"><b>${n || ''}</b></div>`).join('')}</div><small>${day}</small></div>`).join('')}
+      ${days.every((d) => !d[1] && !d[2]) ? '<span class="no-data">Son 7 günde hareket yok</span>' : ''}</div></section>
+      <section class="chart"><div class="chart-title"><h2>Durum dağılımı</h2><small>Tüm zamanlar</small></div>
+      <div class="distribution"><div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="51"/>${rings}</svg><strong>${tickets.length}</strong><small>Toplam</small></div>
+      <div class="keys">${Object.values(statuses)
+        .map((label, i) => `<span class="s${i}">${label}<b>${counts[i]}</b></span>`)
+        .join('')}</div></div></section>
+    </div>
+    <div class="queue-title"><h2 id="queue-name">${groups[segment][0]}</h2><input id="search" type="search" aria-label="Talep ara" placeholder="Numara, başlık veya kategori ara…" value="${esc(query)}"></div>`;
+  }
   function pages() {
     const open = (t) => t.status !== 'closed';
     const entries =
       me.role === 'staff'
         ? { mine: ['Taleplerim', 'requests', open] }
         : {
+            dashboard: ['Dashboard', 'catalog'],
             pool: ['Talep havuzu', 'inbox', (t) => open(t) && !t.assigneeId],
             mine: ['İşlerim', 'my-tickets', (t) => open(t) && t.assigneeId === me.id],
             team: ['Ekip işleri', 'teams', (t) => open(t) && t.assigneeId],
@@ -105,17 +205,21 @@
     const nav = pages();
     page ||= Object.keys(nav)[0];
     const staff = me.role === 'staff';
-    root.innerHTML = `<div class="shell"><aside><div class="brand"><img src="favicon.svg" alt="">DeskFlow</div>
+    root.innerHTML = `<div class="shell ${staff ? '' : 'support'}"><aside><div class="brand"><img src="favicon.svg" alt="">DeskFlow</div>
  <nav>${Object.entries(nav)
    .map(
      ([k, [title, i, test]]) =>
-       `<button data-page="${k}" class="${page === k ? 'current' : ''}">${icon(i)}${title}${test ? '<small>' + state.tickets.filter(test).length + '</small>' : ''}</button>`,
+       `<button data-page="${k}" class="${page === k ? 'current' : ''}">${icon(i)}${title}${test && !preview ? '<small>' + state.tickets.filter(test).length + '</small>' : ''}</button>`,
    )
    .join('')}</nav>
  <div class="profile"><strong>${esc(me.name)}</strong><small>${roles[me.role]}</small><button data-do="logout" aria-label="Çıkış yap" title="Çıkış yap">${icon('logout')}</button></div></aside>
- <section class="content"><header><span>IT Destek Merkezi</span>${button('updates', icon('bell') + ' Son hareketler')}</header>
- <div class="heading"><h1>${nav[page][0]}</h1>${staff ? button('create', icon('plus') + ' Yeni talep', 'primary') : page === 'users' ? button('add', 'Personel ekle', 'primary') : ''}</div>
- ${nav[page][2] ? '<input id="search" type="search" aria-label="Talep ara" placeholder="Numara, başlık veya kategori ara…" value="' + esc(query) + '">' : ''}
+ <section class="content"><header><span>IT Destek Merkezi ${page === 'dashboard' ? '<b class="crumb"> / Dashboard</b>' : ''}</span>${button('updates', icon('bell') + ' Son hareketler')}</header>
+ ${
+   page === 'dashboard'
+     ? dashboard()
+     : `<div class="heading"><h1>${nav[page][0]}</h1>${staff ? button('create', icon('plus') + ' Yeni talep', 'primary') : page === 'users' ? button('add', 'Personel ekle', 'primary') : ''}</div>
+ ${nav[page][2] ? '<input id="search" type="search" aria-label="Talep ara" placeholder="Numara, başlık veya kategori ara…" value="' + esc(query) + '">' : ''}`
+ }
  <div id="list"></div></section></div>`;
     list();
   }
@@ -134,13 +238,19 @@
         .join('');
       return;
     }
-    const items = state.tickets
-      .filter(pages()[page][2])
+    const items = records()
+      .filter(page === 'dashboard' ? groups[segment][2] : pages()[page][2])
       .filter((t) =>
         [number(t), t.title, t.category].join(' ').toLocaleLowerCase('tr').includes(query.toLocaleLowerCase('tr')),
       );
     box.innerHTML =
-      items.map(row).join('') ||
+      items
+        .map((t) =>
+          preview
+            ? `<div class="row"><span class="code">${number(t)}</span><span class="subject"><strong>${t.title}</strong><small>Örnek · ${t.category}</small></span>${status(t)}<span>${!t.assigneeId ? 'Atanmadı' : t.assigneeId === me.id ? 'Ben' : 'IT ekibi'}<small>${date(t.updatedAt)}</small></span></div>`
+            : row(t),
+        )
+        .join('') ||
       `<div class="empty">${icon('inbox')}<h3>${query ? 'Eşleşen talep yok' : 'Burada henüz talep yok'}</h3>${page === 'pool' ? 'Yeni talepler otomatik olarak burada görünecek.' : me.role === 'staff' && page === 'mine' ? 'Destek almak için yeni bir talep oluşturabilirsin.' : ''}</div>`;
   }
   function show(title, html) {
@@ -245,9 +355,14 @@
   async function update(action, data = {}) {
     const id = selected;
     await api('tickets/' + id + '/' + action, data);
-    if (action === 'claim') page = 'mine';
-    if (action === 'reopen') page = me.role === 'staff' ? 'mine' : 'pool';
-    if (action === 'close') page = 'closed';
+    if (page === 'dashboard') {
+      if (action === 'claim') segment = 'mine';
+      if (action === 'close') segment = 'closed';
+      if (action === 'reopen') segment = 'open';
+      query = '';
+    } else if (action === 'claim') page = 'mine';
+    else if (action === 'reopen') page = me.role === 'staff' ? 'mine' : 'pool';
+    else if (action === 'close') page = 'closed';
     dismiss();
     await refresh(true);
     if (['claim', 'message', 'wait', 'resume', 'assign'].includes(action)) detail(id);
@@ -280,7 +395,28 @@
       $('#signin').requestSubmit();
       return;
     }
+    if (a === 'preview') {
+      preview = !preview;
+      query = '';
+      render();
+      return;
+    }
+    if (b.dataset.filter) {
+      segment = b.dataset.filter;
+      query = '';
+      $('#search').value = '';
+      document
+        .querySelectorAll('[data-filter]')
+        .forEach((el) => el.setAttribute('aria-pressed', String(el === b)));
+      $('#queue-name').textContent = groups[segment][0];
+      list();
+      if ($('#list').getBoundingClientRect().top > window.innerHeight - 100)
+        $('#queue-name').scrollIntoView({ block: 'start' });
+      return;
+    }
     if (p) {
+      preview = false;
+      segment = 'open';
       page = p;
       query = '';
       render();
@@ -299,6 +435,10 @@
     if (a === 'create') return create();
     if (a === 'add') return add();
     if (a === 'dismiss') return dismiss();
+    if (a === 'updates' && preview) {
+      notify('Örnek görünümde hareketler kapalı.');
+      return;
+    }
     if (a === 'updates')
       return show(
         'Son hareketler',

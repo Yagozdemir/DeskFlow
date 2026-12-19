@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Added a dark IT and administrator dashboard with clickable queues, seven-day activity, status breakdown and a read-only example preview. Reopened tickets return to the pool and drop out of current closed totals.
+- Verified the portal in Chrome from 320 to 1650 px, including filters and the staff-to-IT workflow. All 18 API and core tests passed.
+
 - Added grouped navigation, Inbox triage, My Tickets, full notifications and live SLA monitoring.
 - Added assets with CSV export and maintenance history, a shared user directory and support teams connected to tickets.
 - Added incident records, service requests, a simulated approval workflow and a service catalogue.
