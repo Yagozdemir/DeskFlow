@@ -5,6 +5,7 @@
     panel = $('#panel');
   const icons = {
     ...DESK_ICONS,
+    knowledge: '<path d="M12 6q-4-3-10-1v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14Z"/>',
     speaker: '<path d="M3 9h4l5-4v14l-5-4H3zM16 8a6 6 0 0 1 0 8M19 5a10 10 0 0 1 0 14"/>',
     mute: '<path d="M3 9h4l5-4v14l-5-4H3zM16 9l6 6m0-6-6 6"/>',
     play: '<path d="M6 4l13 8-13 8z"/>',
@@ -496,7 +497,7 @@
     return `<section class="page-banner panorama ${home ? 'home' : ''}"><canvas class="sky-strip" aria-hidden="true"></canvas><div>
     <small>${home ? 'Merhaba, ' + esc(me.name.split(' ')[0]) : staff ? 'Destek geçmişi' : roles[me.role]}</small>
     <h1>${home ? 'Nasıl yardımcı olabiliriz?' : title}</h1><p>${tips[page]}</p></div>
-    ${staff ? button('create', icon('plus') + ' Yeni talep', 'primary') : page === 'users' ? button('add', icon('plus') + ' Personel ekle', 'primary') : ''}</section>
+    ${page === 'users' ? button('add', icon('plus') + ' Personel ekle', 'primary') : ''}</section>
     ${home ? `<div class="category-grid home-grid">${categoryCards('home')}</div>` : ''}
     ${
       page === 'reports'
@@ -587,6 +588,47 @@
       );
     }
   }
+  const quickIssues = [
+    ['network', 'VPN bağlantısı', 2, 'VPN bağlantısı kuramıyorum'],
+    ['access', 'Hesap erişimi', 3, 'Hesabıma giriş yapamıyorum'],
+    ['assets', 'Yazıcı sorunu', 0, 'Yazıcıdan çıktı alamıyorum'],
+  ];
+  const staffTips = [
+    ['Ekran görüntüsü ekle', 'Talep formunda <kbd>Ctrl</kbd> + <kbd>V</kbd> ile ekran görüntüsünü yapıştır.', 1],
+    ['IT ekibine yaz', 'Talebini açıp Yazışmalar bölümünden yeni bilgi paylaş.', 4],
+    ['Sorun devam mı ediyor?', 'Kapatılanlar bölümünde ilgili talebi yeniden açabilirsin.', 0],
+  ];
+  let tipIndex = 0;
+  function sideTip() {
+    const [heading, copy, art] = staffTips[tipIndex];
+    return `<div class="tip-top"><span>İPUCU</span><div class="tip-art">${categoryArt(art, 'sidebar')}</div></div>
+    <div class="tip-text" aria-live="polite"><strong>${heading}</strong><p>${copy}</p></div>
+    <div class="tip-controls">${staffTips.map((t, i) => `<button type="button" data-tip="${i}" aria-label="${t[0]}" aria-pressed="${tipIndex === i}"></button>`).join('')}
+    <button type="button" aria-label="Sonraki ipucu" data-tip="${(tipIndex + 1) % staffTips.length}" class="next-tip">${icon('arrow')}</button></div>`;
+  }
+  function staffRail() {
+    const recent = state.tickets.slice(0, 3);
+    return `<section class="rail-links"><h2>${recent.length ? 'Son talepler' : 'Hızlı başlangıç'}</h2>
+      ${
+        recent.length
+          ? recent
+              .map(
+                (t) => `<button class="recent-link" data-id="${t.id}" title="${esc(t.title)}">
+      <span class="rail-dot ${t.status}"></span><span><strong>${esc(t.title)}</strong><small>${number(t)} · ${statuses[t.status]}</small></span></button>`,
+              )
+              .join('')
+          : quickIssues
+              .map(
+                ([i, label], k) =>
+                  `<button data-issue="${k}"><span class="issue-mark">${icon(i)}</span>${label}${icon('arrow')}</button>`,
+              )
+              .join('')
+      }
+    </section>
+    <section class="rail-tips" aria-label="DeskFlow ipuçları">${sideTip()}</section>
+    <button class="rail-help" type="button" data-do="guide">${icon('knowledge')}Kullanım rehberi${icon('arrow')}</button>`;
+  }
+
   function render() {
     const existingSky = $('.sky-strip');
     if (!existingSky) {
@@ -597,12 +639,14 @@
     page ||= Object.keys(nav)[0];
     const staff = me.role === 'staff';
     root.innerHTML = `<div class="shell support ${staff ? 'staff' : ''}"><aside><div class="brand"><img src="favicon.svg" alt="">DeskFlow</div>
- <nav aria-label="Ana menü">${Object.entries(nav)
+ ${staff ? button('create', icon('plus') + ' Yeni talep', 'primary rail-create') : ''}
+ <nav aria-label="Ana menü">${staff ? '<h2>Destek</h2>' : ''}${Object.entries(nav)
    .map(
      ([k, [title, i, test]]) =>
        `<button ${page === k ? 'aria-current="page"' : ''} data-page="${k}" class="${page === k ? 'current' : ''}">${icon(i)}${title}${test && !preview ? '<small>' + state.tickets.filter(test).length + '</small>' : ''}</button>`,
    )
    .join('')}</nav>
+ ${staff ? staffRail() : ''}
  <div class="profile"><span class="avatar">${esc(
    me.name
      .split(' ')
@@ -842,7 +886,7 @@
     if (saved || pendingFiles.length)
       sessionStorage.setItem(draftKey(), JSON.stringify(Object.fromEntries(new FormData(f))));
     if (matchMedia('(pointer: fine)').matches) f.elements.title.focus({ preventScroll: true });
-    else panel.focus({preventScroll:true});
+    else panel.focus({ preventScroll: true });
   }
 
   function add() {
@@ -986,6 +1030,29 @@
       $('#signin').elements.username.value = demo;
       $('#signin').elements.password.value = 'Deskflow123!';
       $('#signin').requestSubmit();
+      return;
+    }
+    if (b.dataset.tip !== undefined) {
+      tipIndex = Number(b.dataset.tip);
+      const box = $('.rail-tips');
+      box.innerHTML = sideTip();
+      box
+        .querySelector(b.classList.contains('next-tip') ? '.next-tip' : '[aria-pressed=true]')
+        .focus({ preventScroll: true });
+      return;
+    }
+    if (b.dataset.issue !== undefined) {
+      const [, , index, title] = quickIssues[Number(b.dataset.issue)];
+      if (sessionStorage.getItem(draftKey())) {
+        create();
+        notify('Mevcut taslağın açıldı. Yazdığın bilgiler korundu.');
+        return;
+      }
+      create(Object.keys(categories)[index]);
+      const f = $('#create');
+      f.elements.title.value = title;
+      f.elements.title.dispatchEvent(new Event('input', { bubbles: true }));
+      f.elements.location.focus({ preventScroll: true });
       return;
     }
     if (b.dataset.category) return create(b.dataset.category);

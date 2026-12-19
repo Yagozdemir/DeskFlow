@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Staff sidebar now offers a primary create action, issue shortcuts before the first request, links to up to three recent requests, interactive tips and a guide. Chrome checked 320–1440 px, including new and populated accounts.
+
 - Replaced the portal login with a locally rendered animated night sky and optional motion pause. The same landscape appears in the workspace header.
 - Added illustrated category shortcuts, a two-step request dialog, contextual examples and impact controls. Switching categories keeps text and selected files. Chrome checks covered 320 to 1440 px, animation and pause, submission with attachments and IT sound. All 19 core and API checks passed.
 
