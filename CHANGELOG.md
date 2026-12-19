@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Checked 31 portal views and dialogs in Chrome at 1440 and 390 px with isolated ticket fixtures. Fixed contrast for the request steps, role and status badges, notification count, selected filters, internal notes and settings. Restored the account creation form selector. Automated solid-background text checks were supplemented by visual inspection.
+
 - Grouped IT and admin navigation, added Ctrl+K ticket search and role-specific help. Updated the favicon and isolated the role badge styles from the admin layout. Verified single-line badges at seven widths from 320 to 1900 px in Chrome.
 
 - Staff sidebar now offers a primary create action, issue shortcuts before the first request, links to up to three recent requests, interactive tips and a guide. Chrome checked 320–1440 px, including new and populated accounts.

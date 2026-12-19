@@ -38,7 +38,7 @@
   padding-inline: 4px;
   border-radius: 12px;
   background: #7befff;
-  color: white;
+  color: #001f2e;
   animation: pop 0.23s ease-out;
 }
 .audio-card {
@@ -259,6 +259,7 @@ dialog .row .has-files svg {
   min-width: 0;
 }
 .notice-open span:first-child {
+  color: #001f2e;
   display: grid;
   background: #00c2ff;
   place-items: center;

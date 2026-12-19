@@ -1579,7 +1579,7 @@ dialog summary {
   padding: 7px 0;
 }
 dialog #create .primary,
-dialog #7befff .primary,
+dialog #add .primary,
 dialog #resolve .primary {
   width: 100%;
   margin-top: 16px;
@@ -2387,6 +2387,7 @@ body:has(.support) dialog .choice-body h2 {
   color: white;
 }
 .path-steps .here b {
+  color: #001f2e;
   background: #7befff;
   border-color: #7befff;
   box-shadow: 0 0 0 4px #7befff14;
@@ -3444,7 +3445,51 @@ body .support .primary:hover,body:has(.support) dialog button.primary:hover,.nig
 .support .head-tools button[data-do=updates],.support .head-tools button[data-do=guide]{color:#e6fcff}
 .support .rail-create kbd{color:#001f2e}
 
-.support .row .badge.new{color:#001f2e;background:#7befff}
-.support .row .badge.active{color:#e6fcff;background:#007ea747;box-shadow:inset 0 0 0 1px #00c2ff88}
-.support .row .badge.waiting{color:#003e5c;background:#e6fcff}
-.support .row .badge.closed{color:#e6fcff;background:#e6fcff16}
+:is(.support, #panel) .badge.new{color:#001f2e;background:#7befff}
+:is(.support, #panel) .badge.active{color:#e6fcff;background:#007ea747;box-shadow:inset 0 0 0 1px #00c2ff88}
+:is(.support, #panel) .badge.waiting{color:#003e5c;background:#e6fcff}
+:is(.support, #panel) .badge.closed{color:#e6fcff;background:#e6fcff16}
+
+/* Color roles shared by the portal and modal windows. */
+.night-login #signin .login-lock {color:#7befff;background:#001f2e80;border-color:#7befff66}
+.night-login #signin :is(input,.roles button){border-color:#7befff52}
+.night-login #signin .field:focus-within > span {color:#7befff}
+.night-login #signin input:focus-visible {border-color:#7befff;box-shadow:0 0 0 3px #00c2ff38}
+.night-login #signin .primary:disabled span{border-color:#001f2e55;border-top-color:#001f2e}
+.night-login #signin .roles button:nth-child(2) svg{color:#00c2ff}
+.night-story h2 span+span{background-image:linear-gradient(110deg,#7befff,#e6fcff)}
+.support .category-tile small,.support .subject small,.support .recent-link small,
+#panel .ticket-side p,#panel .facts dt,#panel .track li:not(.reached),#panel .df-file-name small,
+#panel #df-limits,#panel #draft-state,.support .df-identity small{color:var(--muted)}
+.support .recent-link .new{background:#00c2ff}
+.support .recent-link .waiting{background:#e6fcff}
+.support .recent-link .closed{background:var(--muted)}
+.support .subject .urgent,#panel .subject .urgent{color:#7befff;font-weight:700}
+.support .subject .urgent:before,#panel .subject .urgent:before{content:'!';display:inline-block;background:#7befff;color:#001f2e;border-radius:50%;width:14px;line-height:14px;text-align:center;margin-right:4px}
+.support .df-kind-admin{background:#7befff;color:#001f2e}
+.support .df-kind-it{background:#003e5c;color:#7befff;box-shadow:inset 0 0 0 1px #00c2ff77}
+.support .df-kind-staff{background:#e6fcff12;color:#e6fcff}
+.support .df-track{background:#001f2e}
+.support .df-track span+span{background:#007ea7}
+.support .df-values span:last-child{color:#e6fcff}
+body:has(.support) #panel :is(input:not([type=range]),textarea,select),#panel #create :is(textarea,input[name=title],input[name=location]){
+ border-color:#7befff55;color:#e6fcff;background-color:#001f2e
+}
+body:has(.support) #panel :is(input,select,textarea):focus-visible,.support #search:focus-visible{outline:2px solid #7befff;outline-offset:2px}
+body:has(.support) #panel .finder-tabs button[aria-pressed=true],#panel .impact input:checked+span{
+ background:#7befff;border-color:#7befff;color:#001f2e
+}
+#panel .impact input:checked+span svg{color:inherit}
+#panel .impact input:not(:checked)+span{color:#e6fcff;border-color:#7befff55}
+#panel .impact label:hover input:not(:checked)+span{background:#003e5c;border-color:#00c2ff}
+#panel .track li[aria-current] span{border-color:#007ea7;background:#e6fcff}
+#panel .track li[aria-current]{color:#e6fcff;font-weight:700}
+body:has(.support) #panel article.note{background:#003e5c80;border:1px dashed #7befff99;border-left:4px solid #00c2ff}
+body:has(.support) #panel .solution{background:#7befff12;border-color:#7befff55;border-left:4px solid #7befff}
+#panel .solution b{color:#7befff}
+body:has(.support) #panel .finder-tabs button:not([aria-pressed=true]):hover{background:#003e5c}
+#panel #df-zone:is(:hover,.df-drag){color:#e6fcff;background:#007ea744;border-color:#7befff}
+#panel .switch input:checked+span:before{background:#001f2e}
+#panel .switch input:not(:checked)+span{background:#003e5c;box-shadow:0 0 0 1px #7befff70}
+.support .head-tools .sound-btn[data-mode=off]{background:#e6fcff0a;color:var(--muted)}
+.support .head-tools .sound-btn[data-mode=on]{color:#7befff;border-color:#7befff55}
