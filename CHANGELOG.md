@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Grouped IT and admin navigation, added Ctrl+K ticket search and role-specific help. Updated the favicon and isolated the role badge styles from the admin layout. Verified single-line badges at seven widths from 320 to 1900 px in Chrome.
+
 - Staff sidebar now offers a primary create action, issue shortcuts before the first request, links to up to three recent requests, interactive tips and a guide. Chrome checked 320–1440 px, including new and populated accounts.
 
 - Replaced the portal login with a locally rendered animated night sky and optional motion pause. The same landscape appears in the workspace header.

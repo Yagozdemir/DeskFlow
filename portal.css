@@ -1194,15 +1194,17 @@ body:has(.support) dialog .note {
   height: 40px;
   border-radius: 14px;
 }
-.df-staff {
+.df-kind-staff {
   color: #9bd2ff;
   background: #203754;
 }
-.df-it {
+.df-kind-it {
   color: #7eedd3;
   background: #153e3a;
 }
 .df-role {
+  white-space: nowrap;
+  overflow-wrap: normal;
   padding: 6px 10px;
   border-radius: 9px;
   font-size: 12px;
@@ -1210,6 +1212,7 @@ body:has(.support) dialog .note {
   width: fit-content;
 }
 .df-role svg {
+  flex: none;
   width: 16px;
   height: 16px;
 }
@@ -2883,8 +2886,8 @@ body:has(.support) dialog .choice-body h2 {
 
 /* Staff navigation */
 .staff .rail-links,
-.staff .rail-tips,
-.staff .rail-help,
+.support .rail-tips,
+.support .rail-help,
 .staff nav h2 {
   display: none;
 }
@@ -2967,7 +2970,7 @@ body:has(.support) dialog .choice-body h2 {
     margin-top: 16px;
   }
   .staff .rail-links button,
-  .staff .rail-help {
+  .support .rail-help {
     display: flex;
     justify-content: flex-start;
     align-items: center;
@@ -2981,7 +2984,7 @@ body:has(.support) dialog .choice-body h2 {
     min-width: 0;
   }
   .staff .rail-links button:hover,
-  .staff .rail-help:hover {
+  .support .rail-help:hover {
     color: white;
     background: #ffffff0b;
   }
@@ -3044,7 +3047,7 @@ body:has(.support) dialog .choice-body h2 {
   .rail-dot.waiting {
     background: #ffc676;
   }
-  .staff .rail-tips {
+  .support .rail-tips {
     display: block;
     position: relative;
     overflow: hidden;
@@ -3055,7 +3058,7 @@ body:has(.support) dialog .choice-body h2 {
     background:
       radial-gradient(ellipse at 90% 0%, #51439477, transparent 75%), linear-gradient(135deg, #292348, #1c1c35);
   }
-  .staff .rail-tips:before {
+  .support .rail-tips:before {
     content: '';
     position: absolute;
     inset: 0;
@@ -3109,7 +3112,7 @@ body:has(.support) dialog .choice-body h2 {
     gap: 1px;
     margin-top: 3px;
   }
-  .staff .tip-controls button {
+  .support .tip-controls button {
     height: 28px;
     width: 19px;
     padding: 0;
@@ -3117,7 +3120,7 @@ body:has(.support) dialog .choice-body h2 {
     background: none;
     color: #cec6ff;
   }
-  .staff .tip-controls button[aria-pressed]:before {
+  .support .tip-controls button[aria-pressed]:before {
     content: '';
     width: 6px;
     height: 6px;
@@ -3125,23 +3128,23 @@ body:has(.support) dialog .choice-body h2 {
     border-radius: 20px;
     transition: width 0.22s;
   }
-  .staff .tip-controls button[aria-pressed='true']:before {
+  .support .tip-controls button[aria-pressed='true']:before {
     width: 16px;
     background: #bfacff;
   }
-  .staff .tip-controls button.next-tip {
+  .support .tip-controls button.next-tip {
     margin-left: auto;
     width: 29px;
     background: #ffffff0c;
     border-radius: 50%;
   }
-  .staff .tip-controls button.next-tip:hover {
+  .support .tip-controls button.next-tip:hover {
     background: #b79bff40;
   }
   .next-tip svg {
     width: 15px;
   }
-  .staff .rail-help {
+  .support .rail-help {
     margin: 13px 0;
   }
   .staff .profile {
@@ -3165,10 +3168,10 @@ body:has(.support) dialog .choice-body h2 {
   .staff .rail-links button {
     padding-block: 6px;
   }
-  .staff .rail-help {
+  .support .rail-help {
     margin: 7px 0;
   }
-  .staff .rail-tips {
+  .support .rail-tips {
     padding-top: 8px;
   }
   .tip-top {
@@ -3182,10 +3185,10 @@ body:has(.support) dialog .choice-body h2 {
   }
 }
 @media (min-width: 850px) and (max-height: 720px) {
-  .staff .rail-tips {
+  .support .rail-tips {
     display: none;
   }
-  .staff .rail-help {
+  .support .rail-help {
     margin-top: auto;
   }
 }
@@ -3196,10 +3199,10 @@ body:has(.support) dialog .choice-body h2 {
   .tip-text {
     animation: enter 0.3s ease-out;
   }
-  .staff .rail-create:hover svg {
+  .support .rail-create:hover svg {
     transform: rotate(90deg);
   }
-  .staff .rail-create svg {
+  .support .rail-create svg {
     transition: transform 0.25s;
   }
 }
@@ -3252,5 +3255,165 @@ body:has(.support) dialog .choice-body h2 {
 @media (min-width: 850px) and (max-height: 770px) {
   .rail-links .recent-link:nth-of-type(n + 2) {
     display: none;
+  }
+}
+
+.sky-tools .brand img,
+.support aside .brand img {
+  filter: none;
+}
+.operations nav h2,
+.operations .rail-create kbd {
+  display: none;
+}
+.finder-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.finder-tabs button {
+  padding: 8px 12px;
+}
+body:has(.support) dialog .finder-tabs button[aria-pressed='true'] {
+  background: #402f72;
+  color: #e6dfff;
+  border-color: #9070ec;
+}
+#match-count {
+  font-size: 13px;
+}
+#matches button {
+  background: #1b1d30;
+  color: #ededff;
+  border-color: #383956;
+}
+#matches button:hover {
+  background: #292641;
+}
+#matches .code {
+  color: #bfabff;
+}
+@media (min-width: 850px) {
+  .operations .head-tools [data-do='guide'] {
+    display: none;
+  }
+  .operations aside {
+    padding: 22px 15px 16px;
+    scrollbar-width: thin;
+  }
+  .operations aside > * {
+    flex: none;
+  }
+  .operations .rail-create {
+    margin: 24px 0 0;
+    justify-content: flex-start;
+  }
+  .operations .rail-create kbd {
+    display: block;
+    margin-left: auto;
+    background: #ffffff21;
+    border: 1px solid #ffffff2e;
+    border-radius: 5px;
+    padding: 2px 6px;
+    font:
+      500 11px 'Segoe UI',
+      sans-serif;
+  }
+  .operations aside nav {
+    margin: 14px 0;
+    padding: 3px 1px;
+    gap: 3px;
+  }
+  .operations nav h2 {
+    display: block;
+    margin: 8px 12px;
+    color: #a09ebc;
+    font-size: 10.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .operations nav button {
+    padding: 10px 12px;
+  }
+  .operations nav button svg {
+    color: #ae94ff;
+  }
+  .operations nav button[data-page='pool'] svg {
+    color: #70bdff;
+  }
+  .operations nav button[data-page='mine'] svg {
+    color: #f9bd70;
+  }
+  .operations nav button[data-page='closed'] svg {
+    color: #68e1bd;
+  }
+  .operations .profile {
+    margin-top: 0;
+  }
+  .operations .rail-help {
+    margin-block: 9px;
+  }
+  .operations.admin .tip-text {
+    min-height: 70px;
+  }
+}
+@media (min-width: 850px) and (max-height: 905px) {
+  .operations aside {
+    padding-block: 14px;
+  }
+  .operations aside nav {
+    margin: 8px 0;
+  }
+  .operations nav button {
+    padding-block: 7px;
+  }
+  .operations .rail-create {
+    margin-top: 14px;
+    min-height: 39px;
+  }
+  .operations .profile {
+    padding-top: 8px;
+  }
+  .operations .tip-top {
+    height: 32px;
+  }
+  .operations .tip-art {
+    width: 50px;
+  }
+  .operations .rail-help {
+    margin-block: 4px;
+  }
+}
+@media (min-width: 850px) and (max-height: 800px) {
+  .operations.admin .rail-tips {
+    display: none;
+  }
+  .operations.admin .rail-help {
+    margin-top: auto;
+  }
+}
+@media (min-width: 850px) and (max-height: 720px) {
+  .operations .rail-help {
+    margin-top: auto;
+  }
+}
+@media (max-width: 849px) {
+  .operations aside {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 12px 8px;
+  }
+  .operations aside .brand {
+    grid-column: 1/-1;
+  }
+  .operations aside nav {
+    margin: 0;
+    padding: 0;
+  }
+  .operations aside .rail-create {
+    min-height: 36px;
+    padding: 8px 10px;
+    font-size: 12px;
   }
 }

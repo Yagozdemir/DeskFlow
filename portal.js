@@ -5,6 +5,7 @@
     panel = $('#panel');
   const icons = {
     ...DESK_ICONS,
+    search: '<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>',
     knowledge: '<path d="M12 6q-4-3-10-1v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14Z"/>',
     speaker: '<path d="M3 9h4l5-4v14l-5-4H3zM16 8a6 6 0 0 1 0 8M19 5a10 10 0 0 1 0 14"/>',
     mute: '<path d="M3 9h4l5-4v14l-5-4H3zM16 9l6 6m0-6-6 6"/>',
@@ -598,13 +599,77 @@
     ['IT ekibine yaz', 'Talebini açıp Yazışmalar bölümünden yeni bilgi paylaş.', 4],
     ['Sorun devam mı ediyor?', 'Kapatılanlar bölümünde ilgili talebi yeniden açabilirsin.', 0],
   ];
+  const itTips = [
+    ['Talebi üstlen', 'Havuzdaki talebi açıp Üzerime al ile kendi listene taşı.', 0],
+    ['Dahili not bırak', 'Yalnızca IT ekibiyle paylaşacağın mesajlarda Dahili not seçeneğini kullan.', 4],
+    ['Sesi ayarla', 'Yeni talep sesini üst çubuktaki hoparlörden değiştirebilirsin.', 2],
+  ];
+  const managerTips = [
+    ['İş yükünü incele', 'Raporlar bölümünde ekipteki açık ve kapanan görevleri karşılaştır.', 1],
+    ['Ekibe katılanlar', 'Personeller bölümünden hesap açabilir ve erişim rolünü seçebilirsin.', 3],
+    ['Görevi devret', 'Talep detayında Görevi ata veya devret ile sorumluyu değiştirebilirsin.', 4],
+  ];
+  function operationsRail() {
+    return `<section class="rail-tips" aria-label="Destek ipuçları">${sideTip()}</section>
+      <button type="button" data-do="rail-guide" class="rail-help">${icon('knowledge')}Kullanım rehberi${icon('arrow')}</button>`;
+  }
+  function findTickets() {
+    if (!me || me.role === 'staff' || panel.open) return;
+    show(
+      'Talep ara',
+      `<label class="finder-label">Tüm taleplerde ara<input id="ticket-find" type="search" placeholder="Numara, başlık, personel veya kategori" autocomplete="off"></label>
+      <div class="finder-tabs">${['Tümü', 'Açık', 'Acil', 'Kapalı'].map((text, i) => `<button type="button" aria-pressed="${i === 0}">${text}</button>`).join('')}</div>
+      <p id="match-count" role="status"></p><div id="matches"></div>`,
+    );
+    const input = $('#ticket-find'),
+      tabs = [...panel.querySelectorAll('.finder-tabs button')];
+    const normalize = (s) => s.toLocaleLowerCase('tr').replaceAll('ı', 'i');
+    let filter = 0;
+    function search() {
+      const q = normalize(input.value.trim());
+      const people = new Map(state.users.map((u) => [u.id, u.name]));
+      const result = state.tickets.filter((t) => {
+        const open = t.status !== 'closed';
+        return (
+          [true, open, open && t.priority === urgency[2], !open][filter] &&
+          normalize(
+            [number(t), t.title, t.category, people.get(t.ownerId), people.get(t.assigneeId)].join(' '),
+          ).includes(q)
+        );
+      });
+      $('#match-count').textContent = (preview ? 'Gerçek kayıtlar · ' : '') + result.length + ' talep';
+      $('#matches').innerHTML = result.map(row).join('') || '<p>Bu ölçütlere uygun talep yok.</p>';
+    }
+    tabs.forEach(
+      (tab, i) =>
+        (tab.onclick = () => {
+          filter = i;
+          tabs.forEach((b) => b.setAttribute('aria-pressed', String(b === tab)));
+          search();
+        }),
+    );
+    input.oninput = search;
+    input.onkeydown = (e) => {
+      if (e.key === 'Enter') $('#matches button')?.click();
+    };
+    search();
+    input.focus();
+  }
+  document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k' && me && me.role !== 'staff' && !panel.open) {
+      e.preventDefault();
+      findTickets();
+    }
+  });
+
   let tipIndex = 0;
   function sideTip() {
-    const [heading, copy, art] = staffTips[tipIndex];
+    const tips = me.role === 'staff' ? staffTips : me.role === 'admin' ? managerTips : itTips;
+    const [heading, copy, art] = tips[tipIndex];
     return `<div class="tip-top"><span>İPUCU</span><div class="tip-art">${categoryArt(art, 'sidebar')}</div></div>
     <div class="tip-text" aria-live="polite"><strong>${heading}</strong><p>${copy}</p></div>
-    <div class="tip-controls">${staffTips.map((t, i) => `<button type="button" data-tip="${i}" aria-label="${t[0]}" aria-pressed="${tipIndex === i}"></button>`).join('')}
-    <button type="button" aria-label="Sonraki ipucu" data-tip="${(tipIndex + 1) % staffTips.length}" class="next-tip">${icon('arrow')}</button></div>`;
+    <div class="tip-controls">${tips.map((t, i) => `<button type="button" data-tip="${i}" aria-label="${t[0]}" aria-pressed="${tipIndex === i}"></button>`).join('')}
+    <button type="button" aria-label="Sonraki ipucu" data-tip="${(tipIndex + 1) % tips.length}" class="next-tip">${icon('arrow')}</button></div>`;
   }
   function staffRail() {
     const recent = state.tickets.slice(0, 3);
@@ -638,15 +703,15 @@
     const nav = pages();
     page ||= Object.keys(nav)[0];
     const staff = me.role === 'staff';
-    root.innerHTML = `<div class="shell support ${staff ? 'staff' : ''}"><aside><div class="brand"><img src="favicon.svg" alt="">DeskFlow</div>
- ${staff ? button('create', icon('plus') + ' Yeni talep', 'primary rail-create') : ''}
- <nav aria-label="Ana menü">${staff ? '<h2>Destek</h2>' : ''}${Object.entries(nav)
+    root.innerHTML = `<div class="shell support ${staff ? 'staff' : 'operations ' + me.role}"><aside><div class="brand"><img src="favicon.svg" alt="">DeskFlow</div>
+ ${staff ? button('create', icon('plus') + ' Yeni talep', 'primary rail-create') : button('find', icon('search') + ' Talep ara <kbd>Ctrl K</kbd>', 'primary rail-create')}
+ <nav aria-label="Ana menü">${staff ? '<h2>Destek</h2>' : '<h2>Çalışma alanı</h2>'}${Object.entries(nav)
    .map(
      ([k, [title, i, test]]) =>
-       `<button ${page === k ? 'aria-current="page"' : ''} data-page="${k}" class="${page === k ? 'current' : ''}">${icon(i)}${title}${test && !preview ? '<small>' + state.tickets.filter(test).length + '</small>' : ''}</button>`,
+       `${k === 'users' ? '<h2>Yönetim</h2>' : ''}<button ${page === k ? 'aria-current="page"' : ''} data-page="${k}" class="${page === k ? 'current' : ''}">${icon(i)}${title}${test && !preview ? '<small>' + state.tickets.filter(test).length + '</small>' : ''}</button>`,
    )
    .join('')}</nav>
- ${staff ? staffRail() : ''}
+ ${staff ? staffRail() : operationsRail()}
  <div class="profile"><span class="avatar">${esc(
    me.name
      .split(' ')
@@ -689,7 +754,7 @@
         .map((w) => Array.from(w)[0])
         .join('')
         .toLocaleUpperCase('tr');
-      return `<div class="df-identity"><span class="df-avatar df-${u.role}" aria-hidden="true">${esc(initials)}</span>
+      return `<div class="df-identity"><span class="df-avatar df-kind-${u.role}" aria-hidden="true">${esc(initials)}</span>
         <div><strong>${esc(u.name)}</strong><small>@${esc(u.username)}</small></div></div>`;
     };
     if (page === 'users') {
@@ -706,7 +771,7 @@
                   const staff = u.role === 'staff';
                   const count = open.filter((t) => (staff ? t.ownerId : t.assigneeId) === u.id).length;
                   return `<li class="df-account">${identity(u)}<span>${esc(u.department)}</span>
-            <span class="df-role df-${u.role}">${icon(staff ? 'users' : u.role === 'admin' ? 'shield' : 'assets')}${roles[u.role]}</span>
+            <span class="df-role df-kind-${u.role}">${icon(staff ? 'users' : u.role === 'admin' ? 'shield' : 'assets')}${roles[u.role]}</span>
             <span class="df-count">${count} ${staff ? 'açık talep' : 'aktif görev'}</span></li>`;
                 })
                 .join('')}</ul>`
@@ -1059,7 +1124,8 @@
     if (a === 'categories') return create(null, true);
     if (a === 'continue') return create();
     if (a === 'sound') return alerts.settings();
-    if (a === 'guide') return guide();
+    if (a === 'find') return findTickets();
+    if (a === 'guide' || a === 'rail-guide') return guide();
     if (a === 'clear') {
       resetFilters();
       render();
