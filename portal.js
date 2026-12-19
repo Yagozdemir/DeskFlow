@@ -302,12 +302,14 @@
     releaseFiles();
     document.body.append($('#toast'));
     panel.close();
+    panel.replaceChildren();
     selected = null;
   }
   panel.oncancel = (e) => {
     if ($('#create[aria-busy]')) e.preventDefault();
     else dismiss();
   };
+  let disposeSky;
   function login() {
     alerts.stop();
     clearUploads();
@@ -325,6 +327,24 @@
     query = '';
     root.replaceChildren($('#login').content.cloneNode(true));
     root.querySelectorAll('[data-icon]').forEach((el) => (el.innerHTML = icon(el.dataset.icon)));
+    const sky = $('#night-sky'),
+      toggle = $('#motion-switch');
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+    function motion(paused) {
+      sky.dataset.paused = String(paused);
+      toggle.setAttribute('aria-label', paused ? 'Animasyonu başlat' : 'Animasyonu duraklat');
+      toggle.title = toggle.getAttribute('aria-label');
+      toggle.innerHTML = paused
+        ? icon('play')
+        : '<svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><rect x="4" y="3" width="3" height="12" rx="1"/><rect x="11" y="3" width="3" height="12" rx="1"/></svg>';
+    }
+    motion(localStorage.getItem('dfMotion') === 'paused' || reduce.matches);
+    toggle.onclick = () => {
+      motion(sky.dataset.paused !== 'true');
+      localStorage.setItem('dfMotion', sky.dataset.paused === 'true' ? 'paused' : 'active');
+    };
+    disposeSky?.();
+    disposeSky = startNightScene(sky);
   }
   async function api(path, data) {
     const r = await fetch('/api/' + path, {
@@ -403,13 +423,7 @@
           : '';
       })
       .join('');
-    const waves = Array.from(
-      { length: 26 },
-      (_, i) =>
-        `<path d="M0 ${130 + i * 3} C190 ${125 - i * 6} 225 ${-65 + i * 8} 400 ${47 + i * 3} S630 ${140 - i * 6} 800 ${-70 + i * 6}"/>`,
-    ).join('');
-    return `<section class="welcome">
-      <svg viewBox="0 0 800 160" preserveAspectRatio="none" aria-hidden="true">${waves}</svg>
+    return `<section class="welcome panorama"><canvas class="sky-strip" aria-hidden="true"></canvas>
       <div><small>${today.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', weekday: 'long' })}</small>
       <h1>Merhaba, ${esc(me.name.split(' ')[0])}</h1>
       <span>${preview ? 'Örnek verileri görüntülüyorsun.' : counts[0] ? counts[0] + ' talep havuzda atama bekliyor.' : 'Havuzda atama bekleyen talep yok.'}</span></div>
@@ -479,17 +493,11 @@
       reports: 'Ekipteki iş dağılımını ve en sık karşılaşılan sorunları incele.',
     };
     const home = staff && page === 'mine';
-    return `<section class="page-banner ${home ? 'home' : ''}"><div>
+    return `<section class="page-banner panorama ${home ? 'home' : ''}"><canvas class="sky-strip" aria-hidden="true"></canvas><div>
     <small>${home ? 'Merhaba, ' + esc(me.name.split(' ')[0]) : staff ? 'Destek geçmişi' : roles[me.role]}</small>
     <h1>${home ? 'Nasıl yardımcı olabiliriz?' : title}</h1><p>${tips[page]}</p></div>
     ${staff ? button('create', icon('plus') + ' Yeni talep', 'primary') : page === 'users' ? button('add', icon('plus') + ' Personel ekle', 'primary') : ''}</section>
-    ${
-      home
-        ? `<div class="shortcuts">${Object.entries(categories)
-            .map(([c, i]) => `<button data-category="${c}">${icon(i)}${c}${icon('arrow')}</button>`)
-            .join('')}</div>`
-        : ''
-    }
+    ${home ? `<div class="category-grid home-grid">${categoryCards('home')}</div>` : ''}
     ${
       page === 'reports'
         ? ''
@@ -506,8 +514,14 @@
     const steps =
       me.role === 'staff'
         ? [
-            ['Yeni talep aç', 'Bir kategori seç. Hangi cihazda, nerede ve ne zaman sorun yaşadığını anlat.'],
-            ['Dosya ekle', 'Ekran görüntüsünü Ctrl + V ile yapıştır veya dosyaları formun üzerine bırak. Göndermeden önce özel bilgileri gizle.'],
+            [
+              'Yeni talep aç',
+              'Kartlardan bir kategori seç. Hangi cihazda, nerede ve ne zaman sorun yaşadığını anlat.',
+            ],
+            [
+              'Dosya ekle',
+              'Ekran görüntüsünü Ctrl + V ile yapıştır veya dosyaları formun üzerine bırak. Göndermeden önce özel bilgileri gizle.',
+            ],
             ['Yanıtları takip et', 'Taleplerim sayfasında kaydı aç. Yazışmalar bölümünden IT ekibine bilgi ekle.'],
             [
               'Çözümü incele',
@@ -515,7 +529,10 @@
             ],
           ]
         : [
-            ['Bildirimleri ayarla', 'Üst çubuktaki hoparlörden sesi açıp deneyebilirsin. Yeni talep kartına tıklarsan ilgili kayıt açılır.'],
+            [
+              'Bildirimleri ayarla',
+              'Üst çubuktaki hoparlörden sesi açıp deneyebilirsin. Yeni talep kartına tıklarsan ilgili kayıt açılır.',
+            ],
             ['Talep seç', 'Talep havuzundan bir kayıt aç. “Üzerime al” ile talep İşlerim listene taşınır.'],
             [
               'İletişime geç',
@@ -559,7 +576,7 @@
         ],
         { duration: 240, easing: 'ease-out' },
       );
-      el.querySelectorAll('.metric,.chart,.shortcuts button').forEach((card, i) =>
+      el.querySelectorAll('.metric,.chart').forEach((card, i) =>
         card.animate(
           [
             { opacity: 0, transform: 'translateY(12px)' },
@@ -571,6 +588,11 @@
     }
   }
   function render() {
+    const existingSky = $('.sky-strip');
+    if (!existingSky) {
+      disposeSky?.();
+      disposeSky = null;
+    }
     const nav = pages();
     page ||= Object.keys(nav)[0];
     const staff = me.role === 'staff';
@@ -592,6 +614,14 @@
  ${page === 'dashboard' ? dashboard() : intro(staff, nav[page][0])}
  ${page === 'dashboard' || nav[page][2] ? controls() : ''}
  <div id="list"></div></section></div>`;
+    const banner = $('.sky-strip');
+    if (existingSky && banner) banner.replaceWith(existingSky);
+    else if (banner) {
+      banner.dataset.paused = String(
+        localStorage.getItem('dfMotion') === 'paused' || matchMedia('(prefers-reduced-motion: reduce)').matches,
+      );
+      disposeSky = startNightScene(banner);
+    }
     list();
     alerts.paint();
     if (innerWidth < 850) {
@@ -718,6 +748,7 @@
   }
   function show(title, html) {
     alerts.hideNotice();
+    releaseFiles();
     document.body.append($('#toast'));
     panel.innerHTML = `<header><strong>${title}</strong><button data-do="dismiss" aria-label="Kapat">${icon('close')}</button></header>${html}`;
     panel.setAttribute('aria-label', panel.querySelector('header').textContent.trim());
@@ -727,36 +758,93 @@
   function form(id, body, label) {
     return `<form id="${id}">${body}<button class="primary">${label}</button></form>`;
   }
-  function create(category) {
+  const categoriesInfo = [
+    [
+      'Bilgisayar, ekran, yazıcı',
+      'İkinci ekranım görüntü vermiyor',
+      'Hangi cihazı kullanıyorsun? Sorun başladığında ne oldu?',
+    ],
+    ['Uygulama, kurulum, lisans', 'Excel açılırken kapanıyor', 'Hangi uygulamada, hangi adımda sorun yaşıyorsun?'],
+    ['Wi-Fi, VPN, bağlantı', 'VPN bağlantısı sürekli kopuyor', 'Hangi ağa bağlanıyorsun? Ne sıklıkla kesiliyor?'],
+    [
+      'Şifre, e-posta, yetki',
+      'Ortak klasöre erişemiyorum',
+      'Hangi sisteme erişmek istiyorsun? Şifreni veya doğrulama kodunu paylaşma.',
+    ],
+    [
+      'Farklı bir konuda destek',
+      'Toplantı odası için teknik destek',
+      'Neye ihtiyacın var? Ne zaman ve nerede destek gerekiyor?',
+    ],
+  ];
+  function categoryCards(prefix) {
+    return Object.keys(categories)
+      .map(
+        (c, i) => `<button type="button" class="category-tile c${i}" data-category="${c}">
+    <span class="cat-art">${categoryArt(i, prefix)}</span>
+    <strong>${c}</strong><small>${categoriesInfo[i][0]}</small><span class="tile-arrow">${icon('arrow')}</span></button>`,
+      )
+      .join('');
+  }
+  function creatorStep(details) {
+    return `<div class="path-steps" aria-label="Talep adımları">
+    <span class="${details ? 'done' : 'here'}"><b>${details ? icon('check') : 1}</b>Kategori</span><span class="connector"></span>
+    <span class="${details ? 'here' : ''}"><b>2</b>Detaylar</span></div>`;
+  }
+  function create(category, choose = false) {
+    const saved = sessionStorage.getItem(draftKey());
+    const draft = saved ? JSON.parse(saved) : {};
+    if (!choose && !category && Object.hasOwn(categories, draft.category)) category = draft.category;
+    if (!category) {
+      show(
+        'Yeni destek talebi',
+        `<div class="choice-body">
+       ${creatorStep(false)}<h2>Hangi konuda destek istiyorsun?</h2>
+       <p>Sorununa en yakın kategoriyi seç. Emin değilsen Diğer ile devam edebilirsin.</p>
+       <div class="category-grid">${categoryCards('picker')}</div>
+       ${saved ? button('continue', 'Taslağa dön ' + icon('arrow'), 'resume-draft') : ''}</div>`,
+      );
+      return;
+    }
+    const i = Object.keys(categories).indexOf(category);
+    if (i < 0) return;
+    const [hint, example, question] = categoriesInfo[i];
     show(
       'Yeni destek talebi',
-      form(
-        'create',
-        '<p class="hint">Kısaca ne olduğunu anlat. IT ekibi talebini bu bilgilerle inceleyecek.</p>' +
-          select('Kategori', 'category', options(Object.keys(categories))) +
-          field('Başlık', 'title', 140) +
-          field('Lokasyon', 'location') +
-          select('Aciliyet', 'priority', options(urgency)) +
-          area('Sorunu anlat', 'description') +
-          uploadMarkup() +
-          '<small id="draft-state">Form metni bu sekmede otomatik kaydedilir.</small>',
-        'Talebi gönder',
-      ),
+      `<form id="create">
+       <section class="ticket-side c${i}">
+        <div class="picked-art">${categoryArt(i, 'chosen')}</div>
+        <div><h2>${category}</h2><p>${hint}</p></div>
+        ${button('categories', 'Kategori değiştir', 'edit-category')}
+        <div class="ticket-user">${icon('users')}<div><strong>${esc(me.name)}</strong><small>${esc(me.department)}</small></div></div>
+       </section>
+       <section class="ticket-input">
+       ${creatorStep(true)}
+       <input type="hidden" name="category" value="${category}">
+       <div class="line-pair">
+        <label>Başlık<input name="title" maxlength="140" placeholder="${example}" required></label>
+        <label>Konum<input name="location" maxlength="100" placeholder="Kat, oda veya uzaktan" required></label>
+       </div>
+       <label>Sorunu anlat<textarea name="description" rows="3" maxlength="2000" placeholder="${question}" required></textarea></label>
+       <fieldset class="impact"><legend>İşini ne kadar etkiliyor?</legend>
+        ${urgency.map((v, k) => `<label class="impact-${k}"><input type="radio" name="priority" value="${v}" ${k === 0 ? 'checked' : ''}><span><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">${[0, 1, 2].map((j) => `<rect fill="currentColor" x="${j * 5 + 2}" y="${11 - j * 4}" height="${5 + j * 4}" width="3" rx="1" opacity="${j <= k ? 1 : 0.23}"/>`).join('')}</svg>${v}</span></label>`).join('')}
+       </fieldset>
+       ${uploadMarkup()}
+       <footer><small id="draft-state">Metin bu sekmede korunur.</small><button class="primary">Talebi gönder ${icon('arrow')}</button></footer>
+       </section></form>`,
     );
     initUpload();
     const f = $('#create');
-    f.elements.title.placeholder = 'Örn. VPN bağlantım kopuyor';
-    f.elements.location.placeholder = 'Örn. A Blok, kat 2 veya evden çalışma';
-    f.elements.description.placeholder = 'Sorun ne zaman başladı? Bir hata mesajı gördün mü? Şifre paylaşma.';
-    const saved = sessionStorage.getItem(draftKey());
-    if (saved) {
-      for (const [key, val] of Object.entries(JSON.parse(saved)))
-        if (f.elements.namedItem(key)) f.elements.namedItem(key).value = val;
-      $('#draft-state').textContent = 'Bu sekmedeki taslağın geri yüklendi.';
+    for (const k of ['title', 'description', 'location', 'priority']) {
+      if (draft[k]) f.elements.namedItem(k).value = draft[k];
     }
-    if (category) f.elements.category.value = category;
-    f.elements.title.focus();
+    if (saved) $('#draft-state').textContent = 'Taslağın geri yüklendi.';
+    if (saved || pendingFiles.length)
+      sessionStorage.setItem(draftKey(), JSON.stringify(Object.fromEntries(new FormData(f))));
+    if (matchMedia('(pointer: fine)').matches) f.elements.title.focus({ preventScroll: true });
+    else panel.focus({preventScroll:true});
   }
+
   function add() {
     show(
       'Personel ekle',
@@ -901,6 +989,8 @@
       return;
     }
     if (b.dataset.category) return create(b.dataset.category);
+    if (a === 'categories') return create(null, true);
+    if (a === 'continue') return create();
     if (a === 'sound') return alerts.settings();
     if (a === 'guide') return guide();
     if (a === 'clear') {
@@ -997,29 +1087,38 @@
     const f = e.target,
       d = Object.fromEntries(new FormData(f));
     const b = f.querySelector('.primary');
+    let submitted;
     if (b.disabled) return;
     run(b, async () => {
       if (f.id === 'signin') {
         alerts.unlock();
         token = sessionStorage.dfPortal = (await api('login', d)).token;
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          await $('.night-login').animate([{ opacity: 1 }, { opacity: 0, transform: 'scale(1.035)' }], {
+            duration: 240,
+            easing: 'ease-in',
+          }).finished;
+        }
         await refresh(true);
         entrance();
         return;
       }
       if (f.id === 'create' || f.id === 'add') {
         if (f.id === 'create') {
-          const original = b.textContent;
+          const original = b.innerHTML;
           b.textContent = pendingFiles.length ? 'Ekler gönderiliyor…' : 'Gönderiliyor…';
           f.setAttribute('aria-busy', 'true');
           const close = panel.querySelector('[data-do=dismiss]');
           close.disabled = true;
+          f.inert = true;
           try {
             d.attachments = await attachmentPayload();
-            await api('tickets', d);
+            submitted = await api('tickets', d);
             clearUploads();
           } finally {
-            b.textContent = original;
+            b.innerHTML = original;
             close.disabled = false;
+            f.inert = false;
             f.removeAttribute('aria-busy');
           }
         } else await api('users', d);
@@ -1031,7 +1130,17 @@
           page = 'mine';
         }
         await refresh(true);
-        notify(f.id === 'create' ? 'Talebin IT havuzuna iletildi.' : 'Hesap oluşturuldu.');
+        if (submitted) {
+          notify(number(submitted) + ' · Talebin IT ekibine iletildi.');
+          const row = document.querySelector('[data-id="' + submitted.id + '"]');
+          if (row) {
+            row.classList.add('just-created');
+            row.scrollIntoView({
+              block: 'nearest',
+              behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+            });
+          }
+        } else notify('Hesap oluşturuldu.');
         return;
       }
       if (f.id === 'message') d.internal = !!d.internal;

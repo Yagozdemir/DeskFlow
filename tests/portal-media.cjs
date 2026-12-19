@@ -62,6 +62,7 @@ s.stderr.pipe(process.stderr);
     await it.click('[data-do=dismiss]');
     const create = async (title) => {
       await staff.click('[data-do=create]');
+      await staff.click('#panel [data-category="Ağ ve internet"]');
       for (const k of ['title', 'location', 'description'])
         await staff.fill('[name=' + k + ']', k === 'title' ? title : 'Muhasebe / 2. kat');
     };
@@ -93,6 +94,11 @@ s.stderr.pipe(process.stderr);
     });
     assert.equal(await staff.locator('#df-pending .df-file').count(), 3);
     await staff.locator('#df-pending .df-file-action').last().click();
+    await staff.click('.impact-2 input');
+    await staff.click('.edit-category');
+    await staff.click('#panel [data-category="Yazılım"]');
+    assert.equal(await staff.inputValue('[name=title]'), 'VPN hatası');
+    assert.equal(await staff.inputValue('[name=priority]:checked'), 'İşimi engelliyor');
     await staff.waitForSelector('.df-thumb:enabled');
     await staff.click('[data-do=dismiss]');
     await staff.click('[data-do=create]');

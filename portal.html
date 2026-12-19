@@ -1,66 +1,62 @@
 <!doctype html>
 <html lang="tr">
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>DeskFlow · IT Destek Merkezi</title>
-  <link rel="icon" href="favicon.svg" />
-  <link rel="stylesheet" href="portal.css" />
-  <link rel="stylesheet" href="extras.css" />
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#100e23" />
+    <title>DeskFlow · IT Destek Merkezi</title>
+    <link rel="icon" href="favicon.svg" />
+    <link rel="stylesheet" href="portal.css" />
+    <link rel="stylesheet" href="extras.css" />
+  </head>
   <body>
     <main id="root"></main>
     <dialog id="panel"></dialog>
     <div id="toast" role="status" hidden></div>
     <template id="login">
-      <section class="login">
-        <div class="visual">
+      <section class="night-login">
+        <canvas id="night-sky" aria-hidden="true"></canvas>
+        <div class="sky-tools">
           <div class="brand"><img src="favicon.svg" alt="" />DeskFlow</div>
-          <img src="art.svg" alt="" class="art" />
-          <div class="caption">
-            <h2>Talebinden <em>çözümüne</em></h2>
-            <p>
-              Sorununu bildir, IT ekibiyle yazış ve
-              <br />her adımı aynı ekrandan takip et.
-            </p>
+          <button type="button" id="motion-switch"></button>
+        </div>
+        <div class="night-story">
+          <div class="story-tag">IT DESTEK MERKEZİ</div>
+          <h2><span>Sorununu bildir.</span><span>Çözümü takip et.</span></h2>
+          <p>IT ekibinle yazış, dosya paylaş ve taleplerini tek yerden yönet.</p>
+        </div>
+        <form id="signin">
+          <div class="login-lock" data-icon="access"></div>
+          <h1>Hoş geldin</h1>
+          <p>Devam etmek için DeskFlow hesabına giriş yap.</p>
+          <label
+            >Kullanıcı adı<span class="field"
+              ><span data-icon="users"></span
+              ><input name="username" autocomplete="username" required placeholder="Kullanıcı adını gir" /></span
+          ></label>
+          <label
+            >Şifre<span class="field"
+              ><span data-icon="access"></span
+              ><input
+                name="password"
+                type="password"
+                placeholder="Şifreni gir"
+                autocomplete="current-password"
+                required /><button
+                type="button"
+                data-do="eye"
+                aria-label="Şifreyi göster"
+                data-icon="ticket-detail"
+              ></button></span
+          ></label>
+          <button class="primary">Giriş yap <span data-icon="arrow"></span></button>
+          <div class="divider">Test hesabıyla giriş</div>
+          <div class="roles">
+            <button type="button" data-demo="personel"><span data-icon="users"></span>Personel</button>
+            <button type="button" data-demo="it"><span data-icon="assets"></span>IT Destek</button>
+            <button type="button" data-demo="admin"><span data-icon="shield"></span>Yönetici</button>
           </div>
-        </div>
-        <div class="entry">
-          <form id="signin">
-            <div class="eyebrow"><i></i> IT DESTEK MERKEZİ</div>
-            <h1>Hoş geldin</h1>
-            <p>Şirket hesabınla destek merkezine giriş yap.</p>
-            <label
-              >Kullanıcı adı<span class="field"
-                ><span data-icon="users"></span
-                ><input name="username" autocomplete="username" placeholder="Kullanıcı adın" required /></span
-            ></label>
-            <label
-              >Şifre<span class="field"
-                ><span data-icon="access"></span
-                ><input
-                  name="password"
-                  type="password"
-                  placeholder="Şifren"
-                  autocomplete="current-password"
-                  required /><button
-                  type="button"
-                  data-do="eye"
-                  aria-label="Şifreyi göster"
-                  data-icon="ticket-detail"
-                ></button></span
-            ></label>
-            <button class="primary">Giriş yap <span data-icon="arrow"></span></button>
-            <div class="divider">Test hesabıyla hızlı giriş</div>
-            <div class="roles">
-              <button type="button" data-demo="personel">
-                <span data-icon="users"></span>Personel<small>Talep aç</small></button
-              ><button type="button" data-demo="it">
-                <span data-icon="assets"></span>IT Destek<small>İş üstlen</small></button
-              ><button type="button" data-demo="admin">
-                <span data-icon="shield"></span>Yönetici<small>Ekibi yönet</small>
-              </button>
-            </div>
-          </form>
-        </div>
+        </form>
       </section>
     </template>
     <script src="service-desk.js"></script>

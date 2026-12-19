@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Replaced the portal login with a locally rendered animated night sky and optional motion pause. The same landscape appears in the workspace header.
+- Added illustrated category shortcuts, a two-step request dialog, contextual examples and impact controls. Switching categories keeps text and selected files. Chrome checks covered 320 to 1440 px, animation and pause, submission with attachments and IT sound. All 19 core and API checks passed.
+
 - Added IT and admin sound settings, clickable new-ticket notifications, unread counts, stream reconnection and a polling fallback. Chrome checks confirmed one chime across two tabs of the same account and recovery after a stream interruption.
 - Added authenticated attachment storage, screenshot paste, drag and drop, image zoom and downloads. Verified the 19 automated checks and the Chrome media workflow against isolated databases. Physical speaker output was not checked.
 
