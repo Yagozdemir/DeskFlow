@@ -346,6 +346,7 @@
       localStorage.setItem('dfMotion', sky.dataset.paused === 'true' ? 'paused' : 'active');
     };
     disposeSky?.();
+    mountTheme();
     disposeSky = startNightScene(sky);
   }
   async function api(path, data) {
@@ -732,6 +733,7 @@
       disposeSky = startNightScene(banner);
     }
     list();
+    mountTheme();
     alerts.paint();
     if (innerWidth < 850) {
       const bar = $('nav'),

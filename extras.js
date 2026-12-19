@@ -734,3 +734,36 @@ function categoryArt(index, prefix) {
     ${body}
   </svg>`;
 }
+
+function setPortalTheme(theme) {
+  const light=theme==='light';
+  document.documentElement.dataset.theme=theme;
+  document.querySelector('meta[name="theme-color"]').content=light?'#ffffff':'#001f2e';
+  const btn=document.querySelector('#theme-toggle');
+  if(!btn)return;
+  btn.title=light?'Koyu temaya geç':'Açık temaya geç';
+  btn.setAttribute('aria-label',btn.title);
+  btn.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(light?'<path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/>':'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>')+'</svg>';
+}
+function mountTheme(){
+ const target=document.querySelector('.head-tools, .sky-tools');
+ if(!target)return;
+ target.insertAdjacentHTML('beforeend','<button type="button" id="theme-toggle"></button>');
+ setPortalTheme(document.documentElement.dataset.theme);
+ const btn=target.lastElementChild;
+ btn.onclick=()=>{
+   const theme=document.documentElement.dataset.theme==='light'?'dark':'light';
+   const change=()=>{setPortalTheme(theme);localStorage.setItem('deskflow.theme',theme)};
+   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return change();
+   if(!document.startViewTransition){change();document.body.animate([{opacity:.55},{opacity:1}],{duration:280});return}
+   const r=btn.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+   const radius=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
+   const transition=document.startViewTransition(change);
+   transition.ready.then(()=>document.documentElement.animate({
+      clipPath:[0,radius].map(n=>'circle('+n+'px at '+x+'px '+y+'px)')
+    },{duration:550,easing:'cubic-bezier(.2,.68,.32,1)',pseudoElement:'::view-transition-new(root)'})).catch(()=>{});
+ };
+}
+setPortalTheme(localStorage.getItem('deskflow.theme')==='light'?'light':'dark');
+window.addEventListener('storage',e=>{if(e.key==='deskflow.theme')setPortalTheme(e.newValue==='light'?'light':'dark')});
+

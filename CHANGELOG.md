@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added persistent white and ruby daylight mode with a radial theme switch and reduced motion support. Checked 31 desktop views and verified both directions and reload in Chrome.
+
 - Checked 31 portal views and dialogs in Chrome at 1440 and 390 px with isolated ticket fixtures. Fixed contrast for the request steps, role and status badges, notification count, selected filters, internal notes and settings. Restored the account creation form selector. Automated solid-background text checks were supplemented by visual inspection.
 
 - Grouped IT and admin navigation, added Ctrl+K ticket search and role-specific help. Updated the favicon and isolated the role badge styles from the admin layout. Verified single-line badges at seven widths from 320 to 1900 px in Chrome.
