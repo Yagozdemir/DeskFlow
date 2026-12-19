@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Unified the portal sign-in, staff workspace, queues, dialogs, user directory and reports. Added category shortcuts, per-tab ticket drafts, filters, guides, status steps and motion with reduced-motion support.
+- Chrome checks covered all three roles, desktop/mobile layouts, draft recovery, assignment, hold, closure and reopening with an isolated database. The original /v1 demo remains separate.
+
 - Added a dark IT and administrator dashboard with clickable queues, seven-day activity, status breakdown and a read-only example preview. Reopened tickets return to the pool and drop out of current closed totals.
 - Verified the portal in Chrome from 320 to 1650 px, including filters and the staff-to-IT workflow. All 18 API and core tests passed.
 

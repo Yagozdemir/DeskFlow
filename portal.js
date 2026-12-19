@@ -66,6 +66,10 @@
     dismiss();
     token = null;
     delete sessionStorage.dfPortal;
+    clearTimeout(timer);
+    $('#toast').hidden = true;
+    if (me) sessionStorage.removeItem(draftKey());
+    resetFilters();
     state = me = page = null;
     preview = false;
     segment = 'open';
@@ -201,48 +205,254 @@
     }
     return entries;
   }
+  let priority = '',
+    order = 'recent';
+  const categories = {
+    Donanım: 'assets',
+    Yazılım: 'software',
+    'Ağ ve internet': 'network',
+    'Hesap ve erişim': 'access',
+    Diğer: 'requests',
+  };
+  const urgency = ['Normal', 'İşimi yavaşlatıyor', 'İşimi engelliyor'];
+  const draftKey = () => 'dfTicketDraft-' + me.id;
+  function intro(staff, title) {
+    const tips = {
+      pool: 'Henüz kimseye atanmayan talepler burada. Bir talebi açıp “Üzerime al” ile çalışmaya başla.',
+      mine: staff
+        ? 'Açık taleplerini takip et veya IT ekibine yeni bir sorun bildir.'
+        : 'Üstlendiğin talepleri takip et. Çözüm hazır olduğunda talebi açıp kapatabilirsin.',
+      team: 'Ekipte kimin hangi taleple ilgilendiğini ve son güncellemeleri gör.',
+      closed: staff
+        ? 'Çözüm notuna bakmak veya sorun sürüyorsa talebi yeniden açmak için bir kayıt seç.'
+        : 'Çözüm notlarını incele. Yeniden açılan talepler ortak havuza döner.',
+      users: 'Hesapları ve erişim rollerini buradan yönet.',
+      reports: 'Ekipteki iş dağılımını ve en sık karşılaşılan sorunları incele.',
+    };
+    const home = staff && page === 'mine';
+    return `<section class="page-banner ${home ? 'home' : ''}"><div>
+    <small>${home ? 'Merhaba, ' + esc(me.name.split(' ')[0]) : staff ? 'Destek geçmişi' : roles[me.role]}</small>
+    <h1>${home ? 'Nasıl yardımcı olabiliriz?' : title}</h1><p>${tips[page]}</p></div>
+    ${staff ? button('create', icon('plus') + ' Yeni talep', 'primary') : page === 'users' ? button('add', icon('plus') + ' Personel ekle', 'primary') : ''}</section>
+    ${
+      home
+        ? `<div class="shortcuts">${Object.entries(categories)
+            .map(([c, i]) => `<button data-category="${c}">${icon(i)}${c}${icon('arrow')}</button>`)
+            .join('')}</div>`
+        : ''
+    }
+    ${
+      page === 'reports'
+        ? ''
+        : `<div class="queue-title"><h2>${home ? 'Taleplerim' : page === 'users' ? 'Hesaplar' : 'Talep listesi'}</h2>
+      <input id="search" type="search" aria-label="Ara" placeholder="${page === 'users' ? 'Personel ara…' : 'Numara, başlık veya kategori ara…'}" value="${esc(query)}"></div>`
+    }`;
+  }
+  function controls() {
+    return `<div class="tools"><select id="priority" aria-label="Aciliyet"><option value="">Tüm aciliyetler</option>${urgency.map((x) => `<option ${priority === x ? 'selected' : ''}>${x}</option>`).join('')}</select>
+    <select id="order" aria-label="Sıralama"><option value="recent">Son güncellenen</option><option value="old" ${order === 'old' ? 'selected' : ''}>En eski talep</option><option value="urgent" ${order === 'urgent' ? 'selected' : ''}>Önce acil işler</option></select>
+    <small id="result-count" role="status"></small></div>`;
+  }
+  function guide() {
+    const steps =
+      me.role === 'staff'
+        ? [
+            ['Yeni talep aç', 'Bir kategori seç. Hangi cihazda, nerede ve ne zaman sorun yaşadığını anlat.'],
+            ['Yanıtları takip et', 'Taleplerim sayfasında kaydı aç. Yazışmalar bölümünden IT ekibine bilgi ekle.'],
+            [
+              'Çözümü incele',
+              'Kapatılanlar bölümünde çözüm notunu görebilirsin. Sorun devam ediyorsa talebi yeniden aç.',
+            ],
+          ]
+        : [
+            ['Talep seç', 'Talep havuzundan bir kayıt aç. “Üzerime al” ile talep İşlerim listene taşınır.'],
+            [
+              'İletişime geç',
+              'Mesajlar personele görünür. Ekip içi bilgi paylaşırken Dahili not kutusunu işaretle.',
+            ],
+            [
+              'Takip et',
+              'Yanıt veya parça bekliyorsan talebi beklemeye al. Gerekirse başka bir IT çalışanına devret.',
+            ],
+            [
+              'Çözümü kaydet',
+              'Yaptığın işlemi açıkça yaz ve talebi kapat. Personel yeniden açarsa talep havuza döner.',
+            ],
+          ];
+    show(
+      'DeskFlow rehberi',
+      steps
+        .map(
+          ([t, d], i) =>
+            `<section class="guide-step"><b>${i + 1}</b><div><strong>${t}</strong><p>${d}</p></div></section>`,
+        )
+        .join(''),
+    );
+  }
+  function progress(t) {
+    const pos = t.status === 'new' ? 0 : t.status === 'closed' ? 2 : 1;
+    return `<ol class="track">${['Açıldı', t.status === 'waiting' ? 'Beklemede' : 'İşlemde', 'Kapatıldı'].map((label, i) => `<li ${i === pos ? 'aria-current="step"' : ''} class="${i <= pos ? 'reached' : ''}">${i < pos ? icon('check') : '<span></span>'}${label}</li>`).join('')}</ol>`;
+  }
+  function resetFilters() {
+    query = '';
+    priority = '';
+    order = 'recent';
+  }
+  function entrance() {
+    const el = $('.content');
+    if (el && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      el.animate(
+        [
+          { opacity: 0.4, transform: 'translateY(8px)' },
+          { opacity: 1, transform: 'translateY(0)' },
+        ],
+        { duration: 240, easing: 'ease-out' },
+      );
+      el.querySelectorAll('.metric,.chart,.shortcuts button').forEach((card, i) =>
+        card.animate(
+          [
+            { opacity: 0, transform: 'translateY(12px)' },
+            { opacity: 1, transform: 'translateY(0)' },
+          ],
+          { duration: 270, delay: i * 42, fill: 'backwards', easing: 'ease-out' },
+        ),
+      );
+    }
+  }
   function render() {
     const nav = pages();
     page ||= Object.keys(nav)[0];
     const staff = me.role === 'staff';
-    root.innerHTML = `<div class="shell ${staff ? '' : 'support'}"><aside><div class="brand"><img src="favicon.svg" alt="">DeskFlow</div>
- <nav>${Object.entries(nav)
+    root.innerHTML = `<div class="shell support ${staff ? 'staff' : ''}"><aside><div class="brand"><img src="favicon.svg" alt="">DeskFlow</div>
+ <nav aria-label="Ana menü">${Object.entries(nav)
    .map(
      ([k, [title, i, test]]) =>
-       `<button data-page="${k}" class="${page === k ? 'current' : ''}">${icon(i)}${title}${test && !preview ? '<small>' + state.tickets.filter(test).length + '</small>' : ''}</button>`,
+       `<button ${page === k ? 'aria-current="page"' : ''} data-page="${k}" class="${page === k ? 'current' : ''}">${icon(i)}${title}${test && !preview ? '<small>' + state.tickets.filter(test).length + '</small>' : ''}</button>`,
    )
    .join('')}</nav>
- <div class="profile"><strong>${esc(me.name)}</strong><small>${roles[me.role]}</small><button data-do="logout" aria-label="Çıkış yap" title="Çıkış yap">${icon('logout')}</button></div></aside>
- <section class="content"><header><span>IT Destek Merkezi ${page === 'dashboard' ? '<b class="crumb"> / Dashboard</b>' : ''}</span>${button('updates', icon('bell') + ' Son hareketler')}</header>
- ${
-   page === 'dashboard'
-     ? dashboard()
-     : `<div class="heading"><h1>${nav[page][0]}</h1>${staff ? button('create', icon('plus') + ' Yeni talep', 'primary') : page === 'users' ? button('add', 'Personel ekle', 'primary') : ''}</div>
- ${nav[page][2] ? '<input id="search" type="search" aria-label="Talep ara" placeholder="Numara, başlık veya kategori ara…" value="' + esc(query) + '">' : ''}`
- }
+ <div class="profile"><span class="avatar">${esc(
+   me.name
+     .split(' ')
+     .map((w) => w[0])
+     .join('')
+     .slice(0, 2),
+ )}</span><strong>${esc(me.name)}</strong><small>${roles[me.role]}</small><button data-do="logout" aria-label="Çıkış yap" title="Çıkış yap">${icon('logout')}</button></div></aside>
+ <section class="content"><header><span>Destek Merkezi <b class="crumb"> / ${nav[page][0]}</b></span><div class="head-tools">${button('guide', 'Rehber')}${button('updates', icon('bell') + ' Son hareketler')}</div></header>
+ ${page === 'dashboard' ? dashboard() : intro(staff, nav[page][0])}
+ ${page === 'dashboard' || nav[page][2] ? controls() : ''}
  <div id="list"></div></section></div>`;
     list();
+    if (innerWidth < 850) {
+      const bar = $('nav'), current = $('nav .current');
+      bar.scrollLeft = current.getBoundingClientRect().left - bar.getBoundingClientRect().left - 12;
+    }
   }
+
   function row(t) {
-    return `<button class="row" data-id="${t.id}"><span class="code">${number(t)}</span><span class="subject"><strong>${esc(t.title)}</strong><small>${esc(t.category)} · ${esc(t.priority)} · ${name(t.ownerId)}</small></span>${status(t)}<span>${name(t.assigneeId)}<small>${date(t.updatedAt)}</small></span>${icon('arrow')}</button>`;
+    return `<button class="row" data-id="${t.id}"><span class="code">${number(t)}</span><span class="subject"><strong>${esc(t.title)}</strong><small>${esc(t.category)} · <span class="${t.priority === urgency[2] ? 'urgent' : ''}">${esc(t.priority)}</span> · ${name(t.ownerId)}</small></span>${status(t)}<span>${name(t.assigneeId)}<small>${date(t.updatedAt)}</small></span>${icon('arrow')}</button>`;
   }
-  function list() {
-    const box = $('#list');
-    if (page === 'users' || page === 'reports') {
-      box.innerHTML = state.users
-        .filter((u) => page === 'users' || u.role !== 'staff')
-        .map((u) => {
-          const jobs = state.tickets.filter((t) => t.assigneeId === u.id);
-          return `<div class="person"><strong>${esc(u.name)}</strong><span>${page === 'users' ? esc(u.username) + ' · ' + esc(u.department) + ' · ' + roles[u.role] : jobs.filter((t) => t.status !== 'closed').length + ' aktif · ' + jobs.filter((t) => t.status === 'closed').length + ' kapatılan'}</span></div>`;
-        })
-        .join('');
+  function renderAdmin(box) {
+    const { tickets, users } = state;
+    const open = tickets.filter((t) => t.status !== 'closed');
+    const identity = (u) => {
+      const initials = u.name
+        .trim()
+        .split(/\s+/)
+        .slice(0, 2)
+        .map((w) => Array.from(w)[0])
+        .join('')
+        .toLocaleUpperCase('tr');
+      return `<div class="df-identity"><span class="df-avatar df-${u.role}" aria-hidden="true">${esc(initials)}</span>
+        <div><strong>${esc(u.name)}</strong><small>@${esc(u.username)}</small></div></div>`;
+    };
+    if (page === 'users') {
+      const normalize = (value) => value.toLocaleLowerCase('tr').replaceAll('ı', 'i');
+      const matches = users.filter((u) =>
+        normalize([u.name, u.username, u.department, roles[u.role]].join(' ')).includes(normalize(query.trim())),
+      );
+      box.innerHTML = `<section class="df-admin df-panel">
+        <div class="df-admin-head"><h2>Personel dizini</h2><span role="status">${matches.length} / ${users.length} kişi</span></div>
+        ${
+          matches.length
+            ? `<ul>${matches
+                .map((u) => {
+                  const staff = u.role === 'staff';
+                  const count = open.filter((t) => (staff ? t.ownerId : t.assigneeId) === u.id).length;
+                  return `<li class="df-account">${identity(u)}<span>${esc(u.department)}</span>
+            <span class="df-role df-${u.role}">${icon(staff ? 'users' : u.role === 'admin' ? 'shield' : 'assets')}${roles[u.role]}</span>
+            <span class="df-count">${count} ${staff ? 'açık talep' : 'aktif görev'}</span></li>`;
+                })
+                .join('')}</ul>`
+            : '<p>Bu aramayla eşleşen hesap yok. Ad, kullanıcı adı, departman veya rol ile tekrar dene.</p>'
+        }
+      </section>`;
       return;
     }
+
+    const team = users
+      .filter((u) => u.role !== 'staff')
+      .map((user) => {
+        const assigned = tickets.filter((t) => t.assigneeId === user.id);
+        const active = assigned.filter((t) => t.status !== 'closed').length;
+        return { user, active, closed: assigned.length - active };
+      })
+      .sort((a, b) => b.active - a.active || b.closed - a.closed);
+    const categories = new Map();
+    for (const ticket of tickets) categories.set(ticket.category, (categories.get(ticket.category) || 0) + 1);
+    const max = Math.max(1, ...team.map((member) => member.active + member.closed));
+    const track = (active, closed, scale) =>
+      `<div class="df-track" aria-hidden="true"><span style="width:${(100 * active) / scale}%"></span><span style="width:${(100 * closed) / scale}%"></span></div>`;
+    const unassigned = open.filter((t) => !t.assigneeId).length;
+    const totals = [
+      ['Toplam talep', tickets.length, 'requests'],
+      ['Açık', open.length, 'activity'],
+      ['Atama bekleyen', unassigned, 'inbox'],
+      ['Kapanan', tickets.length - open.length, 'check'],
+    ];
+    box.innerHTML = `<div class="df-admin">
+      <section class="df-overview df-panel" aria-label="Tüm zamanların talep özeti">${totals.map(([label, value, key]) => `<div>${icon(key)}<span>${label}</span><strong>${value}</strong></div>`).join('')}</section>
+      <div class="df-report">
+        <section class="df-panel">
+          <h2>Ekip iş yükü</h2>
+          <p>Çubuklar, her çalışana atanmış açık ve kapanan talepleri karşılaştırır. Atama bekleyenler bu dağılıma dahil edilmez.</p>
+          <ul>${team
+            .map(
+              ({ user, active, closed }) => `<li>
+            <div class="df-admin-head">${identity(user)}<div class="df-values"><span>${active} açık</span><span>${closed} kapanan</span></div></div>
+            ${track(active, closed, max)}</li>`,
+            )
+            .join('')}</ul>
+        </section>
+        <section class="df-panel"><h2>Kategori dağılımı</h2>
+          <p>Tüm talepler içinde her kategorinin payı.</p>
+          ${
+            tickets.length
+              ? `<ul>${[...categories]
+                  .sort((a, b) => b[1] - a[1])
+                  .map(
+                    ([category, n]) => `<li>
+            <div class="df-admin-head"><strong>${esc(category)}</strong><span>${n} talep · %${((100 * n) / tickets.length).toLocaleString('tr', { maximumFractionDigits: 1 })}</span></div>
+            ${track(n, 0, tickets.length)}</li>`,
+                  )
+                  .join('')}</ul>`
+              : `<div class="df-no-stats">${icon('activity')}<strong>Henüz talep yok</strong><p>İlk talep açıldığında kategorisi burada görünecek.</p></div>`
+          }
+        </section>
+      </div></div>`;
+  }
+
+  function list() {
+    const box = $('#list');
+    if (page === 'users' || page === 'reports') return renderAdmin(box);
     const items = records()
       .filter(page === 'dashboard' ? groups[segment][2] : pages()[page][2])
+      .filter((t) => !priority || t.priority === priority)
       .filter((t) =>
         [number(t), t.title, t.category].join(' ').toLocaleLowerCase('tr').includes(query.toLocaleLowerCase('tr')),
       );
+    if (order === 'old') items.sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+    if (order === 'urgent') items.sort((a, b) => urgency.indexOf(b.priority) - urgency.indexOf(a.priority));
+    $('#result-count').textContent = items.length + ' talep';
     box.innerHTML =
       items
         .map((t) =>
@@ -251,40 +461,53 @@
             : row(t),
         )
         .join('') ||
-      `<div class="empty">${icon('inbox')}<h3>${query ? 'Eşleşen talep yok' : 'Burada henüz talep yok'}</h3>${page === 'pool' ? 'Yeni talepler otomatik olarak burada görünecek.' : me.role === 'staff' && page === 'mine' ? 'Destek almak için yeni bir talep oluşturabilirsin.' : ''}</div>`;
+      `<div class="empty">${icon('inbox')}<h3>${query || priority ? 'Eşleşen talep yok' : 'Burada henüz talep yok'}</h3>${query || priority ? button('clear', 'Filtreleri temizle') : page === 'pool' ? 'Yeni talepler otomatik olarak burada görünecek.' : me.role === 'staff' && page === 'mine' ? 'Destek almak için yeni bir talep oluşturabilirsin.' : ''}</div>`;
   }
   function show(title, html) {
     document.body.append($('#toast'));
     panel.innerHTML = `<header><strong>${title}</strong><button data-do="dismiss" aria-label="Kapat">${icon('close')}</button></header>${html}`;
+    panel.setAttribute('aria-label', panel.querySelector('header').textContent.trim());
+    panel.scrollTop = 0;
     if (!panel.open) panel.showModal();
   }
   function form(id, body, label) {
     return `<form id="${id}">${body}<button class="primary">${label}</button></form>`;
   }
-  function create() {
+  function create(category) {
     show(
       'Yeni destek talebi',
       form(
         'create',
-        field('Başlık', 'title', 140) +
-          select(
-            'Kategori',
-            'category',
-            options(['Donanım', 'Yazılım', 'Ağ ve internet', 'Hesap ve erişim', 'Diğer']),
-          ) +
+        '<p class="hint">Kısaca ne olduğunu anlat. IT ekibi talebini bu bilgilerle inceleyecek.</p>' +
+          select('Kategori', 'category', options(Object.keys(categories))) +
+          field('Başlık', 'title', 140) +
           field('Lokasyon', 'location') +
-          select('Aciliyet', 'priority', options(['Normal', 'İşimi yavaşlatıyor', 'İşimi engelliyor'])) +
-          area('Sorunu anlat', 'description'),
+          select('Aciliyet', 'priority', options(urgency)) +
+          area('Sorunu anlat', 'description') +
+          '<small id="draft-state">Taslak bu sekmede otomatik kaydedilir.</small>',
         'Talebi gönder',
       ),
     );
+    const f = $('#create');
+    f.elements.title.placeholder = 'Örn. VPN bağlantım kopuyor';
+    f.elements.location.placeholder = 'Örn. A Blok, kat 2 veya evden çalışma';
+    f.elements.description.placeholder = 'Sorun ne zaman başladı? Bir hata mesajı gördün mü? Şifre paylaşma.';
+    const saved = sessionStorage.getItem(draftKey());
+    if (saved) {
+      for (const [key, val] of Object.entries(JSON.parse(saved)))
+        if (f.elements.namedItem(key)) f.elements.namedItem(key).value = val;
+      $('#draft-state').textContent = 'Bu sekmedeki taslağın geri yüklendi.';
+    }
+    if (category) f.elements.category.value = category;
+    f.elements.title.focus();
   }
   function add() {
     show(
       'Personel ekle',
       form(
         'add',
-        field('Ad soyad', 'name') +
+        '<p class="hint">Personel kendi taleplerini görür. IT Destek ortak havuza erişir. Yönetici ayrıca hesap açabilir ve raporları inceleyebilir.</p>' +
+          field('Ad soyad', 'name') +
           field('Departman', 'department') +
           field('Kullanıcı adı', 'username') +
           field('Şifre (en az 8 karakter)', 'password', 100, 'password') +
@@ -307,14 +530,23 @@
       number(t) + ' ' + status(t),
       `
  <h2>${esc(t.title)}</h2><small>${name(t.ownerId)} · ${date(t.createdAt)}</small>
- <p class="copy">${esc(t.description)}</p>
- <p>${esc(t.category)} · ${esc(t.location)} · ${esc(t.priority)}</p>
- <p>Sorumlu · <b>${name(t.assigneeId)}</b></p>
+ ${progress(t)}
+ <p class="copy description">${esc(t.description)}</p>
+ <dl class="facts">${[
+   ['Kategori', t.category],
+   ['Konum', t.location],
+   ['Aciliyet', t.priority],
+   ['Son işlem', date(t.updatedAt)],
+ ]
+   .map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v || '—')}</dd></div>`)
+   .join('')}</dl>
+ <div class="owner">${icon('my-tickets')} Sorumlu <b>${name(t.assigneeId)}</b></div>
  ${closed ? '<div class="solution"><b>Çözüm</b><p class="copy">' + esc(t.solution) + '</p></div>' + (staff || manage ? button('reopen', 'Yeniden aç') : '') : !staff && !t.assigneeId ? button('claim', 'Üzerime al', 'primary') : manage ? '<div class="actions">' + button(t.status === 'waiting' ? 'resume' : 'wait', t.status === 'waiting' ? 'Devam et' : 'Beklemeye al') + button('resolve', 'Talebi kapat', 'primary') + '</div>' : ''}
  ${manage && !closed && team.length ? '<details><summary>Görevi ata veya devret</summary>' + form('assign', select('IT çalışanı', 'assigneeId', Object.fromEntries(team.map((u) => [u.id, u.name]))), 'Ata') + '</details>' : ''}
- <h3>Yazışmalar</h3>${t.messages.map((m) => `<article class="${m.internal ? 'note' : ''}"><small>${name(m.userId)} · ${date(m.createdAt)}${m.internal ? ' · Dahili not' : ''}</small><div class="copy">${esc(m.text)}</div></article>`).join('') || '<p>Henüz mesaj yok.</p>'}
+ <h3>Yazışmalar</h3>${t.messages.map((m) => `<article class="${m.internal ? 'note' : ''}"><small>${name(m.userId)} · ${date(m.createdAt)}${m.internal ? ' · Dahili not' : ''}</small><div class="copy">${esc(m.text)}</div></article>`).join('') || '<p>Henüz mesaj yok. ' + (staff ? 'Buradan IT ekibine bilgi ekleyebilirsin.' : !manage ? 'Yazışmaya katılmak için önce talebi üstlen.' : 'Yanıtın talebi açan kişiye görünür.') + '</p>'}
  ${!closed && (staff || manage) ? form('message', area('Mesaj', 'text') + (staff ? '' : '<label><input type="checkbox" name="internal"> Dahili not · Sadece IT ekibi</label>'), 'Gönder') : ''}`,
     );
+    if ($('#message textarea')) $('#message textarea').placeholder = 'Mesajını yaz…';
     if (draft && $('#message')) {
       $('#message textarea').value = draft;
       if (note) $('#message input').checked = true;
@@ -355,6 +587,7 @@
   async function update(action, data = {}) {
     const id = selected;
     await api('tickets/' + id + '/' + action, data);
+    if (['claim', 'reopen', 'close'].includes(action)) resetFilters();
     if (page === 'dashboard') {
       if (action === 'claim') segment = 'mine';
       if (action === 'close') segment = 'closed';
@@ -368,7 +601,18 @@
     if (['claim', 'message', 'wait', 'resume', 'assign'].includes(action)) detail(id);
     notify(action === 'close' ? 'Talep kapatıldı.' : 'Talep güncellendi.');
   }
+  document.onchange = (e) => {
+    if (e.target.id === 'priority' || e.target.id === 'order') {
+      priority = $('#priority').value;
+      order = $('#order').value;
+      list();
+    }
+  };
   document.oninput = (e) => {
+    if (e.target.form?.id === 'create') {
+      sessionStorage.setItem(draftKey(), JSON.stringify(Object.fromEntries(new FormData(e.target.form))));
+      $('#draft-state').textContent = 'Taslak bu sekmede kaydedildi.';
+    }
     if (e.target.id === 'search') {
       query = e.target.value;
       list();
@@ -395,7 +639,15 @@
       $('#signin').requestSubmit();
       return;
     }
+    if (b.dataset.category) return create(b.dataset.category);
+    if (a === 'guide') return guide();
+    if (a === 'clear') {
+      resetFilters();
+      render();
+      return;
+    }
     if (a === 'preview') {
+      resetFilters();
       preview = !preview;
       query = '';
       render();
@@ -418,8 +670,10 @@
       preview = false;
       segment = 'open';
       page = p;
-      query = '';
+      resetFilters();
       render();
+      entrance();
+      window.scrollTo(0, 0);
       return;
     }
     if (id) {
@@ -451,7 +705,8 @@
     if (a === 'resolve')
       return show(
         'Talebi kapat',
-        form('resolve', area('Çözüm açıklaması', 'solution'), 'Çözümü kaydet ve kapat') +
+        '<p class="hint">Çözüm notunu personel de görecek. Sorunun nedenini ve yaptığın işlemi kısaca yaz.</p>' +
+          form('resolve', area('Çözüm açıklaması', 'solution'), 'Çözümü kaydet ve kapat') +
           button('back', 'Geri dön'),
       );
     if (a === 'back') return detail(selected);
@@ -474,13 +729,19 @@
     run(b, async () => {
       if (f.id === 'signin') {
         token = sessionStorage.dfPortal = (await api('login', d)).token;
-        return refresh(true);
+        await refresh(true);
+        entrance();
+        return;
       }
       if (f.id === 'create' || f.id === 'add') {
         await api(f.id === 'create' ? 'tickets' : 'users', d);
         dismiss();
         query = '';
-        if (f.id === 'create') page = 'mine';
+        if (f.id === 'create') {
+          sessionStorage.removeItem(draftKey());
+          resetFilters();
+          page = 'mine';
+        }
         await refresh(true);
         notify(f.id === 'create' ? 'Talebin IT havuzuna iletildi.' : 'Hesap oluşturuldu.');
         return;
