@@ -5,6 +5,10 @@
     panel = $('#panel');
   const icons = {
     ...DESK_ICONS,
+    speaker: '<path d="M3 9h4l5-4v14l-5-4H3zM16 8a6 6 0 0 1 0 8M19 5a10 10 0 0 1 0 14"/>',
+    mute: '<path d="M3 9h4l5-4v14l-5-4H3zM16 9l6 6m0-6-6 6"/>',
+    play: '<path d="M6 4l13 8-13 8z"/>',
+    clip: '<path d="m20 11-9 9a6 6 0 0 1-8-8l10-10a4 4 0 0 1 6 6l-10 10a2 2 0 0 1-3-3l9-9"/>',
     arrow: '<path d="M4 12h16m-7-7 7 7-7 7"/>',
     shield: '<path d="M12 2 3 6v6q0 6 9 10 9-4 9-10V6zM8 12l3 3 5-6"/>',
     plus: '<path d="M12 4v16M4 12h16"/>',
@@ -47,6 +51,245 @@
     timer,
     query = '',
     revision = 0;
+  const pendingFiles = [];
+  const uploadExtensions = ['png', 'jpg', 'jpeg', 'webp', 'pdf', 'txt', 'log', 'csv', 'docx', 'xlsx', 'pptx'];
+  const fileURLs = new Set();
+  let fileRequests;
+  const fileSize = (size) =>
+    size < 1024
+      ? size + ' bayt'
+      : size < 1048576
+        ? Math.ceil(size / 1024) + ' KB'
+        : (size / 1048576).toLocaleString('tr', { maximumFractionDigits: 2 }) + ' MB';
+  const pendingSize = () => pendingFiles.reduce((n, file) => n + file.size, 0);
+  const fileExtension = (file) => /\.([a-z0-9]+)$/i.exec(file.name)?.[1].toLowerCase();
+  function releaseFiles() {
+    $('#image-viewer')?.close();
+    fileRequests?.abort();
+    for (const url of fileURLs) URL.revokeObjectURL(url);
+    fileURLs.clear();
+  }
+  function clearUploads() {
+    releaseFiles();
+    pendingFiles.length = 0;
+  }
+  function uploadMarkup() {
+    return `<section class="df-files" aria-label="Dosya ekleri">
+      <div class="df-file-head"><strong>Dosya ekle</strong><small id="df-total" role="status"></small></div>
+      <input type="file" id="df-picker" hidden multiple accept="${uploadExtensions.map((x) => '.' + x).join(',')}">
+      <button type="button" id="df-zone" aria-describedby="df-limits">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 14v5q0 2 2 2h12q2 0 2-2v-5"/></svg>
+        <span>Dosya seç veya buraya sürükle</span>
+        <small>Ekran görüntüsünü Ctrl + V ile yapıştırabilirsin.</small>
+      </button>
+      <small id="df-limits">En fazla 5 dosya · Dosya başına 5 MB · Toplam 10 MB<br>PNG, JPG, WEBP, PDF, TXT, LOG, CSV, DOCX, XLSX, PPTX</small>
+      <div id="df-upload-error" role="alert"></div>
+      <div id="df-pending"></div>
+      <small id="df-volatile" hidden>Sayfa yenilenirse ekleri tekrar seçmen gerekir.</small>
+    </section>`;
+  }
+  function fileMarkup(file, i, local) {
+    const ext = fileExtension(file);
+    const image = ['jpg', 'jpeg', 'png', 'webp'].includes(ext);
+    const name = esc(file.name);
+    return `<div class="df-file" data-file-index="${i}">
+      ${image ? `<button type="button" class="df-thumb" disabled aria-label="${name} önizle" aria-expanded="false"><span>${icon('ticket-detail')}</span></button>` : `<span class="df-ext">${esc(ext?.toUpperCase())}</span>`}
+      <div class="df-file-name"><strong>${name}</strong><small>${fileSize(file.size)}</small></div>
+      <button type="button" class="df-file-action" aria-label="${name} ${local ? 'kaldır' : 'indir'}">${local ? icon('close') : 'İndir'}</button>
+    </div>`;
+  }
+  function fileThumb(row, blob) {
+    const btn = row.querySelector('.df-thumb');
+    if (!btn || !row.isConnected) return;
+    const url = URL.createObjectURL(blob);
+    fileURLs.add(url);
+    const img = new Image();
+    img.alt = '';
+    img.onload = () => {
+      btn.replaceChildren(img);
+      btn.disabled = false;
+    };
+    img.onerror = () => {
+      btn.title = 'Önizleme açılamadı';
+    };
+    img.src = url;
+    btn.onclick = () => {
+      const expanded = row.classList.toggle('df-enlarged');
+      btn.setAttribute('aria-expanded', String(expanded));
+      if (expanded) {
+        btn.scrollIntoView({ block: 'nearest' });
+        const expand = document.createElement('button');
+        expand.type = 'button';
+        expand.className = 'expand-image';
+        expand.textContent = 'Tam ekran';
+        expand.onclick = () => openImage(url, row.querySelector('.df-file-name strong').textContent);
+        row.append(expand);
+      } else row.querySelector('.expand-image')?.remove();
+    };
+  }
+  function openImage(url, name) {
+    const viewer = document.createElement('dialog');
+    viewer.id = 'image-viewer';
+    viewer.setAttribute('aria-label', 'Ekran görüntüsü');
+    viewer.innerHTML =
+      '<header><strong></strong><button type="button" class="zoom">Büyüt</button><button type="button" class="exit-image" aria-label="Önizlemeyi kapat">' +
+      icon('close') +
+      '</button></header><div><img></div>';
+    viewer.querySelector('strong').textContent = name;
+    const img = viewer.querySelector('img');
+    img.src = url;
+    img.alt = name;
+    const zoom = viewer.querySelector('.zoom');
+    img.onclick = zoom.onclick = () => {
+      zoom.textContent = viewer.classList.toggle('zoomed') ? 'Sığdır' : 'Büyüt';
+    };
+    viewer.querySelector('.exit-image').onclick = () => viewer.close();
+    viewer.onclose = () => viewer.remove();
+    document.body.append(viewer);
+    viewer.showModal();
+  }
+  function initUpload() {
+    const rootForm = $('#create'),
+      picker = $('#df-picker'),
+      zone = $('#df-zone'),
+      list = $('#df-pending');
+    const busy = () => rootForm.querySelector('.primary').disabled;
+    function draw() {
+      releaseFiles();
+      $('#df-total').textContent = pendingFiles.length + ' / 5 · ' + fileSize(pendingSize());
+      $('#df-volatile').hidden = !pendingFiles.length;
+      list.innerHTML = pendingFiles.map((file, i) => fileMarkup(file, i, true)).join('');
+      Array.from(list.children).forEach((item, i) => {
+        fileThumb(item, pendingFiles[i]);
+        item.querySelector('.df-file-action').onclick = () => {
+          if (busy()) return;
+          pendingFiles.splice(i, 1);
+          $('#df-upload-error').textContent = '';
+          draw();
+          (list.children[i]?.querySelector('.df-file-action') || zone).focus();
+        };
+      });
+    }
+    function addFiles(files) {
+      if (busy()) return;
+      const errors = new Set();
+      for (const file of files) {
+        if (pendingFiles.length >= 5) {
+          errors.add('En fazla 5 dosya ekleyebilirsin.');
+          break;
+        }
+        if (!uploadExtensions.includes(fileExtension(file))) errors.add('Dosya türü desteklenmiyor.');
+        else if (!file.size) errors.add('Boş dosya eklenemez.');
+        else if (file.size > 5 * 1048576) errors.add('Dosya boyutu 5 MB sınırını aşıyor.');
+        else if (pendingSize() + file.size > 10 * 1048576) errors.add('Eklerin toplamı 10 MB sınırını aşıyor.');
+        else pendingFiles.push(file);
+      }
+      draw();
+      $('#df-upload-error').textContent = Array.from(errors).join(' ');
+      if (errors.size) notify(Array.from(errors)[0]);
+    }
+    zone.onclick = () => {
+      if (!busy()) picker.click();
+    };
+    picker.onchange = () => {
+      addFiles(picker.files);
+      picker.value = '';
+    };
+    rootForm.ondragover = (e) => {
+      if (e.dataTransfer.types.includes('Files')) {
+        e.preventDefault();
+        zone.classList.add('df-drag');
+      }
+    };
+    rootForm.ondragleave = (e) => {
+      if (!rootForm.contains(e.relatedTarget)) zone.classList.remove('df-drag');
+    };
+    rootForm.ondrop = (e) => {
+      e.preventDefault();
+      zone.classList.remove('df-drag');
+      addFiles(e.dataTransfer.files);
+    };
+    rootForm.onpaste = (e) => {
+      if (e.clipboardData?.files.length) {
+        e.preventDefault();
+        addFiles(e.clipboardData.files);
+        list.scrollIntoView({ block: 'nearest' });
+      }
+    };
+    draw();
+  }
+  async function attachmentPayload() {
+    return Promise.all(
+      pendingFiles.map(
+        (file) =>
+          new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve({ name: file.name, data: reader.result.split(',')[1] });
+            reader.onerror = () => reject(new Error('Ek okunamadı. Lütfen dosyayı tekrar seç.'));
+            reader.readAsDataURL(file);
+          }),
+      ),
+    );
+  }
+  function attachmentList(t) {
+    return t.attachments?.length
+      ? `<section class="df-files" id="df-saved"><div class="df-file-head"><strong>Ekler · ${t.attachments.length}</strong>${t.attachments.some((f) => /^image\//.test(f.type)) ? '<small>Görsele dokunarak büyüt</small>' : ''}</div>${t.attachments.map((f, i) => fileMarkup(f, i, false)).join('')}</section>`
+      : '';
+  }
+  function initAttachmentList(t) {
+    releaseFiles();
+    if (!t.attachments?.length) return;
+    fileRequests = new AbortController();
+    const signal = fileRequests.signal;
+    panel.querySelectorAll('#df-saved .df-file').forEach((row, i) => {
+      const file = t.attachments[i];
+      let loading;
+      function getBlob() {
+        return (loading ||= fetch('/api/attachments/' + encodeURIComponent(file.id), {
+          headers: { Authorization: 'Bearer ' + token },
+          signal,
+        })
+          .then((res) => {
+            if (!res.ok) throw new Error('Dosya alınamadı.');
+            return res.blob();
+          })
+          .catch((e) => {
+            loading = null;
+            throw e;
+          }));
+      }
+      const thumb = row.querySelector('.df-thumb');
+      if (thumb)
+        getBlob()
+          .then((blob) => {
+            if (!signal.aborted) fileThumb(row, blob);
+          })
+          .catch(() => {
+            thumb.title = 'Önizleme yüklenemedi';
+          });
+      const button = row.querySelector('.df-file-action');
+      button.onclick = async () => {
+        button.disabled = true;
+        button.textContent = '…';
+        try {
+          const blob = await getBlob();
+          if (signal.aborted) return;
+          const link = document.createElement('a');
+          link.href = URL.createObjectURL(blob);
+          link.download = file.name;
+          link.click();
+          setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+        } catch {
+          if (!signal.aborted) notify('Dosya indirilemedi. Tekrar dene.');
+        } finally {
+          button.disabled = false;
+          button.textContent = 'İndir';
+        }
+      };
+    });
+  }
+
+  const alerts = createAlerts({ show, icon, notify, refresh, getState: () => state, getToken: () => token });
   function notify(message) {
     const node = $('#toast');
     (panel.open ? panel : document.body).append(node);
@@ -56,12 +299,18 @@
     timer = setTimeout(() => (node.hidden = true), 4200);
   }
   function dismiss() {
+    releaseFiles();
     document.body.append($('#toast'));
     panel.close();
     selected = null;
   }
-  panel.oncancel = dismiss;
+  panel.oncancel = (e) => {
+    if ($('#create[aria-busy]')) e.preventDefault();
+    else dismiss();
+  };
   function login() {
+    alerts.stop();
+    clearUploads();
     revision++;
     dismiss();
     token = null;
@@ -258,6 +507,7 @@
       me.role === 'staff'
         ? [
             ['Yeni talep aç', 'Bir kategori seç. Hangi cihazda, nerede ve ne zaman sorun yaşadığını anlat.'],
+            ['Dosya ekle', 'Ekran görüntüsünü Ctrl + V ile yapıştır veya dosyaları formun üzerine bırak. Göndermeden önce özel bilgileri gizle.'],
             ['Yanıtları takip et', 'Taleplerim sayfasında kaydı aç. Yazışmalar bölümünden IT ekibine bilgi ekle.'],
             [
               'Çözümü incele',
@@ -265,6 +515,7 @@
             ],
           ]
         : [
+            ['Bildirimleri ayarla', 'Üst çubuktaki hoparlörden sesi açıp deneyebilirsin. Yeni talep kartına tıklarsan ilgili kayıt açılır.'],
             ['Talep seç', 'Talep havuzundan bir kayıt aç. “Üzerime al” ile talep İşlerim listene taşınır.'],
             [
               'İletişime geç',
@@ -337,19 +588,21 @@
      .join('')
      .slice(0, 2),
  )}</span><strong>${esc(me.name)}</strong><small>${roles[me.role]}</small><button data-do="logout" aria-label="Çıkış yap" title="Çıkış yap">${icon('logout')}</button></div></aside>
- <section class="content"><header><span>Destek Merkezi <b class="crumb"> / ${nav[page][0]}</b></span><div class="head-tools">${button('guide', 'Rehber')}${button('updates', icon('bell') + ' Son hareketler')}</div></header>
+ <section class="content"><header><span>Destek Merkezi <b class="crumb"> / ${nav[page][0]}</b></span><div class="head-tools">${button('guide', 'Rehber')}${alerts.actions()}<button data-do="updates" aria-label="Son hareketler">${icon('bell')}<span>Son hareketler</span><b id="unread-count" hidden></b></button></div></header>
  ${page === 'dashboard' ? dashboard() : intro(staff, nav[page][0])}
  ${page === 'dashboard' || nav[page][2] ? controls() : ''}
  <div id="list"></div></section></div>`;
     list();
+    alerts.paint();
     if (innerWidth < 850) {
-      const bar = $('nav'), current = $('nav .current');
+      const bar = $('nav'),
+        current = $('nav .current');
       bar.scrollLeft = current.getBoundingClientRect().left - bar.getBoundingClientRect().left - 12;
     }
   }
 
   function row(t) {
-    return `<button class="row" data-id="${t.id}"><span class="code">${number(t)}</span><span class="subject"><strong>${esc(t.title)}</strong><small>${esc(t.category)} · <span class="${t.priority === urgency[2] ? 'urgent' : ''}">${esc(t.priority)}</span> · ${name(t.ownerId)}</small></span>${status(t)}<span>${name(t.assigneeId)}<small>${date(t.updatedAt)}</small></span>${icon('arrow')}</button>`;
+    return `<button class="row ${alerts.isNew(t.id) ? 'unread' : ''}" data-id="${t.id}"><span class="code">${number(t)}</span><span class="subject"><strong>${esc(t.title)}</strong>${t.attachments?.length ? '<span class="has-files" aria-label="Ek sayısı">' + icon('clip') + t.attachments.length + '</span>' : ''}<small>${esc(t.category)} · <span class="${t.priority === urgency[2] ? 'urgent' : ''}">${esc(t.priority)}</span> · ${name(t.ownerId)}</small></span>${status(t)}<span>${name(t.assigneeId)}<small>${date(t.updatedAt)}</small></span>${icon('arrow')}</button>`;
   }
   function renderAdmin(box) {
     const { tickets, users } = state;
@@ -464,6 +717,7 @@
       `<div class="empty">${icon('inbox')}<h3>${query || priority ? 'Eşleşen talep yok' : 'Burada henüz talep yok'}</h3>${query || priority ? button('clear', 'Filtreleri temizle') : page === 'pool' ? 'Yeni talepler otomatik olarak burada görünecek.' : me.role === 'staff' && page === 'mine' ? 'Destek almak için yeni bir talep oluşturabilirsin.' : ''}</div>`;
   }
   function show(title, html) {
+    alerts.hideNotice();
     document.body.append($('#toast'));
     panel.innerHTML = `<header><strong>${title}</strong><button data-do="dismiss" aria-label="Kapat">${icon('close')}</button></header>${html}`;
     panel.setAttribute('aria-label', panel.querySelector('header').textContent.trim());
@@ -484,10 +738,12 @@
           field('Lokasyon', 'location') +
           select('Aciliyet', 'priority', options(urgency)) +
           area('Sorunu anlat', 'description') +
-          '<small id="draft-state">Taslak bu sekmede otomatik kaydedilir.</small>',
+          uploadMarkup() +
+          '<small id="draft-state">Form metni bu sekmede otomatik kaydedilir.</small>',
         'Talebi gönder',
       ),
     );
+    initUpload();
     const f = $('#create');
     f.elements.title.placeholder = 'Örn. VPN bağlantım kopuyor';
     f.elements.location.placeholder = 'Örn. A Blok, kat 2 veya evden çalışma';
@@ -520,6 +776,8 @@
     const t = state.tickets.find((t) => t.id === id);
     if (!t) return;
     selected = id;
+    alerts.mark(id);
+    document.querySelectorAll('[data-id="' + id + '"]').forEach((el) => el.classList.remove('unread'));
     const staff = me.role === 'staff',
       closed = t.status === 'closed';
     const manage = !staff && (me.id === t.assigneeId || me.role === 'admin');
@@ -532,6 +790,7 @@
  <h2>${esc(t.title)}</h2><small>${name(t.ownerId)} · ${date(t.createdAt)}</small>
  ${progress(t)}
  <p class="copy description">${esc(t.description)}</p>
+ ${attachmentList(t)}
  <dl class="facts">${[
    ['Kategori', t.category],
    ['Konum', t.location],
@@ -546,6 +805,7 @@
  <h3>Yazışmalar</h3>${t.messages.map((m) => `<article class="${m.internal ? 'note' : ''}"><small>${name(m.userId)} · ${date(m.createdAt)}${m.internal ? ' · Dahili not' : ''}</small><div class="copy">${esc(m.text)}</div></article>`).join('') || '<p>Henüz mesaj yok. ' + (staff ? 'Buradan IT ekibine bilgi ekleyebilirsin.' : !manage ? 'Yazışmaya katılmak için önce talebi üstlen.' : 'Yanıtın talebi açan kişiye görünür.') + '</p>'}
  ${!closed && (staff || manage) ? form('message', area('Mesaj', 'text') + (staff ? '' : '<label><input type="checkbox" name="internal"> Dahili not · Sadece IT ekibi</label>'), 'Gönder') : ''}`,
     );
+    initAttachmentList(t);
     if ($('#message textarea')) $('#message textarea').placeholder = 'Mesajını yaz…';
     if (draft && $('#message')) {
       $('#message textarea').value = draft;
@@ -565,6 +825,7 @@
     const focus = document.activeElement?.id === 'search';
     state = next;
     me = state.user;
+    const newAlert = alerts.sync();
     render();
     if (focus) $('#search')?.focus();
     if (!force && changes?.length) {
@@ -581,7 +842,7 @@
         }
         panel.scrollTop = offset;
       }
-      notify(number(t) + ' · ' + statuses[t.status] + ' · ' + t.title);
+      if (!newAlert) notify(number(t) + ' · ' + statuses[t.status] + ' · ' + t.title);
     }
   }
   async function update(action, data = {}) {
@@ -609,9 +870,9 @@
     }
   };
   document.oninput = (e) => {
-    if (e.target.form?.id === 'create') {
+    if (e.target.form?.id === 'create' && e.target.type !== 'file') {
       sessionStorage.setItem(draftKey(), JSON.stringify(Object.fromEntries(new FormData(e.target.form))));
-      $('#draft-state').textContent = 'Taslak bu sekmede kaydedildi.';
+      $('#draft-state').textContent = 'Form metni bu sekmede kaydedildi.';
     }
     if (e.target.id === 'search') {
       query = e.target.value;
@@ -640,6 +901,7 @@
       return;
     }
     if (b.dataset.category) return create(b.dataset.category);
+    if (a === 'sound') return alerts.settings();
     if (a === 'guide') return guide();
     if (a === 'clear') {
       resetFilters();
@@ -677,6 +939,11 @@
       return;
     }
     if (id) {
+      if (preview) {
+        preview = false;
+        resetFilters();
+        render();
+      }
       detail(Number(id));
       return;
     }
@@ -690,8 +957,13 @@
     if (a === 'add') return add();
     if (a === 'dismiss') return dismiss();
     if (a === 'updates' && preview) {
-      notify('Örnek görünümde hareketler kapalı.');
-      return;
+      preview = false;
+      resetFilters();
+      render();
+    }
+    if (a === 'updates') {
+      alerts.mark();
+      document.querySelectorAll('.row.unread').forEach((el) => el.classList.remove('unread'));
     }
     if (a === 'updates')
       return show(
@@ -728,13 +1000,29 @@
     if (b.disabled) return;
     run(b, async () => {
       if (f.id === 'signin') {
+        alerts.unlock();
         token = sessionStorage.dfPortal = (await api('login', d)).token;
         await refresh(true);
         entrance();
         return;
       }
       if (f.id === 'create' || f.id === 'add') {
-        await api(f.id === 'create' ? 'tickets' : 'users', d);
+        if (f.id === 'create') {
+          const original = b.textContent;
+          b.textContent = pendingFiles.length ? 'Ekler gönderiliyor…' : 'Gönderiliyor…';
+          f.setAttribute('aria-busy', 'true');
+          const close = panel.querySelector('[data-do=dismiss]');
+          close.disabled = true;
+          try {
+            d.attachments = await attachmentPayload();
+            await api('tickets', d);
+            clearUploads();
+          } finally {
+            b.textContent = original;
+            close.disabled = false;
+            f.removeAttribute('aria-busy');
+          }
+        } else await api('users', d);
         dismiss();
         query = '';
         if (f.id === 'create') {
@@ -751,9 +1039,13 @@
       await update(f.id === 'resolve' ? 'close' : f.id, d);
     });
   };
+  document.addEventListener('visibilitychange', () => {
+    if (token && !document.hidden) refresh().catch(() => {});
+  });
   if (token) refresh(true).catch(() => login());
   else login();
   setInterval(() => {
-    if (token && !document.hidden) refresh().catch(() => notify('Bağlantı kesildi. Yeniden deneniyor…'));
+    if (token && (!document.hidden || (me && me.role !== 'staff' && !alerts.connected)))
+      refresh().catch(() => notify('Bağlantı kesildi. Yeniden deneniyor…'));
   }, 4000);
 })();

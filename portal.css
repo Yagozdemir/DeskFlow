@@ -1980,4 +1980,137 @@ body:has(.support) #toast {
     transition: none !important;
   }
 }
-.page-banner + #list { margin-top: 20px; }
+.page-banner + #list {
+  margin-top: 20px;
+}
+
+.df-files {
+  margin: 20px 0;
+  font-size: 14px;
+}
+.df-file-head {
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 9px;
+  flex-wrap: wrap;
+}
+.df-file-head small,
+#df-volatile {
+  color: #a9ded4;
+}
+#create #df-picker {
+  display: none;
+}
+#create #df-zone {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 18px 10px;
+  border: 1px dashed #716293;
+  color: #e6dfff;
+  background: #23213c;
+}
+#create #df-zone svg {
+  color: #b699ff;
+  transition: transform 0.2s ease;
+}
+#create #df-zone:is(.df-drag, :hover, :focus-visible) {
+  border-color: #b6a1ff;
+  background: #302750;
+}
+#create #df-zone:is(.df-drag, :hover) svg {
+  transform: translateY(-3px);
+}
+.df-files small {
+  font-size: 12px;
+  font-weight: 400;
+}
+#df-limits {
+  display: block;
+  margin-top: 8px;
+  line-height: 1.65;
+}
+#df-volatile:not([hidden]) {
+  display: block;
+  margin-top: 9px;
+}
+#df-upload-error:not(:empty) {
+  margin-top: 9px;
+  color: #ffc1ae;
+  font-size: 13px;
+}
+.df-file {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  margin-top: 9px;
+  border-radius: 12px;
+  border: 1px solid #35364f;
+  background: #1a1c30;
+}
+.df-ext,
+.df-files .df-thumb {
+  width: 46px;
+  height: 46px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  padding: 0;
+  background: #302950;
+  color: #d1baff;
+  font-size: 11px;
+  font-weight: 700;
+}
+.df-file-name {
+  display: grid;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.df-file-name strong {
+  font-weight: 600;
+}
+.df-files .df-thumb img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: cover;
+}
+.df-files .df-thumb {
+  cursor: zoom-in;
+}
+.df-files .df-thumb:disabled {
+  cursor: default;
+}
+.df-files .df-file-action {
+  padding: 9px;
+  min-height: 40px;
+  min-width: 40px;
+  color: #cfbaff;
+  font-size: 13px;
+}
+.df-file.df-enlarged {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.df-enlarged .df-thumb {
+  grid-column: 1/-1;
+  width: 100%;
+  height: auto;
+  cursor: zoom-out;
+}
+.df-enlarged .df-thumb img {
+  height: auto;
+  max-height: 54vh;
+  object-fit: contain;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .df-file,
+  .df-enlarged .df-thumb img {
+    animation: enter 0.23s ease-out;
+  }
+}

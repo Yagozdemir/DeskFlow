@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Added IT and admin sound settings, clickable new-ticket notifications, unread counts, stream reconnection and a polling fallback. Chrome checks confirmed one chime across two tabs of the same account and recovery after a stream interruption.
+- Added authenticated attachment storage, screenshot paste, drag and drop, image zoom and downloads. Verified the 19 automated checks and the Chrome media workflow against isolated databases. Physical speaker output was not checked.
+
 - Unified the portal sign-in, staff workspace, queues, dialogs, user directory and reports. Added category shortcuts, per-tab ticket drafts, filters, guides, status steps and motion with reduced-motion support.
 - Chrome checks covered all three roles, desktop/mobile layouts, draft recovery, assignment, hold, closure and reopening with an isolated database. The original /v1 demo remains separate.
 
