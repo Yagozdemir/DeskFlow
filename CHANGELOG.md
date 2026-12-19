@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added local troubleshooting and editable, confirmed ticket creation in the staff assistant. The launcher now holds a tablet.
+
 - Added a local role-aware ticket assistant, Turkish and English controls, a smoother sign-in flight and a robot transition into the workspace.
 
 - Added a replayable space flight to sign-in with parallax, an animated robot and reduced-motion support.

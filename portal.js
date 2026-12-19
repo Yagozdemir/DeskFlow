@@ -1541,7 +1541,15 @@
     const staff = me.role === 'staff',
       admin = me.role === 'admin';
     const lang = (tr, en) => (document.documentElement.lang === 'en' ? en : tr);
-    const robot = flowBot.replaceAll('id="', 'id="helper-').replaceAll('url(#', 'url(#helper-');
+    const robot = flowBot
+      .replace('rotate(-10 120 100)', 'rotate(9 120 100)')
+      .replace('M113 91q6 6 12 0', 'M109 90q10 10 20 0')
+      .replace(
+        '</g></svg>',
+        '<g class="helper-tablet"><rect x="70" y="124" width="96" height="51" rx="10" fill="#003855" stroke="#9beeff" stroke-width="4"/><path d="M89 142h52m-52 14h30" stroke="#72eeff" stroke-width="5" stroke-linecap="round"/><ellipse cx="75" cy="149" rx="11" ry="14" fill="url(#shell-glass)"/><ellipse cx="165" cy="149" rx="11" ry="14" fill="url(#shell-glass)"/></g></g></svg>',
+      )
+      .replaceAll('id="', 'id="helper-')
+      .replaceAll('url(#', 'url(#helper-');
     widget.innerHTML = `<button type="button" class="ask-launch" aria-controls="ask-window" aria-expanded="false">${robot}</button>
     <section id="ask-window" role="region" aria-labelledby="ask-heading" hidden>
       <div class="ask-top"><div><strong id="ask-heading"></strong><small></small></div><button type="button" class="ask-close">${icon('close')}</button></div>
@@ -1562,8 +1570,217 @@
     const mine = pageLink('Taleplerimi göster', 'My tickets', 'mine');
     const pool = pageLink('Havuza git', 'Open queue', 'pool');
     const closed = pageLink('Kapatılanlar', 'Closed tickets', 'closed');
+    const fixes = [
+      [
+        /yazici|printer|cikti alam|baski alam|print etm|can't print|cannot print/,
+        0,
+        'Yazıcıyı birlikte kontrol edelim.\n1. Ekranda hata var mı? Kâğıt ve toner seviyesine bak.\n2. Yazdırırken doğru yazıcıyı seçtiğinden emin ol.\n3. USB kablosunu veya ağ bağlantısını kontrol et. Kendi bekleyen belgeni iptal edip tek sayfa dene.',
+        'Let’s check the printer.\n1. Check the display, paper and toner.\n2. Confirm you selected the right printer.\n3. Check the cable or network. Cancel your own stuck job and try one page.',
+      ],
+      [
+        /vpn/,
+        2,
+        'Önce internet bağlantını kontrol et. VPN uygulamasını kapatıp aç ve kurum profilini yeniden seç. Hata kodu varsa yazabilirsin.',
+        'Check your internet connection, reopen the VPN app and reselect your work profile. Note any error code.',
+      ],
+      [
+        /internet|wi[ -]?fi|ag baglanti|network|kablosuz/,
+        2,
+        'Uçak modunun kapalı olduğunu kontrol et. Kurum ağına yeniden bağlan. Kablolu bağlantıda kablonun iki ucunu kontrol et. Başka bir siteyi açmayı dene.',
+        'Check airplane mode is off. Reconnect to your work network or check both ends of the cable. Try another website.',
+      ],
+      [
+        /outlook|e-?posta|mail/,
+        1,
+        'İnternete bağlı olduğunu kontrol et. Çevrimdışı çalışma modunu kapat. Gönderilmeyen ileti varsa giden kutusuna bak ve web sürümünü dene.',
+        'Check your connection, disable offline mode, check the outbox and try webmail.',
+      ],
+      [
+        /monitor|ekran(im)? (gelmiyor|acilmiyor|karar|siyah|calis)|goruntu yok|display|black screen/,
+        0,
+        'Monitörün güç ışığını ve görüntü kablosunu kontrol et. Giriş kaynağını kabloya göre HDMI veya DisplayPort seç. Windows’ta Win + P ile görüntü modunu kontrol et.',
+        'Check monitor power and the display cable. Select the matching HDMI or DisplayPort input. On Windows, check projection with Win + P.',
+      ],
+      [
+        /bilgisayar|laptop|computer|donuyor|yavasladi/,
+        0,
+        'Güç ve şarj bağlantısını kontrol et. Ekran yanıt veriyorsa dosyalarını kaydet, kullanmadığın uygulamaları kapat ve yeniden başlat.',
+        'Check the power supply. If the device responds, save your work, close unused apps and restart.',
+      ],
+      [
+        /excel|word\b|uygulama|program|software|app crash/,
+        1,
+        'Çalışmanı kaydet. Uygulamayı kapatıp yeniden aç. Sorunun tek bir dosyada mı yoksa her dosyada mı oluştuğunu kontrol et.',
+        'Save your work and reopen the app. Check whether the issue affects one file or all files.',
+      ],
+    ];
+    let issue = null;
+    const chip = (tr, en) => [lang(tr, en), () => ask(lang(tr, en)), true];
+    function clearActions() {
+      log.querySelectorAll('.ask-answer button').forEach((b) => b.remove());
+    }
+    function offer() {
+      issue.stage = 'offer';
+      bubble(
+        lang(
+          'Sorun devam ediyor. Konuşmamızdan senin için bir IT talebi hazırlayayım mı? Göndermeden önce inceleyebilirsin.',
+          'Still having trouble? Shall I prepare a ticket from this chat? You can review it before sending.',
+        ),
+        [chip('Evet, hazırla', 'Yes, prepare it'), chip('Vazgeç', 'Cancel')],
+      );
+    }
+    function previewIssue() {
+      const summary = issue.lines.join('\n');
+      const location =
+        summary.match(
+          /(?:\d+\.?\s*kat(?:ta)?(?:[ ,]+(?:oda\s*)?\d+)?|oda\s*\d+|kat\s*\d+|uzaktan|evden|remote|room\s*\d+|floor\s*\d+)/iu,
+        )?.[0] || '';
+      const impact = /engelliyor|calisamiyorum|blocked|can't work/.test(normalizeText(summary))
+        ? 2
+        : /yavaslat|slow/.test(normalizeText(summary))
+          ? 1
+          : 0;
+      const review = document.createElement('form');
+      review.className = 'ask-review';
+      const choices = (values, english, index) =>
+        values
+          .map(
+            (v, i) =>
+              `<option value="${esc(v)}" ${index === i ? 'selected' : ''}>${esc(lang(v, english[i]))}</option>`,
+          )
+          .join('');
+      review.innerHTML = `<strong>${lang('Talep önizlemesi', 'Review ticket')}</strong>
+        <label>${lang('Başlık', 'Title')}<input name="title" required maxlength="140"></label>
+        <label>${lang('Kategori', 'Category')}<select name="category">${choices(Object.keys(categories), ['Hardware', 'Software', 'Network', 'Access', 'Other'], issue.category)}</select></label>
+        <label>${lang('Sorun ve ek bilgiler', 'Issue and details')}<textarea name="description" rows="3" required maxlength="2000"></textarea></label>
+        <label>${lang('Konum', 'Location')}<input name="location" required maxlength="100" placeholder="${lang('Kat, oda veya uzaktan', 'Floor, room or remote')}"></label>
+        <label>${lang('İşine etkisi', 'Impact')}<select name="priority">${choices(urgency, ['Normal', 'Slows me down', 'Blocks my work'], impact)}</select></label>
+        <small role="status">${lang('Yalnızca bu formdaki bilgiler IT ekibine gidecek.', 'Only these fields will be sent to IT.')}</small>
+        <div><button type="button">${lang('Vazgeç', 'Cancel')}</button><button class="primary">${lang('Talebi gönder', 'Submit ticket')}</button></div>`;
+      review.elements.title.value = issue.lines[0].slice(0, 140);
+      review.elements.description.value = summary.slice(0, 2000);
+      review.elements.location.value = location;
+      const composer = get('.ask-input');
+      log.hidden = composer.hidden = true;
+      win.append(review);
+      const finish = () => {
+        review.remove();
+        log.hidden = composer.hidden = false;
+        issue = null;
+        input.focus({ preventScroll: true });
+      };
+      review.querySelector('button').onclick = () => {
+        finish();
+        bubble(lang('İptal ettim. Talep gönderilmedi.', 'Cancelled. No ticket was sent.'), suggestions());
+      };
+      let sending = false;
+      review.onsubmit = async (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (sending) return;
+        const payload = Object.fromEntries(new FormData(review));
+        const notice = review.querySelector('small');
+        if (![payload.title, payload.description, payload.location].every((v) => v.trim())) {
+          notice.textContent = lang(
+            'Başlık, açıklama ve konumu doldur.',
+            'Enter a title, description and location.',
+          );
+          return;
+        }
+        sending = true;
+        review.inert = true;
+        notice.textContent = lang('Gönderiliyor…', 'Sending…');
+        let created;
+        try {
+          created = await api('tickets', payload);
+        } catch (error) {
+          notice.textContent = error.message;
+          review.inert = false;
+          sending = false;
+          return;
+        }
+        if (!widget.isConnected) return;
+        finish();
+        bubble(
+          lang(`${number(created)} numaralı talebini IT ekibine ilettim.`, `${number(created)} sent to IT.`),
+          [
+            choose('Talebi incele', 'View ticket', async () => {
+              await refresh().catch(() => {});
+              if (state?.tickets.some((t) => t.id === created.id)) detail(created.id);
+              else notify(lang('Liste yenilenemedi.', 'Could not refresh the list.'));
+            }),
+          ],
+        );
+        await refresh().catch(() => {});
+      };
+      review.elements.location.focus({ preventScroll: true });
+    }
+    function troubleshoot(text, q) {
+      if (!staff) return false;
+      const fix = fixes.find(([pattern]) => pattern.test(q));
+      if (!issue && !fix) return false;
+      if (issue?.stage === 'check' && /^(evet|yes)[.!]?$/.test(q)) {
+        clearActions();
+        issue = null;
+        bubble(lang('Harika, talep açmadım.', 'Great, no ticket was created.'), suggestions());
+        return true;
+      }
+      clearActions();
+      if (/iptal|vazgec|istemiyorum|cancel|no thanks|acma\b/.test(q)) {
+        issue = null;
+        bubble(lang('Tamam, talep açmadım.', 'Okay, no ticket was created.'), suggestions());
+        return true;
+      }
+      if (
+        issue &&
+        !/duzelmedi|olmadi|cozulmedi|calismiyor/.test(q) &&
+        /^(duzeldi|cozuldu|oldu|calisiyor|evet duzeldi|fixed|it works|resolved)\b/.test(q)
+      ) {
+        issue = null;
+        bubble(lang('Harika, talep açmaya gerek kalmadı.', 'Great, no ticket needed.'), suggestions());
+        return true;
+      }
+      if (issue && /^(hayir|no)\b/.test(q) && issue.stage === 'offer') {
+        issue = null;
+        bubble(lang('Tamam, talep açmadım.', 'Okay, no ticket was created.'), suggestions());
+        return true;
+      }
+      if (
+        issue &&
+        (/talep (ac|olustur|hazirla)|ticket (ac|olustur)|create (a )?ticket/.test(q) ||
+          (issue.stage === 'offer' && /^(evet|olur|tamam|hazirla|yes|ok|sure|ac\b)/.test(q)))
+      ) {
+        previewIssue();
+        return true;
+      }
+      if (fix && (!issue || issue.fix !== fix)) {
+        issue = { fix, category: fix[1], lines: [text], stage: 'check' };
+        bubble(lang(fix[2], fix[3]) + '\n\n' + lang('Sorun düzeldi mi?', 'Did that help?'), [
+          chip('Düzeldi', 'Fixed'),
+          chip('Düzelmedi', 'Still not working'),
+        ]);
+        return true;
+      }
+      if (!issue) return false;
+      if (/rehber|rapor|bildirim|theme|guide|report|notification|^#|^df-/.test(q)) {
+        issue = null;
+        return false;
+      }
+      if (/sifre|password|parola|dogrulama kod/.test(q)) {
+        bubble(lang('Parolanı veya doğrulama kodunu paylaşma.', 'Never share passwords or verification codes.'));
+        return true;
+      }
+      if (!/^(hayir|no|duzelmedi|still not working|olmadi)[.!]?$/.test(q)) issue.lines.push(text);
+      if (issue.stage === 'check' && /duzelmedi|olmadi|devam|hala|hayir|cozulmedi|still|not working|^no/.test(q))
+        issue.lines.push(
+          lang('Önerilerden sonra sorun devam ediyor.', 'Issue still unresolved after suggestions.'),
+        );
+      offer();
+      return true;
+    }
     function answer(text) {
       const q = normalizeText(text);
+      if (troubleshoot(text, q)) return;
       const opening = staff ? createLink : pool;
       const reply = (tr, en, ...actions) => bubble(lang(tr, en), actions);
       const id = q.match(/(?:#|df[- ]?|talep\s*|ticket\s*)?(\d{1,9})\b/);
@@ -1686,6 +1903,7 @@
     function suggestions() {
       const topics = staff
         ? [
+            ['Yazıcım çalışmıyor', 'My printer is not working'],
             ['Talep nasıl açılır?', 'How do I submit a ticket?'],
             ['Dosya ekleme', 'Attach a file'],
             ['Talebim nerede?', 'My ticket status'],
@@ -1722,13 +1940,13 @@
       input.value = '';
       bubble(q, [], true);
       answer(q);
-      input.focus({ preventScroll: true });
+      if (!get('.ask-review')) input.focus({ preventScroll: true });
     }
     function toggle(open) {
       win.hidden = !open;
       launch.setAttribute('aria-expanded', String(open));
       if (open) {
-        input.focus({ preventScroll: true });
+        (get('.ask-review input[name=location]') || input).focus({ preventScroll: true });
         log.scrollTop = log.scrollHeight;
       } else launch.focus({ preventScroll: true });
     }
@@ -1742,6 +1960,7 @@
       input.placeholder = lang('Bir soru veya talep numarası yaz', 'Ask a question or enter a ticket ID');
       input.setAttribute('aria-label', input.placeholder);
       get('.ask-input button').setAttribute('aria-label', lang('Gönder', 'Send'));
+      if (issue || get('.ask-review')) return;
       log.replaceChildren();
       bubble(
         lang(

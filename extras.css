@@ -947,3 +947,19 @@ html body #root #df-helper .ask-answer p{color:var(--ink)}
 html body #root #df-helper .ask-input input::placeholder{color:var(--muted)}
 html body #root #df-helper .ask-input button svg{display:block}
 @media(max-width:849px){html body #root .staff .content{padding-bottom:88px}}
+
+#df-helper .ask-launch :is(.wave-hand,.jet){display:none}
+#df-helper .ask-launch .flow-bot{animation:none;transform:translateY(-4px) scale(1.22);transition:transform .35s cubic-bezier(.2,.7,.3,1.4)}
+#df-helper .ask-launch:is(:hover,[aria-expanded=true]) .flow-bot{transform:translateY(-9px) rotate(-10deg) scale(1.29)}
+#df-helper .ask-log p{white-space:pre-line}
+#df-helper .ask-review{grid-row:2/4;display:grid;gap:11px;overflow:auto;overscroll-behavior:contain;padding:16px;margin:0;align-content:start}
+#df-helper .ask-review label{display:grid;gap:4px;font-size:13px;font-weight:600}
+html body #root #df-helper .ask-review :is(input,select,textarea){width:100%;min-width:0;color:var(--ink);background:var(--bubble);border:1px solid var(--chat-line);border-radius:9px;font:inherit;font-weight:400;padding:9px;margin:0}
+#df-helper .ask-review div{display:flex;justify-content:space-between;gap:8px}
+#df-helper .ask-review button{margin:0;width:auto}
+#df-helper #ask-window:has(.ask-review){height:min(660px,calc(100dvh - 122px))}
+@media(max-width:849px){#df-helper #ask-window:has(.ask-review){height:min(600px,calc(100dvh - 165px))}}
+
+#df-helper .ask-review>div{position:sticky;bottom:-16px;background:var(--chat-bg);padding:10px 0;border-top:1px solid var(--chat-line)}
+#df-helper .ask-review{scroll-padding-bottom:72px}
+@media(max-width:849px){#root .staff #ask-window:has(.ask-review){height:min(680px,calc(100dvh - 107px))}}
