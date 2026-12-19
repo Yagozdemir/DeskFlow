@@ -506,10 +506,10 @@ article small {
 body:has(.support) dialog {
   color-scheme: dark;
   --ink: #e6fcff;
-  --muted: #7befff;
+  --muted: color-mix(in srgb, #e6fcff 70%, #003e5c);
   --purple: #7befff;
   --line: #003e5c;
-  --surface: #001f2e;
+  --surface: color-mix(in srgb, #003e5c 48%, #001f2e);
   --canvas: #001f2e;
   color: var(--ink);
   background: var(--canvas);
@@ -800,7 +800,7 @@ body:has(.support) dialog .note {
   width: 29%;
   max-width: 22px;
   border-radius: 5px 5px 0 0;
-  min-height: 2px;
+  min-height: 0;
   transform-origin: bottom;
   animation: rise 0.42s ease-out;
 }
@@ -1931,7 +1931,7 @@ body:has(.night-login) {
   background: #001f2e;
 }
 .night-login {
-  --muted: #7befff;
+  --muted: color-mix(in srgb, #e6fcff 70%, #003e5c);
   --line: #e6fcff36;
   --purple: #e6fcff;
   min-height: 100svh;
@@ -3419,9 +3419,32 @@ body:has(.support) dialog .finder-tabs button[aria-pressed='true'] {
 }
 body .support .primary,body:has(.support) dialog button.primary,.night-login #signin .primary,.support .panorama button.primary{background:linear-gradient(115deg,#00c2ff,#7befff);color:#001f2e;box-shadow:0 6px 20px #00c2ff22}
 body .support .primary:hover,body:has(.support) dialog button.primary:hover,.night-login #signin .primary:hover{background:#7befff;color:#001f2e}
-.support aside nav button.current,.support aside nav button:hover{background:#003e5c;color:#e6fcff;box-shadow:inset 3px 0 #00c2ff}
-.support aside{background:#001f2e}
-.support .chart,.support .row,.support .df-panel{border-color:#007ea777}
-.support .s0{--tone:#00c2ff}.support .s1{--tone:#7befff}.support .s2{--tone:#e6fcff}.support .s3{--tone:#007ea7}
-.support .bar.s3 b{color:#7befff}
-.night-login #signin input::placeholder,body:has(.support) input::placeholder,body:has(.support) textarea::placeholder{color:#7befffbf}
+
+/* Keep cyan for actions and chart data, with quieter secondary text. */
+.support aside {background:color-mix(in srgb,#001f2e 82%,#003e5c)}
+.support aside nav button {color:color-mix(in srgb,#e6fcff 83%,#003e5c)}
+.support aside nav button:is(.current,:hover) {background:#003e5c;color:#e6fcff;box-shadow:inset 3px 0 #00c2ff}
+.support aside nav h2,.support .rail-links h2,.support .tip-text p,.support .tip-top>span,.support .chart small,.support .legend,.support .no-data,.support .empty,.support .profile small,.support .tools small,.support .content>header>span {color:var(--muted)}
+.support .rail-tips,.support .chart,.support .row,.support .df-panel,.support .metric,.support .panorama {border-color:#7befff24}
+.support .empty{background:var(--surface);border-color:#7befff42}
+.support .empty svg{color:#7befff}
+.support .s0{--tone:#00c2ff}
+.support .s1{--tone:#7befff}
+.support .s2{--tone:#e6fcff}
+.support .s3{--tone:color-mix(in srgb,#007ea7 84%,#7befff)}
+.support .metric.s3{--tone:#7befff}
+.support .metric[aria-pressed=true]{border-color:#00c2ff;box-shadow:inset 0 0 0 1px #00c2ff38;background-color:#003e5c}
+.support .metric strong,.support .bar b,.support .keys,.support .tools select{color:#e6fcff}
+.support .plot:has(.no-data){background:none}
+.support .plot:has(.no-data) .bar{visibility:hidden}
+.support .no-data{background:none}
+.support .ring svg{stroke:#7befff21}
+.support #search,.support .tools select{background:var(--surface);border-color:#7befff44}
+.night-login #signin input::placeholder,body:has(.support) input::placeholder,body:has(.support) textarea::placeholder{color:var(--muted)}
+.support .head-tools button[data-do=updates],.support .head-tools button[data-do=guide]{color:#e6fcff}
+.support .rail-create kbd{color:#001f2e}
+
+.support .row .badge.new{color:#001f2e;background:#7befff}
+.support .row .badge.active{color:#e6fcff;background:#007ea747;box-shadow:inset 0 0 0 1px #00c2ff88}
+.support .row .badge.waiting{color:#003e5c;background:#e6fcff}
+.support .row .badge.closed{color:#e6fcff;background:#e6fcff16}

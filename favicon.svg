@@ -3,6 +3,6 @@
   <stop stop-color="#7befff"/><stop offset=".48" stop-color="#7befff"/><stop offset="1" stop-color="#00c2ff"/>
  </linearGradient></defs>
  <rect width="64" height="64" rx="17" fill="url(#d)"/>
- <path fill="white" d="M12 12h19a20 20 0 0 1 0 40H12V40h10v3h9a11 11 0 0 0 0-22h-9v3H12z"/>
- <path fill="#7befff" d="M8 28h26l-5 8H8z"/>
+ <path fill="#001f2e" d="M12 12h19a20 20 0 0 1 0 40H12V40h10v3h9a11 11 0 0 0 0-22h-9v3H12z"/>
+ <path fill="#003e5c" d="M8 28h26l-5 8H8z"/>
 </svg>
