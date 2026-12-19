@@ -1168,7 +1168,7 @@
  <div class="tour-meter"><i></i></div>
  <div aria-live="polite" aria-atomic="true"><h2></h2><p></p></div>
  <button data-do="toggle-tips">${tipsOff() ? 'İpuçlarını göster' : 'İpuçlarını gizle'}</button>
- <div class="tour-actions"><button data-back>Geri</button><button class="primary" data-next>İleri</button></div></section>`;
+ <div class="tour-actions"><button data-skip data-do="dismiss">Rehberi atla</button><button data-back>Geri</button><button class="primary" data-next>İleri</button></div></section>`;
     const card = $('.tour-card'),
       frame = $('.tour-frame'),
       next = $('[data-next]'),
@@ -1245,6 +1245,7 @@
       card.querySelector('[data-do=toggle-tips]').hidden = index !== steps.length - 1;
       next.textContent = index === steps.length - 1 ? 'Bitir' : 'İleri';
       back.disabled = !index;
+      card.querySelector('[data-skip]').hidden = index === steps.length - 1;
       card.scrollTop = 0;
       layout();
     }
@@ -1989,11 +1990,18 @@
     const prev = new Map(state?.tickets.map((t) => [t.id, t]));
     const changes = next.tickets.filter((t) => JSON.stringify(t) !== JSON.stringify(prev.get(t.id)));
     const usersChanged = JSON.stringify(state?.users) !== JSON.stringify(next.users);
+    const firstVisit = !me && next.showGuide;
     state = next;
     me = state.user;
     const newAlert = alerts.sync();
     if (force || !$('.support')) render();
     else if (changes.length || usersChanged) liveRefresh();
+    if (firstVisit) {
+      guide();
+      api('guide-seen', {}).catch(() => {
+        if (me) notify('Rehber tercihi kaydedilemedi. Sonraki girişte tekrar açılabilir.');
+      });
+    }
     if (!force && changes.length) {
       const t = changes[0];
       if (selected && changes.some((x) => x.id === selected)) refreshDetail(selectedTicket(), prev.get(selected));
@@ -2187,7 +2195,7 @@
           }).finished;
         }
         await refresh(true);
-        entrance();
+        if (!panel.open) entrance();
         return;
       }
       if (f.id === 'create' || f.id === 'add') {

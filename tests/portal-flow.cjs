@@ -32,6 +32,7 @@ async function exercise(browser, company) {
       await p.fill('[name=username]', 'admin');
       await p.fill('[name=password]', 'local-test-only');
       await click('#signin .primary');
+      await click('[data-skip]');
       await p.waitForSelector('.metrics');
       assert.equal(await p.locator('[data-do=preview]').count(), 0);
       assert.deepEqual(errors, []);
@@ -48,6 +49,7 @@ async function exercise(browser, company) {
     };
     const staff = (await post('login', '', { demo: 'personel' })).token;
     await click('[data-demo=it]');
+    await click('[data-skip]');
     await p.waitForSelector('.metrics');
     for (let i = 1; i <= 21; i++)
       await post('tickets', staff, {
@@ -102,6 +104,7 @@ async function exercise(browser, company) {
     await close();
     await click('[data-do=logout]');
     await click('[data-demo=personel]');
+    await click('[data-skip]');
     await click('[data-page=closed]');
     await click('#list .row');
     assert(!(await p.textContent('#panel')).includes('Özel metin'));
@@ -119,6 +122,7 @@ async function exercise(browser, company) {
     await close();
     await click('[data-do=logout]');
     await click('[data-demo=admin]');
+    await click('[data-skip]');
     await click('[data-page=users]');
     await click('[data-account="2"]');
     await p.fill('#edit-user [name=department]', 'Merkez');
@@ -127,6 +131,20 @@ async function exercise(browser, company) {
     await click('[data-page=reports]');
     await p.waitForSelector('.df-report-kpis');
     assert.match(await p.textContent('.df-report-kpis'), /%100/);
+    await click('[data-do=logout]');
+    const returning = await browser.newPage({ reducedMotion: 'reduce' });
+    returning.setDefaultTimeout(5500);
+    try {
+      await returning.goto(url);
+      await returning.click('[data-demo=admin]');
+      await returning.waitForSelector('.metrics');
+      assert.equal(await returning.locator('.tour-card').count(), 0);
+      await returning.click('.rail-help');
+      await returning.getByRole('button', { name: 'Rehberi atla' }).click();
+      await returning.waitForSelector('.tour-card', { state: 'detached' });
+    } finally {
+      await returning.close();
+    }
     assert.deepEqual(errors, []);
   } finally {
     await p.close();

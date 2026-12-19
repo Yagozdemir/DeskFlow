@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Show the skippable tour once per account and keep manual replay available. Pair the dark blue theme with white and ice blue across the portal.
+
 - Added animated IT and admin dashboards, illustrated counters, chart details and a role-specific guided tour with spotlight, keyboard navigation and return to the previous view.
 
 - Restored the animated portal landscape and added an original floating support robot, fireflies, interactive category art and a paper plane for empty queues. Workspace motion controls apply to the full scene.

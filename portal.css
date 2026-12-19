@@ -3591,7 +3591,7 @@ body:has(.support) #panel .finder-tabs button:not([aria-pressed=true]):hover{bac
 /* Queue, conversation and notifications */
 [hidden], #panel [hidden]{display:none!important}
 :root{--flow-accent:#7befff;--flow-soft:#003e5c;--flow-border:#16516c}
-:root[data-theme=light]{--flow-accent:#ab123b;--flow-soft:#fff0f3;--flow-border:#ebdce1}
+:root[data-theme=light]{--flow-accent:#00688e;--flow-soft:#e6f8ff;--flow-border:#cbe6f2}
 .support .charts{margin-top:24px}
 .ticket-item{display:flex;align-items:stretch;gap:6px;margin-bottom:10px}
 .ticket-item .row{min-width:0;margin:0;flex:1}

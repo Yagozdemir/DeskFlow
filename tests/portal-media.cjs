@@ -49,6 +49,7 @@ s.stderr.pipe(process.stderr);
       });
       await p.goto('http://127.0.0.1:19898');
       await p.click('[data-demo=' + role + ']');
+      await p.click('[data-skip]');
       await p.waitForSelector('nav');
       return p;
     };

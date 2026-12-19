@@ -357,96 +357,96 @@ body:has(.support) #image-viewer header {
 #theme-toggle:hover{transform:rotate(20deg);background:#007ea7;color:white}
 .sky-tools #motion-switch{margin-left:auto;margin-right:10px}
 @media(max-width:600px){.support .content>header .head-tools #theme-toggle{width:32px;height:32px;padding:0}.head-tools #theme-toggle svg{display:block;width:17px}.support .content>header{flex-wrap:wrap}}
-/* Ruby daylight */
+/* Ice blue daylight */
 html[data-theme=light]{
- --ruby:#b4103c;--rose:#fff0f3;--paper:#fff;--text:#281d25;--sub:#705e68;--edge:#eadfe3;
+ --ocean:#00688e;--foam:#e6f8ff;--paper:#fff;--text:#001f2e;--sub:#415f70;--edge:#d6e7ef;
  color-scheme:light;background:white;
 }
 [data-theme=light] :is(body,#root .support,#root .night-login,body #panel,body #image-viewer){
- --ink:var(--text);--muted:var(--sub);--purple:var(--ruby);--line:var(--edge);--surface:white;--canvas:#faf8f9;
+ --ink:var(--text);--muted:var(--sub);--purple:var(--ocean);--line:var(--edge);--surface:white;--canvas:#f6fbfe;
  color:var(--text);background:var(--canvas);color-scheme:light;
 }
 [data-theme=light] #root :is(aside,.chart,.metric,.person,.row,.empty,.df-panel,.category-tile,.rail-tips),
 [data-theme=light] body #panel,[data-theme=light] #panel :is(header,footer,article,.df-file,.audio-card,.row,.category-tile){
- color:var(--text);background:white;border-color:var(--edge);box-shadow:0 4px 14px #45142606;
+ color:var(--text);background:white;border-color:var(--edge);box-shadow:0 4px 14px #003e5c06;
 }
 [data-theme=light] :is(#root,#panel) :is(strong,h1,h2,h3,label,legend,dd,b,.subject,.keys,.queue-title,.df-identity,.guide-step,.copy,.crumb,.metric,.profile){color:var(--text)}
 [data-theme=light] :is(#root,#panel) :is(p,small,dt,.head-tools button,nav button,.field>span,.field button,.rail-help,.rail-links button,.tools select,.impact span,.path-steps,.track li,.ticket-user,.ticket-side p,.finder-label,.df-file-head small,.tip-text p,.tip-top>span,.chart-title small,.legend,.no-data,.content>header>span,.category-tile small,.subject small,.profile small,.recent-link small,.day small){color:var(--sub)}
-[data-theme=light] #root .support aside nav h2,[data-theme=light] #root .support .rail-links h2{color:#836c75}
-[data-theme=light] :is(#root,#panel) button:not(.primary){color:#49313c;background:white;border-color:var(--edge)}
-[data-theme=light] :is(#root,#panel) button:not(.primary):hover,[data-theme=light] #root aside nav button.current,html[data-theme=light] body:has(.support) #panel .finder-tabs button[aria-pressed=true],html[data-theme=light] body:has(.support) #panel .finder-tabs button:not([aria-pressed=true]):hover{background:var(--rose);color:var(--ruby);border-color:#efb8c6}
-[data-theme=light] #root aside nav button.current{box-shadow:inset 3px 0 var(--ruby)}
-[data-theme=light] #root aside nav button svg,[data-theme=light] :is(#root,#panel) :is(.row svg,.code,.has-files,.urgent,.tile-arrow,.empty svg,.issue-mark,.tip-top span,summary,.owner svg,.track .reached,.guide-step b,.path-steps .here,.df-overview svg,.df-values span,.rail-help svg,.audio-symbol,.df-ext,.df-file-action){color:var(--ruby)}
-[data-theme=light] #root .brand img{filter:hue-rotate(160deg) saturate(1.45)}
+[data-theme=light] #root .support aside nav h2,[data-theme=light] #root .support .rail-links h2{color:#476678}
+[data-theme=light] :is(#root,#panel) button:not(.primary){color:#133e54;background:white;border-color:var(--edge)}
+[data-theme=light] :is(#root,#panel) button:not(.primary):hover,[data-theme=light] #root aside nav button.current,html[data-theme=light] body:has(.support) #panel .finder-tabs button[aria-pressed=true],html[data-theme=light] body:has(.support) #panel .finder-tabs button:not([aria-pressed=true]):hover{background:var(--foam);color:var(--ocean);border-color:#92d9f3}
+[data-theme=light] #root aside nav button.current{box-shadow:inset 3px 0 var(--ocean)}
+[data-theme=light] #root aside nav button svg,[data-theme=light] :is(#root,#panel) :is(.row svg,.code,.has-files,.urgent,.tile-arrow,.empty svg,.issue-mark,.tip-top span,summary,.owner svg,.track .reached,.guide-step b,.path-steps .here,.df-overview svg,.df-values span,.rail-help svg,.audio-symbol,.df-ext,.df-file-action){color:var(--ocean)}
+[data-theme=light] #root .brand img{filter:drop-shadow(0 2px 4px #007ea722)}
 [data-theme=light] #root .support button.primary,[data-theme=light] #panel button.primary,[data-theme=light] #root #signin button.primary{
- color:white;background:linear-gradient(115deg,#cf1644,#a30a31);box-shadow:0 5px 15px #a30a3126;text-shadow:none
+ color:white;background:linear-gradient(115deg,#0079a2,#005777);box-shadow:0 5px 15px #00577726;text-shadow:none
 }
 [data-theme=light] :is(#root,#panel) .primary:hover{filter:brightness(.92)}
 [data-theme=light] #root .rail-create kbd{color:white;background:#ffffff20}
-[data-theme=light] #root .support :is(.profile .avatar,.df-kind-admin),[data-theme=light] #panel .path-steps .here b,[data-theme=light] #panel #create .impact input:checked+span,[data-theme=light] #root #unread-count{background:var(--ruby);color:white;border-color:var(--ruby);box-shadow:none}
-[data-theme=light] :is(#root,#panel) :is(.df-kind-it,.df-kind-staff,.owner,.hint,.solution,.guide-step b,.audio-symbol,.df-ext,.ticket-side,.choice-body,.path-steps b,.description,.tip-text kbd,.df-avatar){color:var(--ruby);background:var(--rose);border-color:#efcbd4;box-shadow:none}
-[data-theme=light] #root .df-kind-staff{background:#f2eef0;color:#59444e}
-[data-theme=light] #root :is(.df-track,.track li>*){background:#f3e8eb}
-[data-theme=light] #root .df-track span{background:var(--ruby)}
-[data-theme=light] #root .df-track span+span{background:#e98098}
-[data-theme=light] #root .support :is(.df-values span,.df-count,.df-admin-head span){color:#614d57}
-[data-theme=light] :is(#root,#panel) .badge.new{background:#b4103c;color:white}
-[data-theme=light] :is(#root,#panel) .badge.active{background:#ffedf1;color:#a30a31;box-shadow:inset 0 0 0 1px #eab5c1}
+[data-theme=light] #root .support :is(.profile .avatar,.df-kind-admin),[data-theme=light] #panel .path-steps .here b,[data-theme=light] #panel #create .impact input:checked+span,[data-theme=light] #root #unread-count{background:var(--ocean);color:white;border-color:var(--ocean);box-shadow:none}
+[data-theme=light] :is(#root,#panel) :is(.df-kind-it,.df-kind-staff,.owner,.hint,.solution,.guide-step b,.audio-symbol,.df-ext,.ticket-side,.choice-body,.path-steps b,.description,.tip-text kbd,.df-avatar){color:var(--ocean);background:var(--foam);border-color:#b3e3f5;box-shadow:none}
+[data-theme=light] #root .df-kind-staff{background:#edf6fa;color:#345568}
+[data-theme=light] #root :is(.df-track,.track li>*){background:#e5f2f8}
+[data-theme=light] #root .df-track span{background:var(--ocean)}
+[data-theme=light] #root .df-track span+span{background:#26bce9}
+[data-theme=light] #root .support :is(.df-values span,.df-count,.df-admin-head span){color:#345466}
+[data-theme=light] :is(#root,#panel) .badge.new{background:#00688e;color:white}
+[data-theme=light] :is(#root,#panel) .badge.active{background:#e4f9ff;color:#005777;box-shadow:inset 0 0 0 1px #9cd8eb}
 [data-theme=light] :is(#root,#panel) .badge.waiting{background:#f6e8df;color:#7f411d}
-[data-theme=light] :is(#root,#panel) .badge.closed{background:#efedef;color:#584850}
-[data-theme=light] #root .support .metric span,[data-theme=light] #root .support .bar b{color:var(--ruby)}
-[data-theme=light] #root .support .metric[aria-pressed=true]{background:var(--rose);border-color:#cc3155;box-shadow:none}
-[data-theme=light] #root .ring svg{stroke:#f1e8eb}
-[data-theme=light] #root .support .panorama{background:#fff1f4;border-color:#f1dce2}
+[data-theme=light] :is(#root,#panel) .badge.closed{background:#edf5f8;color:#364f5e}
+[data-theme=light] #root .support .metric span,[data-theme=light] #root .support .bar b{color:var(--ocean)}
+[data-theme=light] #root .support .metric[aria-pressed=true]{background:var(--foam);border-color:#008ab8;box-shadow:none}
+[data-theme=light] #root .ring svg{stroke:#e3f1f7}
+[data-theme=light] #root .support .panorama{background:#edfaff;border-color:#cee6f2}
 [data-theme=light] #root .panorama>div{text-shadow:none}
-[data-theme=light] .sky-strip,[data-theme=light] #night-sky{filter:hue-rotate(160deg) saturate(.82) brightness(1.15)}
-[data-theme=light] #root .panorama:before{background:linear-gradient(90deg,#fff 0%,#fff4f7fa 40%,#ffedf132 70%,#ffeff5a8)}
-[data-theme=light] #root .night-login:after{background:linear-gradient(0deg,#fff 0%,#fff8f9ed 23%,#fff4f720 57%),linear-gradient(90deg,#fff1f329,#fff6f896)}
+[data-theme=light] .sky-strip,[data-theme=light] #night-sky{filter:saturate(.94) brightness(1.13)}
+[data-theme=light] #root .panorama:before{background:linear-gradient(90deg,#fff 0%,#f0fbfffa 40%,#e4f9ff32 70%,#ebfaffa8)}
+[data-theme=light] #root .night-login:after{background:linear-gradient(0deg,#fff 0%,#f7fcffed 23%,#f0fbff20 57%),linear-gradient(90deg,#e6fcff29,#f1fbff96)}
 [data-theme=light] #root .night-story,[data-theme=light] #root .sky-tools .brand{text-shadow:none}
-[data-theme=light] #root .night-story h2 span+span{color:var(--ruby);background:none}
-[data-theme=light] #root .story-tag{color:var(--ruby)}
-[data-theme=light] #root .story-tag:before{background:var(--ruby)}
-[data-theme=light] #root #signin{background:#fffffff5;border-color:white;box-shadow:0 24px 84px #46122828}
-[data-theme=light] #root #signin :is(.login-lock,.roles button svg,.field:focus-within>span){color:var(--ruby);border-color:#f5ced7}
-[data-theme=light] #root #signin .login-lock{background:var(--rose)}
-[data-theme=light] #root #signin .roles button{background:#fff7f9;color:#622738;border-color:#f0d9de}
+[data-theme=light] #root .night-story h2 span+span{color:var(--ocean);background:none}
+[data-theme=light] #root .story-tag{color:var(--ocean)}
+[data-theme=light] #root .story-tag:before{background:var(--ocean)}
+[data-theme=light] #root #signin{background:#fffffff5;border-color:white;box-shadow:0 24px 84px #003e5c28}
+[data-theme=light] #root #signin :is(.login-lock,.roles button svg,.field:focus-within>span){color:var(--ocean);border-color:#c1e6f4}
+[data-theme=light] #root #signin .login-lock{background:var(--foam)}
+[data-theme=light] #root #signin .roles button{background:#f2fbff;color:#004868;border-color:#cce6f0}
 [data-theme=light] #root #signin label,[data-theme=light] #root #signin h1{color:var(--text)}
 [data-theme=light] #root #signin p{color:var(--sub)}
-[data-theme=light] #root #theme-toggle,[data-theme=light] #root #motion-switch{color:var(--ruby);background:white;border-color:#efccd6}
+[data-theme=light] #root #theme-toggle,[data-theme=light] #root #motion-switch{color:var(--ocean);background:white;border-color:#bddfeb}
 [data-theme=light] #root #signin input,[data-theme=light] #root .support :is(#search,select),html[data-theme=light] body:has(.support) #panel :is(input:not([type=range]),textarea,select),[data-theme=light] #panel #create :is(input[name],textarea){
- background:white;color:var(--text);border-color:#d7c4ca;box-shadow:none;accent-color:var(--ruby)}
-[data-theme=light] :is(#root,#panel) :is(input,textarea)::placeholder{color:#806b74}
-[data-theme=light] :focus-visible{outline:2px solid #b4103c!important;outline-offset:2px}
-[data-theme=light] #panel #create footer,[data-theme=light] #panel #create .edit-category{background:white;color:var(--ruby);border-color:var(--edge)}
-[data-theme=light] #panel #create #df-zone,[data-theme=light] #panel article.note{background:#fff8fa;color:var(--ruby);border-color:#ca5473}
+ background:white;color:var(--text);border-color:#b4cfdd;box-shadow:none;accent-color:var(--ocean)}
+[data-theme=light] :is(#root,#panel) :is(input,textarea)::placeholder{color:#486779}
+[data-theme=light] :focus-visible{outline:2px solid #00688e!important;outline-offset:2px}
+[data-theme=light] #panel #create footer,[data-theme=light] #panel #create .edit-category{background:white;color:var(--ocean);border-color:var(--edge)}
+[data-theme=light] #panel #create #df-zone,[data-theme=light] #panel article.note{background:#f3fbff;color:var(--ocean);border-color:#1282aa}
 [data-theme=light] #panel #create :is(#df-zone svg,.impact svg){color:currentColor}
-[data-theme=light] #panel #create .impact span{background:white;color:var(--sub);border-color:#d7c4ca}
-[data-theme=light] #panel :is(.track .reached>*,.track li.reached:before,.switch input:checked+span){background:var(--ruby);color:white}
-[data-theme=light] #panel .track li>*{box-shadow:0 0 0 3px white;border-color:#ef9faf;background:#eadfe3}
+[data-theme=light] #panel #create .impact span{background:white;color:var(--sub);border-color:#b4cfdd}
+[data-theme=light] #panel :is(.track .reached>*,.track li.reached:before,.switch input:checked+span){background:var(--ocean);color:white}
+[data-theme=light] #panel .track li>*{box-shadow:0 0 0 3px white;border-color:#67c9ed;background:#d6e7ef}
 [data-theme=light] #panel .switch input:checked+span:before{background:white}
-[data-theme=light] #panel #audio-volume{accent-color:var(--ruby)}
+[data-theme=light] #panel #audio-volume{accent-color:var(--ocean)}
 [data-theme=light] #panel :is(#audio-level,#draft-state,#df-limits,#df-total,.solution b,.sound-note svg,.ticket-side p){color:var(--sub)}
 [data-theme=light] #panel #matches .row{background:white;color:var(--text);border-color:var(--edge)}
-[data-theme=light] #panel #matches .code{color:var(--ruby)}
-[data-theme=light] #root .support :is(.tip-controls button[aria-pressed=true]:before,.rail-dot,.urgent:before){background:var(--ruby);color:white}
-[data-theme=light] #root .head-tools .sound-btn{background:#fff4f6;color:var(--ruby);border-color:#edc3cd}
-[data-theme=light] body #toast,[data-theme=light] #new-ticket{background:#54142a;color:white;border-color:#b4103c}
+[data-theme=light] #panel #matches .code{color:var(--ocean)}
+[data-theme=light] #root .support :is(.tip-controls button[aria-pressed=true]:before,.rail-dot,.urgent:before){background:var(--ocean);color:white}
+[data-theme=light] #root .head-tools .sound-btn{background:#ecfaff;color:var(--ocean);border-color:#bde5f5}
+[data-theme=light] body #toast,[data-theme=light] #new-ticket{background:#003e5c;color:white;border-color:#00688e}
 @media(max-width:850px){
- [data-theme=light] #root .panorama:before{background:#fff8f9e6}
- [data-theme=light] #root .sky-tools .brand{color:var(--text);background:white;border-radius:12px;padding:6px 10px;box-shadow:0 2px 16px #45142617}
+ [data-theme=light] #root .panorama:before{background:#f7fcffe6}
+ [data-theme=light] #root .sky-tools .brand{color:var(--text);background:white;border-radius:12px;padding:6px 10px;box-shadow:0 2px 16px #003e5c17}
 }
 
 
 html[data-theme=light] body #panel:has(#create,.choice-body),html[data-theme=light] body #panel:has(#create,.choice-body)>header{background:white!important;border-color:var(--edge)}
 [data-theme=light] #panel #create .ticket-side p,[data-theme=light] #root .support .panorama span,[data-theme=light] #root .support .df-overview span,[data-theme=light] #root .support .df-values span:last-child{color:var(--sub)}
-[data-theme=light] #root .support :is(.tip-controls button[aria-pressed=false]:before,.rail-dot.closed){background:#c7b0ba}
-[data-theme=light] #root .support .tip-controls button[aria-pressed=true]:before,[data-theme=light] #root .urgent:before{background:#b4103c;color:white}
-[data-theme=light] #root .tip-top>span,[data-theme=light] #panel #create .ticket-user svg,[data-theme=light] #root .rail-links button .issue-mark{color:var(--ruby)}
-[data-theme=light] #root .support .panorama button.primary{color:white;background:var(--ruby)}
+[data-theme=light] #root .support :is(.tip-controls button[aria-pressed=false]:before,.rail-dot.closed){background:#9ec4d5}
+[data-theme=light] #root .support .tip-controls button[aria-pressed=true]:before,[data-theme=light] #root .urgent:before{background:#00688e;color:white}
+[data-theme=light] #root .tip-top>span,[data-theme=light] #panel #create .ticket-user svg,[data-theme=light] #root .rail-links button .issue-mark{color:var(--ocean)}
+[data-theme=light] #root .support .panorama button.primary{color:white;background:var(--ocean)}
 [data-theme=light] #root .support .panorama button.primary span{color:white}
-[data-theme=light] #panel .path-steps .here{color:var(--ruby)}
-[data-theme=light] #root .support .category-tile:hover{border-color:var(--ruby)}
-[data-theme=light] #root .support .panorama .demo-toggle{box-shadow:0 3px 12px #47102522}
+[data-theme=light] #panel .path-steps .here{color:var(--ocean)}
+[data-theme=light] #root .support .category-tile:hover{border-color:var(--ocean)}
+[data-theme=light] #root .support .panorama .demo-toggle{box-shadow:0 3px 12px #003e5c22}
 
 
 /* Shared state colours and symbols for lists, charts and tickets. */
@@ -461,13 +461,13 @@ html[data-theme=light] body #panel:has(#create,.choice-body),html[data-theme=lig
   --df-dock: #002637;
 }
 html[data-theme=light] {
-  --df-new: var(--ruby);
-  --df-active: #f685a0;
+  --df-new: var(--ocean);
+  --df-active: #00b9f0;
   --df-wait: #bc6e2b;
-  --df-closed: #826e7c;
-  --df-accent: var(--ruby);
+  --df-closed: #5e8394;
+  --df-accent: var(--ocean);
   --df-on-accent: white;
-  --df-highlight: var(--rose);
+  --df-highlight: var(--foam);
   --df-dock: white;
 }
 #root .support .s0, :is(#root,#panel) .new { --tone:var(--df-new) }
@@ -499,35 +499,35 @@ html :is(#root,#panel) .badge svg,
 }
 #root .keys span { gap:5px }
 #root .support .recent-link .rail-dot { background:var(--tone,var(--df-accent)) }
-html[data-theme=light] #root .support .tip-controls button[aria-pressed]:before { background:#c7b0ba }
-html[data-theme=light] #root .support .tip-controls button[aria-pressed=true]:before { background:var(--ruby) }
-html[data-theme=light] :is(#root,#panel) .subject .urgent { color:var(--ruby) }
-html[data-theme=light] :is(#root,#panel) .subject .urgent:before { background:var(--ruby);color:white }
+html[data-theme=light] #root .support .tip-controls button[aria-pressed]:before { background:#9ec4d5 }
+html[data-theme=light] #root .support .tip-controls button[aria-pressed=true]:before { background:var(--ocean) }
+html[data-theme=light] :is(#root,#panel) .subject .urgent { color:var(--ocean) }
+html[data-theme=light] :is(#root,#panel) .subject .urgent:before { background:var(--ocean);color:white }
 html[data-theme=light] body:has(.support) #panel :is(.solution,article.note) {
-  background:#fff7f9; border-color:#e39cb0; border-left-color:var(--ruby);
+  background:#f2fbff; border-color:#91d6f0; border-left-color:var(--ocean);
 }
-html[data-theme=light] #panel .track li[aria-current] { color:var(--ruby) }
+html[data-theme=light] #panel .track li[aria-current] { color:var(--ocean) }
 html[data-theme=light] #panel #create .impact label:hover input:not(:checked)+span {
-  background:var(--rose); color:var(--ruby); border-color:var(--ruby);
+  background:var(--foam); color:var(--ocean); border-color:var(--ocean);
 }
 html[data-theme=light] #panel #create .impact input:checked+span svg { color:inherit }
 html[data-theme=light] :is(#panel,#root) :is(input,textarea,select):focus-visible {
-  outline-color:var(--ruby)!important;
-  border-color:var(--ruby);
+  outline-color:var(--ocean)!important;
+  border-color:var(--ocean);
 }
-html[data-theme=light] :is(#panel,#root) :is(input,textarea)::placeholder { color:#76616b }
+html[data-theme=light] :is(#panel,#root) :is(input,textarea)::placeholder { color:#496a7d }
 
 /* Recolour the vector materials individually, including edge lighting. */
 [data-theme=light] :is(.cat-art,.picked-art,.tip-art) {
-  --gloss:#fff5f6;
-  --bloom:#ffa3b1;
-  --enamel:#db2851;
-  --shadow:#752045;
+  --gloss:#f6feff;
+  --bloom:#7befff;
+  --enamel:#00abe5;
+  --shadow:#005a80;
 }
-[data-theme=light] :is(.cat-art,.picked-art,.tip-art):has([id$="-tile-1-face"]) { --bloom:#f7bbce;--enamel:#bc3d71;--shadow:#472c46 }
-[data-theme=light] :is(.cat-art,.picked-art,.tip-art):has([id$="-tile-2-face"]) { --bloom:#ffaf89;--enamel:#de4a39;--shadow:#822131 }
-[data-theme=light] :is(.cat-art,.picked-art,.tip-art):has([id$="-tile-3-face"]) { --bloom:#f991ad;--enamel:#b4103c;--shadow:#501424 }
-[data-theme=light] :is(.cat-art,.picked-art,.tip-art):has([id$="-tile-4-face"]) { --bloom:#ffb7b8;--enamel:#ec5a6c;--shadow:#a62247 }
+[data-theme=light] :is(.cat-art,.picked-art,.tip-art):has([id$="-tile-1-face"]) { --bloom:#a1edff;--enamel:#228ed5;--shadow:#003e5c }
+[data-theme=light] :is(.cat-art,.picked-art,.tip-art):has([id$="-tile-2-face"]) { --bloom:#6eefff;--enamel:#0097ba;--shadow:#005378 }
+[data-theme=light] :is(.cat-art,.picked-art,.tip-art):has([id$="-tile-3-face"]) { --bloom:#87dbff;--enamel:#00688e;--shadow:#002f4b }
+[data-theme=light] :is(.cat-art,.picked-art,.tip-art):has([id$="-tile-4-face"]) { --bloom:#8aefff;--enamel:#00badb;--shadow:#007097 }
 [data-theme=light] :is(.cat-art,.picked-art,.tip-art) [stop-color="#e6fcff"] { stop-color:var(--gloss) }
 [data-theme=light] :is(.cat-art,.picked-art,.tip-art) [stop-color="#7befff"] { stop-color:var(--bloom) }
 [data-theme=light] :is(.cat-art,.picked-art,.tip-art) [stop-color="#00c2ff"] { stop-color:var(--enamel) }
@@ -539,7 +539,7 @@ html[data-theme=light] :is(#panel,#root) :is(input,textarea)::placeholder { colo
 [data-theme=light] :is(.cat-art,.picked-art,.tip-art) [stroke="#7befff"] { stroke:var(--bloom) }
 [data-theme=light] :is(.cat-art,.picked-art,.tip-art) [stroke="#00c2ff"] { stroke:var(--enamel) }
 [data-theme=light] :is(.cat-art,.picked-art,.tip-art) :is([stroke="#003e5c"],[stroke="#007ea7"]) { stroke:var(--shadow) }
-[data-theme=light] :is(#root,#panel) :is(.cat-art,.picked-art,.tip-art) { filter:drop-shadow(0 5px 6px #53132717) }
+[data-theme=light] :is(#root,#panel) :is(.cat-art,.picked-art,.tip-art) { filter:drop-shadow(0 5px 6px #003e5c17) }
 :is(#root,#panel) .category-tile .cat-art { width:min(81%,80px) }
 
 #root .head-tools #workspace-motion {
@@ -596,9 +596,9 @@ html #panel .more-pages button[aria-current] { color:var(--df-accent);background
   #root .support .panorama { padding:12px;gap:8px }
   #root .support .panorama .demo-toggle { padding:6px 9px;font-size:12px }
 }
-html[data-theme=light] #panel .path-steps .connector { background:#dfafbc }
-html[data-theme=light] #panel .path-steps .done b { border-color:#dfafbc }
-html[data-theme=light] #panel .choice-body .category-tile:hover { border-color:var(--ruby) }
+html[data-theme=light] #panel .path-steps .connector { background:#a2d4e9 }
+html[data-theme=light] #panel .path-steps .done b { border-color:#a2d4e9 }
+html[data-theme=light] #panel .choice-body .category-tile:hover { border-color:var(--ocean) }
 
 /* Keep form hints, action states and ticket metadata legible in daylight. */
 html[data-theme=light] body #panel #create footer small,
@@ -632,8 +632,8 @@ html body #root .ticket-item .follow.due {color:var(--df-accent)}
   overflow:visible; animation:none; transform:none;
 }
 html[data-theme=light] #root .support .empty svg.df-plane {
-  --wing:#ffcedb; --edge:#f03c69; --tip:#a60838; --rim:#de4065;
-  color:#c31948;
+  --wing:#99efff; --edge:#00acf0; --tip:#00658e; --rim:#007ea7;
+  color:#00628a;
 }
 .df-flight,.df-star {transform-box:fill-box;transform-origin:center}
 @media (prefers-reduced-motion:no-preference) {
@@ -653,14 +653,14 @@ html[data-theme=light] #root .support .empty svg.df-plane {
 #root .support .panorama {min-height:144px;padding:24px 30px;border-radius:22px;border-color:color-mix(in srgb,var(--df-accent) 33%, transparent)}
 #root .support .panorama.home{min-height:clamp(206px,24vh,272px)}
 #root .support .panorama:before{display:block;background:linear-gradient(90deg,#001b2afa 0%,#001f2ed9 28%,#00233600 62%,#00172930)}
-html[data-theme=light] #root .support .panorama:before{background:linear-gradient(90deg,#fff 0%,#fff4f7f7 31%,#ffd7e12b 68%,#ffcedc3d)}
+html[data-theme=light] #root .support .panorama:before{background:linear-gradient(90deg,#fff 0%,#f0fbfff7 31%,#a2ebff2b 68%,#96e5ff3d)}
 #root .support .panorama>div{max-width:59%;display:block}
 #root .support .panorama h1{font-size:clamp(24px,2.35vw,36px);letter-spacing:-.045em;margin:4px 0 8px;text-wrap:balance}
 #root .support .panorama.home h1{font-size:clamp(30px,2.8vw,46px)}
 #root .support .panorama small{display:block;font-size:14px;font-weight:650;color:var(--df-accent);margin-bottom:9px}
 #root .support .panorama p,#root .support .panorama span{font-size:14px;line-height:1.5}
 #root .support .panorama .flow-bot{position:absolute;right:5%;height:90%;width:auto;top:6%;pointer-events:none;overflow:visible;filter:drop-shadow(0 8px 16px #001a3499)}
-[data-theme=light] #root .support .panorama .flow-bot{filter:hue-rotate(155deg) drop-shadow(0 8px 14px #72082d55)}
+[data-theme=light] #root .support .panorama .flow-bot{filter:drop-shadow(0 8px 14px #003e5c55)}
 .bot-face{filter:drop-shadow(0 0 4px #00ceff)}
 .wave-hand{transform-origin:85px 122px}
 .jet,.blink{transform-box:fill-box;transform-origin:center}
@@ -714,7 +714,7 @@ html[data-theme=light] #root .support .panorama:before{background:linear-gradien
  #root .support .panorama>div{max-width:64%}
  #root .support .panorama p,#root .support .panorama span,#root .support .panorama small{font-size:12px}
  #root .support .panorama:before{background:linear-gradient(90deg,#001f2ef7,#001f2ec7 52%,transparent)}
- html[data-theme=light] #root .support .panorama:before{background:linear-gradient(90deg,#fff,#fff6f8fa 55%,transparent)}
+ html[data-theme=light] #root .support .panorama:before{background:linear-gradient(90deg,#fff,#f1fbfffa 55%,transparent)}
  #root .support .empty:has(.df-plane){flex-direction:column;gap:6px;text-align:center}
  #root .support .empty svg.df-plane{width:150px}
  #root .support .empty .primary{margin:14px auto 0}
@@ -743,8 +743,8 @@ html.quiet-motion .support :is(.tip-art,.cat-art,.metric,.rail-create:before,.em
 #root .operations .metric.s0{--glint:#8cdeff;--gem:#28acff;--depth:#13578e;--i:1}
 #root .operations .metric.s2{--glint:#c5fcff;--gem:#5fd2ed;--depth:#1e6084;--i:2}
 #root .operations .metric.s3{--glint:#a0ffef;--gem:#29dfcc;--depth:#006b80;--i:3}
-html[data-theme=light] #root .operations .metric{--ice:#fff;--glint:#ffc7d6;--gem:#f43460;--depth:#960b37;background:#fff;border-color:#eddce0}
-html[data-theme=light] #root .operations .metric.s2{--glint:#ffe2de;--gem:#f36864;--depth:#ad153b}
+html[data-theme=light] #root .operations .metric{--ice:#fff;--glint:#8deaff;--gem:#00abeb;--depth:#005883;background:#fff;border-color:#d4e9f1}
+html[data-theme=light] #root .operations .metric.s2{--glint:#adfaff;--gem:#17c7da;--depth:#006783}
 #root .operations .metric:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at var(--px,18%) var(--py,30%),color-mix(in srgb,var(--gem) 24%,transparent),transparent 72%);opacity:.53;transition:opacity .24s}
 #root .operations .metric>span{display:block;grid-column:1;grid-row:1;width:86px;max-width:100%;height:auto;background:none;margin-left:-7px}
 #root .operations .stat-art{width:100%;height:auto;overflow:visible;display:block;filter:drop-shadow(0 5px 8px color-mix(in srgb,var(--gem) 23%,transparent))}
@@ -797,8 +797,8 @@ html body #panel.tour[open]{position:fixed;inset:0;margin:0;width:100%;height:10
 #panel.tour::backdrop{backdrop-filter:none;background:transparent}
 .tour-frame{position:absolute;pointer-events:none;box-shadow:0 0 0 200vmax #00101ed1,0 0 28px #7befff4d;border:2px solid var(--df-accent);border-radius:16px;transition:top .32s,left .32s,width .32s,height .32s}
 #panel .tour-card{position:absolute;width:min(350px,calc(100% - 20px));max-height:calc(100dvh - 20px);overflow:auto;background:#002a3e;color:#e6fcff;border:1px solid #23738b;padding:18px 20px;border-radius:20px;box-shadow:0 18px 56px #0005;transition:left .3s,top .3s}
-html[data-theme=light] #panel .tour-card{background:#fff;color:#281824;border-color:#f6c4d2}
-html[data-theme=light] .tour-frame{border-color:#ff6388;box-shadow:0 0 0 200vmax #200516b8,0 0 25px #ff325944}
+html[data-theme=light] #panel .tour-card{background:#fff;color:#001f2e;border-color:#b2e5f7}
+html[data-theme=light] .tour-frame{border-color:#00c2ff;box-shadow:0 0 0 200vmax #001f2eb8,0 0 25px #00c2ff44}
 .tour-top,.tour-actions{display:flex;align-items:center;justify-content:space-between;gap:10px}
 #panel .tour-top b{font-size:13px;color:var(--df-accent)}
 #panel .tour-card h2{font-size:21px;margin:16px 0 4px;letter-spacing:-.035em}
@@ -825,3 +825,12 @@ html:has(.tour) #root .support :is(.panorama,.metric,.df-panel,.df-account,.focu
  html:not(.quiet-motion) .operations .ticket-item:hover .row>svg{animation:arrowDrift .55s ease-in-out infinite alternate}
 }
 @media(max-width:500px){.operations .day:nth-child(2):is(:hover,:focus-visible)::after{left:0;transform:none}.operations .day:nth-child(6):is(:hover,:focus-visible)::after{right:0;left:auto;transform:none}}
+
+#panel .tour-actions [data-skip]{margin-right:auto;background:none;border:none;padding:6px 2px;color:var(--df-accent);text-decoration:underline;text-underline-offset:4px;font-size:13px}
+#panel .tour-actions [data-skip]:hover{color:var(--ink)}
+@media(max-width:380px){
+ #panel .tour-card{padding:14px}
+ #panel .tour-actions{gap:6px}
+ #panel .tour-actions button{padding-inline:10px;font-size:13px}
+ #panel .tour-actions .primary{min-width:74px}
+}

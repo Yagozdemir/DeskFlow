@@ -65,6 +65,7 @@ transaction(() => {
     )
       db.exec('ALTER TABLE ' + table + ' ADD COLUMN ' + key + ' ' + definition);
   }
+  column('users', 'guideSeen', 'INTEGER NOT NULL DEFAULT 0');
   column('users', 'active', 'INTEGER NOT NULL DEFAULT 1');
   column('tickets', 'waitingReason', "TEXT NOT NULL DEFAULT ''");
   column('tickets', 'reminderDate', "TEXT NOT NULL DEFAULT ''");
@@ -194,7 +195,8 @@ function state(user) {
     ticket.attachments = attachments.all(ticket.id);
     ticket.messages = notes.all(ticket.id).map((m) => ({ ...m, internal: !!m.internal }));
   }
-  return { user, users: users.map(expose), tickets };
+  const showGuide = !sql('SELECT guideSeen FROM users WHERE id=?').get(user.id).guideSeen;
+  return { user, users: users.map(expose), tickets, showGuide };
 }
 function change(user, id, action, body) {
   const ticket = sql('SELECT * FROM tickets WHERE id=?').get(id);
@@ -449,6 +451,10 @@ function editUser(actor, id, { name, department, role, active, reassignTo }) {
 function api(route, req, body) {
   if (route === '/api/login') return login(body);
   const { user, token } = authenticate(req);
+  if (route === '/api/guide-seen') {
+    sql('UPDATE users SET guideSeen=1 WHERE id=? AND guideSeen=0').run(user.id);
+    return { ok: true };
+  }
   if (route === '/api/logout') return { ok: logout(token) };
   const edit = /^\/api\/users\/(\d+)$/.exec(route);
   if (edit) {
