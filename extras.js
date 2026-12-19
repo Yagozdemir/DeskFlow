@@ -576,79 +576,20 @@ function startNightScene(canvas) {
     land = mountain();
     draw();
   }
-  // The flight path is a single curve shared by the pilot and its luminous wake.
+  // Keep the full-size landscape static on sign-in. Only composited layers fly.
   const pilot = banner ? null : document.querySelector('.pilot');
-  let launch = 0;
-  function replay() {
-    if (!pilot || canvas.dataset.paused === 'true') return;
-    launch=clock;
-  }
-  function flightPoint(p) {
-    const mobile=W<850;
-    const u=1-p;
-    const drift= Math.sin(clock*1.15)*.012;
-    const endX=mobile?.74: Math.min(.51, .61-95/W);
-    return [
-      W*(endX-(endX+.12)*u + .16*Math.sin(p*tau)*u)+x*14,
-      H*((mobile?.17:.45)+drift + (mobile?.12:.38)*u - .24*Math.sin(p*tau)*u)+y*10
-    ];
-  }
-  function fly(age){
-    const calm=canvas.dataset.paused==='true';
-    const p=calm?1:1-Math.pow(1-Math.min(1,age/2.15),2);
-    const [px,py]=flightPoint(p);
-    const size=pilot.offsetWidth;
-    pilot.style.transform='translate3d('+(px-size/2)+'px,'+(py-pilot.offsetHeight/2)+'px,0) rotate('+(-20*(1-p)+Math.sin(clock)*5)+'deg) scale('+(.35+.65*p)+')';
-    ctx.save();
-    ctx.globalCompositeOperation='screen';
+  function wake(){
+    const endX = W*(W<850?.74:.50),endY=H*(W<850?.17:.45);
     const path=new Path2D();
-    for(let i=0;i<=110;i++){
-      const [a,b]=flightPoint(p*i/110);
-      if(i===0)path.moveTo(a,b);else path.lineTo(a,b);
-    }
-    ctx.globalAlpha=calm?.28:.25+.7*Math.max(0,1-age/3);
-    ctx.strokeStyle=gradient(ctx,0,0,px,0,[[0,'#00c2ff00'],[.55,'#00bbff'],[1,'#9dffff']]);
-    for(const [width,opacity] of [[24,.08],[10,.2],[3,.65],[1.3,1]]){
-      ctx.lineWidth=width;
-      ctx.globalAlpha*=opacity;
-      ctx.stroke(path);
-      ctx.globalAlpha/=opacity;
-    }
-    for(let i=0;i<56;i++){
-      const q=(i*.618+clock*.072)%1;
-      const [a,b]=flightPoint(q*p);
-      ctx.globalAlpha=q*.85;
-      glow(ctx,a,b+Math.sin(i*11+clock)*15,2+(i%5),'#76ecff');
-    }
-    ctx.globalAlpha=.48;
-    glow(ctx,px,py,size*.61,'#00c2ffaa');
-    ctx.restore();
+    path.moveTo(0,endY+H*.19);
+    path.bezierCurveTo(endX*.52,endY-H*.03,endX*.15,endY+H*.4,endX,endY);
+    ctx.strokeStyle=gradient(ctx,0,0,endX,0,[[0,'#00c2ff00'],[.58,'#00bbff50'],[1,'#9dffffae']]);
+    ctx.lineWidth=1.6;
+    ctx.stroke(path);
   }
-  function warp(age){
-    if(age>1.9||canvas.dataset.paused==='true')return;
-    const t=age/1.9;
-    ctx.save();
-    ctx.translate(X,Y);
-    ctx.globalCompositeOperation='screen';
-    for(let i=0;i<210;i++){
-      const a=i*2.39996, r=Math.pow((i*.7281+t*.86)%1,2)*W;
-      const length=r*(1-t)*.38;
-      const dx=Math.cos(a),dy=Math.sin(a);
-      ctx.globalAlpha=(1-t)*Math.min(1,r/200)*.85;
-      ctx.strokeStyle=i%3?'#94f6ff':'#fff';
-      ctx.lineWidth=.5+i%4*.48;
-      ctx.beginPath();ctx.moveTo(dx*r,dy*r);ctx.lineTo(dx*(r+length),dy*(r+length));ctx.stroke();
-    }
-    ctx.restore();
-  }
-  pilot?.addEventListener('click',replay);
   function draw() {
     if (!sky) return;
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
-    const age=clock-launch;
-    const intro=banner||canvas.dataset.paused==='true'?0:Math.pow(Math.max(0,1-age/2.2),4);
-    ctx.save();
-    ctx.translate(X,Y);ctx.scale(1+intro*.36,1+intro*.36);ctx.translate(-X,-Y);
     ctx.drawImage(sky, 0, 0, W, H);
     ctx.fillStyle = '#e6fcff';
     for (const [a, b, p] of points) {
@@ -681,8 +622,7 @@ function startNightScene(canvas) {
     }
     ctx.drawImage(orb, X - 2.3 * R + x * 8, Y - 1.65 * R + y * 7 + Math.sin(clock * 0.55) * 5, 4.6 * R, 3.3 * R);
     ctx.drawImage(land, -32 - x * 13, -16 - y * 8, W + 64, H + 38);
-    ctx.restore();
-    if(!banner){warp(age);fly(age)}
+    if(!banner)wake();
     if (banner||W>=850) {
       // Fireflies drift at different depths above the forest.
       for (let i = 0; i < Math.min(54, W / 21); i++) {
@@ -716,18 +656,19 @@ function startNightScene(canvas) {
   function pointer(e) {
     tx = (e.clientX / innerWidth) * 2 - 1;
     ty = (e.clientY / innerHeight) * 2 - 1;
+    if(pilot && canvas.dataset.paused!=='true')pilot.style.translate = (tx*13)+'px '+(ty*10)+'px';
   }
   function dispose() {
     stopped = true;
     cancelAnimationFrame(frame);
     observer?.disconnect();
-    pilot?.removeEventListener('click',replay);window.removeEventListener('pointermove', pointer);
+    window.removeEventListener('pointermove', pointer);
     sky = orb = land = null;
   }
   window.addEventListener('pointermove', pointer, { passive: true });
   observer = new ResizeObserver(resize);
   observer.observe(canvas);
-  frame = requestAnimationFrame(tick);
+  if(banner)frame = requestAnimationFrame(tick);
   return dispose;
 }
 

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added a local role-aware ticket assistant, Turkish and English controls, a smoother sign-in flight and a robot transition into the workspace.
+
 - Added a replayable space flight to sign-in with parallax, an animated robot and reduced-motion support.
 
 - Show the skippable tour once per account and keep manual replay available. Pair the dark blue theme with white and ice blue across the portal.

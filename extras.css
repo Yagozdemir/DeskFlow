@@ -841,7 +841,7 @@ html #root .night-login .pilot{
  border:0;background:none;padding:0;box-shadow:none;border-radius:50%;will-change:transform;opacity:1
 }
 #root .pilot .flow-bot{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 9px 16px #00192ebb);transition:scale .35s}
-#root .pilot:not(:disabled):hover .flow-bot{scale:1.12}
+
 #root .night-login #signin{isolation:isolate;position:relative}
 #root .night-login #signin:before{content:"";pointer-events:none;position:absolute;inset:-1px;border-radius:inherit;padding:1.5px;background:conic-gradient(from var(--orbit),transparent 0 35%,#7befff 42%,#fff 44%,transparent 50% 86%,#00c2ff 94%,transparent);mask:linear-gradient(white 0 0) content-box exclude,linear-gradient(white 0 0)}
 @property --orbit{syntax:"<angle>";inherits:false;initial-value:0deg}
@@ -863,5 +863,87 @@ html[data-theme=dark] #root .night-story h2 span+span{background:linear-gradient
 @media(max-width:849px){html #root .night-login .pilot{width:clamp(92px,26vw,140px)}}
 @media(min-width:850px) and (max-width:1150px){html #root .night-login .pilot{width:106px}}
 
-html #root .night-login button.pilot {transition:none;animation:none}
+
 html.quiet-motion #root .night-login .pilot *{animation:none!important}
+
+html #root .night-login .pilot{left:50%;top:45%;pointer-events:none;transform:translate3d(-50%,-50%,0);transition:translate .38s ease-out}
+html #root .night-login #signin{backdrop-filter:none;background-color:#00293e}
+html[data-theme=light] #root .night-login #signin{background:#fffffff7}
+html #root .night-login #signin:before{animation:none}
+#night-sky{transform-origin:31% 34%}
+.streaks,.meteor{position:absolute;left:31%;top:34%;pointer-events:none;opacity:0;z-index:-1}
+.streaks i{position:absolute;transform-origin:0 0;transform:rotate(var(--a)) translateX(var(--r));width:90px;height:1px;background:linear-gradient(90deg,transparent,#c4faff)}
+.meteor{left:66%;top:0;width:140px;height:2px;background:linear-gradient(90deg,white,transparent);border-radius:50%}
+.courier{position:fixed;z-index:9999;top:0;left:0;width:180px;pointer-events:none;will-change:transform}
+.courier svg{display:block;width:100%;overflow:visible;filter:drop-shadow(0 6px 20px #00c2ff80)}
+.courier:before,.courier:after{content:'';position:absolute;inset:10%;border:2px solid #7befff;border-radius:50%;box-shadow:0 0 20px #00c2ff,inset 0 0 18px #00c2ff;animation:jumpRing .89s .15s both}
+.courier:after{animation-delay:.28s}
+@keyframes jumpRing{0%{opacity:0;transform:scale(.7)}30%{opacity:.82}100%{opacity:0;transform:scale(4)}}
+@keyframes descend{from{transform:scale(1.34)}}
+@keyframes starJump{0%{opacity:0;transform:scale(.24)}24%{opacity:.82}100%{opacity:0;transform:scale(2.8)}}
+@keyframes meteorSlide{0%{opacity:0;transform:rotate(-23deg)}8%{opacity:.95}27%,100%{opacity:0;transform:translate(-46vw,20vw) rotate(-23deg)}}
+@keyframes arrival{0%{transform:translate3d(-66vw,24vh,0) rotate(-35deg) scale(.32)}45%{transform:translate3d(-28vw,0,0) rotate(12deg) scale(.64)}68%{transform:translate3d(-16vw,7vh,0) rotate(-18deg) scale(.78)}100%{transform:translate3d(-50%,-50%,0)}}
+@media(prefers-reduced-motion:no-preference){
+ .launch #night-sky{animation:descend 1.95s cubic-bezier(.15,.72,.22,1) both}
+ .launch .streaks{animation:starJump 1.52s ease-out both}
+ html #root .launch .pilot{animation:arrival 1.85s cubic-bezier(.24,.43,.28,1) backwards}
+ html:not(.quiet-motion) .meteor{animation:meteorSlide 7s 1s linear infinite}
+}
+@media(max-width:849px){
+ html #root .night-login .pilot{left:74%;top:17%}
+ #night-sky{transform-origin:50% 15%}
+ .streaks{left:50%;top:15%}
+}
+
+#root .language-switch{display:inline-flex;align-items:center;gap:2px;padding:3px;border:1px solid var(--line);border-radius:22px;background:var(--df-dock);flex:none}
+html body #root :is(.head-tools,.sky-tools) .language-switch button{display:grid;place-items:center;padding:0;width:30px;height:30px;min-height:0;font-size:11px;font-weight:700;color:var(--muted);border-radius:50%;border:0;background:transparent}
+#root .language-switch button:before{display:none}
+html body #root :is(.head-tools,.sky-tools) .language-switch button[aria-pressed=true]{color:var(--df-on-accent);background:var(--df-accent)}
+html body #root .language-switch button:hover{box-shadow:inset 0 0 0 1px var(--df-accent)}
+@media(max-width:600px){
+ #root .support .content>header>span{display:none}
+ #root .support .content>header .head-tools{width:100%;justify-content:flex-end;gap:5px}
+ #root .night-login .sky-tools{inset-inline:10px;gap:5px}
+ #root .sky-tools .brand{font-size:18px;padding-inline:3px}
+ #root .sky-tools .brand img{width:25px;height:25px}
+ html body #root :is(.head-tools,.sky-tools) .language-switch button{width:25px;height:25px}
+}
+#root .sky-tools .language-switch{margin-left:auto}
+#root .sky-tools #motion-switch{margin-left:4px}
+@media(max-width:370px){#root .night-login .sky-tools .brand{font-size:16px;gap:4px;padding:3px}#root .night-login .sky-tools>button{width:32px;height:32px;min-height:32px;padding:4px}}
+
+/* Local support assistant */
+#df-helper{position:fixed;z-index:24;right:22px;bottom:20px;color:var(--ink);--chat-bg:#002b40;--bubble:#003e5c;--chat-line:#286079}
+html[data-theme=light] #df-helper{--chat-bg:white;--bubble:#edf8ff;--chat-line:#c1dfec}
+html #root #df-helper .ask-launch{display:block;width:68px;height:68px;border-radius:50%;padding:0;overflow:visible;background:radial-gradient(ellipse at 30% 12%,#006e96,#001f2e 86%);box-shadow:0 6px 22px #001a3255,0 0 0 1px #55e7ff88;border:0}
+#df-helper .flow-bot{width:84px;height:auto;overflow:visible;margin:-5px -8px 0;display:block}
+#df-helper .ask-launch:hover{transform:translateY(-3px)}
+#ask-window{position:absolute;right:0;bottom:80px;width:min(365px,calc(100vw - 28px));height:min(480px,calc(100dvh - 126px));display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden;background:var(--chat-bg);box-shadow:0 16px 55px #001f2e44;border:1px solid var(--chat-line);border-radius:22px;animation:flowPop .24s ease-out}
+#df-helper .ask-top,#df-helper .ask-input{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px;margin:0}
+#df-helper .ask-top{background:var(--bubble);border-bottom:1px solid var(--chat-line)}
+#df-helper .ask-top small{display:block;font-size:12px;margin-top:3px}
+#df-helper .ask-log{overflow:auto;overscroll-behavior:contain;padding:15px}
+#df-helper .ask-log p{padding:12px 14px;margin:0 0 8px;line-height:1.54;font-size:14px;color:inherit}
+#df-helper .ask-answer,#df-helper .ask-me{margin-bottom:14px;overflow-wrap:anywhere;animation:flowPop .22s ease-out}
+#df-helper .ask-answer p{background:var(--bubble);border-radius:4px 16px 16px}
+#df-helper .ask-me p{margin-left:auto;background:#00688e;color:white;border-radius:16px 4px 16px 16px;width:fit-content;max-width:90%}
+html #root #df-helper .ask-log button{display:inline-flex;padding:8px 10px;margin:3px 5px 3px 0;font-size:13px;border:1px solid var(--chat-line);color:var(--df-accent);border-radius:12px;min-height:34px;text-align:left}
+html #root #df-helper .ask-log button:hover{border-color:var(--df-accent);background:var(--bubble)}
+#df-helper .ask-input{border-top:1px solid var(--chat-line)}
+#df-helper .ask-input input{margin:0;min-width:0;flex:1;font-size:14px;padding:10px;border-radius:12px;color:inherit;background:var(--bubble);border:1px solid var(--chat-line)}
+#df-helper .ask-input button,#df-helper .ask-top button{width:40px;height:40px;padding:0;margin:0;flex:none}
+body:has(#new-ticket) #df-helper:has(#ask-window[hidden]){visibility:hidden}
+@media(max-width:849px){
+ #df-helper{right:14px;bottom:calc(14px + env(safe-area-inset-bottom))}
+ .operations #df-helper{bottom:calc(82px + env(safe-area-inset-bottom))}
+ html #root #df-helper .ask-launch{width:54px;height:54px}
+ #df-helper .flow-bot{width:70px}
+ #ask-window{bottom:65px;height:min(460px,calc(100dvh - 170px))}
+ #df-helper .ask-input input{font-size:16px}
+}
+
+html body #root #df-helper .ask-me p{color:#fff}
+html body #root #df-helper .ask-answer p{color:var(--ink)}
+html body #root #df-helper .ask-input input::placeholder{color:var(--muted)}
+html body #root #df-helper .ask-input button svg{display:block}
+@media(max-width:849px){html body #root .staff .content{padding-bottom:88px}}

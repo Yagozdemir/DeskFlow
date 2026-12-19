@@ -501,7 +501,7 @@ function api(route, req, body) {
 }
 const mime = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml' };
 const files =
-  /^\/(?:index\.html|favicon\.svg|app\.js|service-desk\.js|styles\.css|portal\.(?:js|css|html)|art\.svg|extras\.(?:js|css)|(?:pages|components)\/[\w-]+\.html)$/;
+  /^\/(?:index\.html|favicon\.svg|app\.js|service-desk\.js|styles\.css|portal\.(?:js|css|html)|art\.svg|locale\.js|extras\.(?:js|css)|(?:pages|components)\/[\w-]+\.html)$/;
 const port = Number(process.env.PORT || 8787);
 http
   .createServer(async (req, res) => {
@@ -516,7 +516,7 @@ http
           route === '/v1' ? '/index.html' : route === '/' || route === '/index.html' ? '/portal.html' : route;
         check(
           files.test(asset) &&
-            (demo || /^\/(?:portal\.(?:js|html|css)|extras\.(?:js|css)|favicon\.svg|art\.svg)$/.test(asset)),
+            (demo || /^\/(?:portal\.(?:js|html|css)|locale\.js|extras\.(?:js|css)|favicon\.svg|art\.svg)$/.test(asset)),
           404,
         );
         const data = await fs.promises.readFile(path.join(__dirname, asset));

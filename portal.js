@@ -737,7 +737,9 @@
     if ($('#create[aria-busy]')) e.preventDefault();
     else dismiss();
   };
-  let disposeSky;
+  let disposeSky,
+    entered = false,
+    boarding = false;
   function login() {
     alerts.stop();
     clearUploads();
@@ -764,7 +766,8 @@
     const reduce = matchMedia('(prefers-reduced-motion: reduce)');
     function motion(paused) {
       document.documentElement.classList.toggle('quiet-motion', paused);
-      sky.dataset.paused = String(paused); if($('.pilot'))$('.pilot').disabled=paused;
+      sky.dataset.paused = String(paused);
+      if (paused) sky.closest('.night-login').classList.remove('launch');
       toggle.setAttribute('aria-label', paused ? 'Animasyonu başlat' : 'Animasyonu duraklat');
       toggle.title = toggle.getAttribute('aria-label');
       toggle.innerHTML = paused
@@ -778,8 +781,23 @@
     };
     disposeSky?.();
     mountTheme();
-    sky.insertAdjacentHTML('afterend','<button type="button" class="pilot" aria-label="Uçuşu tekrar oynat" title="Uçuşu tekrar oynat">'+flowBot+'</button>');
-    $('.pilot').disabled=sky.dataset.paused==='true';disposeSky = startNightScene(sky);
+    if (typeof mountLanguage === 'function') mountLanguage();
+    const scene = $('.night-login');
+    const streaks = Array.from(
+      { length: 44 },
+      (_, i) => '<i style="--a:' + i * 137.51 + 'deg;--r:' + (40 + ((i * 73) % 320)) + 'px"></i>',
+    ).join('');
+    sky.insertAdjacentHTML(
+      'afterend',
+      '<div class="streaks" aria-hidden="true">' +
+        streaks +
+        '</div><div class="pilot" aria-hidden="true">' +
+        flowBot +
+        '</div><i class="meteor" aria-hidden="true"></i>',
+    );
+    if (!entered && !reduce.matches && sky.dataset.paused !== 'true') scene.classList.add('launch');
+    entered = true;
+    disposeSky = startNightScene(sky);
   }
   let stateTag = '';
   async function api(path, data, conditional = false) {
@@ -1517,6 +1535,236 @@
     },
     { passive: true },
   );
+  function mountHelper() {
+    const widget = document.createElement('div');
+    widget.id = 'df-helper';
+    const staff = me.role === 'staff',
+      admin = me.role === 'admin';
+    const lang = (tr, en) => (document.documentElement.lang === 'en' ? en : tr);
+    const robot = flowBot.replaceAll('id="', 'id="helper-').replaceAll('url(#', 'url(#helper-');
+    widget.innerHTML = `<button type="button" class="ask-launch" aria-controls="ask-window" aria-expanded="false">${robot}</button>
+    <section id="ask-window" role="region" aria-labelledby="ask-heading" hidden>
+      <div class="ask-top"><div><strong id="ask-heading"></strong><small></small></div><button type="button" class="ask-close">${icon('close')}</button></div>
+      <div class="ask-log" role="log" aria-live="polite" aria-relevant="additions"></div>
+      <form class="ask-input"><input required maxlength="360" autocomplete="off"><button class="primary">${icon('arrow')}</button></form>
+    </section>`;
+    $('.support').append(widget);
+    const get = (s) => widget.querySelector(s),
+      launch = get('.ask-launch'),
+      win = get('section'),
+      log = get('.ask-log'),
+      input = get('input');
+    const employee = () => me.name.trim().split(/\s+/)[0];
+    const choose = (tr, en, action) => [lang(tr, en), action];
+    const pageLink = (tr, en, key) => choose(tr, en, () => $(`aside [data-page="${key}"]`)?.click());
+    const createLink = choose('Yeni talep', 'New ticket', () => newRequest());
+    const guideLink = choose('Rehberi aç', 'Start tour', guide);
+    const mine = pageLink('Taleplerimi göster', 'My tickets', 'mine');
+    const pool = pageLink('Havuza git', 'Open queue', 'pool');
+    const closed = pageLink('Kapatılanlar', 'Closed tickets', 'closed');
+    function answer(text) {
+      const q = normalizeText(text);
+      const opening = staff ? createLink : pool;
+      const reply = (tr, en, ...actions) => bubble(lang(tr, en), actions);
+      const id = q.match(/(?:#|df[- ]?|talep\s*|ticket\s*)?(\d{1,9})\b/);
+      if (id && (/#|df[- ]|talep|ticket|durum|status/.test(q) || /^\d+$/.test(q))) {
+        const t = state.tickets.find((t) => t.id === Number(id[1]));
+        if (!t)
+          return reply(
+            'Bu numarada erişebildiğin bir talep bulamadım. Numarayı kontrol eder misin?',
+            'I can’t find that number among the tickets you can access. Check the number.',
+            mine,
+          );
+        const owner = state.users.find((u) => u.id === t.assigneeId)?.name;
+        return reply(
+          `${number(t)} · ${statuses[t.status]}. ${owner ? 'Sorumlu ekip üyesi ' + owner + '.' : 'Henüz atanmadı.'}`,
+          `${number(t)} · ${{ new: 'New', active: 'In progress', waiting: 'On hold', closed: 'Closed' }[t.status]}. ${owner ? 'Assigned to ' + owner + '.' : 'Unassigned.'}`,
+          choose('Talebi aç', 'View ticket', () => detail(t.id)),
+        );
+      }
+      if (/rehber|tur\b|guide|tour/.test(q))
+        return reply(
+          'Rehber her adımda ilgili alanı çerçeveyle gösterir. Ok tuşlarıyla ilerleyebilirsin.',
+          'The tour highlights each control. Use the arrow keys to navigate.',
+          guideLink,
+        );
+      if (/bildirim|ses|notification|mute|sound/.test(q))
+        return reply(
+          staff
+            ? 'Sağ üstteki zilden yanıtları ve talep geçmişini görebilirsin.'
+            : 'Sağ üstteki zile bas. Ayarlar sekmesinde yeni talep sesini açabilir, değiştirebilir ve deneyebilirsin.',
+          staff
+            ? 'Open the bell at the top to see replies and ticket activity.'
+            : 'Open the bell and choose Settings to change or test the new ticket sound.',
+          choose('Bildirimleri aç', 'Notifications', () => openInbox(staff ? 'all' : 'settings')),
+        );
+      if (/tema|karanlik|ayd(inlik)?\b|theme|dark mode|animasyon|dil|language/.test(q))
+        return reply(
+          'Üst çubukta TR ve EN ile dili, güneş veya ay ile temayı değiştir. Duraklat düğmesi hareketleri durdurur.',
+          'Use TR and EN in the header to switch languages. The sun or moon changes the theme. Pause stops animations.',
+        );
+      if (/rapor|report|istatistik|kullanici|hesap ekle|personel ekle|add staff/.test(q)) {
+        const reports = /rapor|report|istatistik/.test(q);
+        if (!admin)
+          return reply(
+            'Bu işlem için yönetici yetkisi gerekiyor. Kurumundaki DeskFlow yöneticisine başvurabilirsin.',
+            'Only admins can do this. Contact your DeskFlow administrator.',
+          );
+        return reports
+          ? reply(
+              'Raporlar sayfasında başlangıç ve bitiş tarihi seç. O dönemde açılan taleplerin yanıt sürelerini ve ekip yükünü görebilirsin.',
+              'Choose dates under Reports to review response times and workload.',
+              pageLink('Raporları aç', 'Reports', 'reports'),
+            )
+          : reply(
+              'Personel sayfasında Personel ekle ile hesap oluştur. Rol değiştirmek için kişinin satırında Düzenle seçeneğini kullan.',
+              'Use Add staff on the Staff page to create an account. Choose Edit to change a role.',
+              pageLink('Personel', 'Staff', 'users'),
+            );
+      }
+      if (/yeniden ac|tekrar ac|reopen|sorun devam/.test(q))
+        return reply(
+          'Kapatılanlar sayfasından kaydı seçip Yeniden aç düğmesine bas. Önceki çözüm geçmişte kalır.',
+          'Open a closed ticket and choose Reopen. Previous solutions remain in the history.',
+          closed,
+        );
+      if (/dosya|ekran gor|fotograf|resim|upload|attach|screenshot|file/.test(q))
+        return staff
+          ? reply(
+              'Yeni talepte kategori seç. Dosya ekle alanına sürükle veya ekran görüntüsünü Ctrl + V ile yapıştır. En fazla 5 dosya, dosya başına 5 MB ve toplam 10 MB ekleyebilirsin.',
+              'Choose a category and drag files into the form or paste a screenshot with Ctrl + V. Up to 5 files, 5 MB each and 10 MB total.',
+              createLink,
+            )
+          : reply(
+              'Talebi aç. Personelin gönderdiği ekler açıklamanın altında görünür. Görsele tıklayarak büyütebilir veya İndir ile kaydedebilirsin.',
+              'Open a ticket to view attachments below the description. Click an image to enlarge it or choose Download.',
+              mine,
+            );
+      if (/sifre|parola|password/.test(q))
+        return reply(
+          'Parolanı buraya yazma. Erişim sorunu için kurumundaki IT ekibine ulaş.',
+          'Never enter your password here. Contact your IT team for account access.',
+          opening,
+        );
+      if (!staff && /devret|ata\b|transfer|assign\b|bekle|hold|kapat|clos|not\b|note|cozum|resolve/.test(q))
+        return reply(
+          'Üzerindeki talebi aç. Görevi ata veya devret ile sorumluyu değiştir. Dahili notu yalnızca IT görür. Beklemeye al ile takip tarihi seçebilir veya Talebi kapat ile çözümünü kaydedebilirsin.',
+          'Open a ticket assigned to you. Transfer it to another agent, add an IT-only internal note, set a follow-up date on hold or close it with a solution.',
+          mine,
+        );
+      if (/takip|durum|talebim|taleplerim|yanit|mesaj|kim bak|status|my ticket|reply|track/.test(q))
+        return reply(
+          'Listeden talebi açarak durumunu, sorumluyu ve yazışmaları inceleyebilirsin. Buraya #DF-0001 gibi bir numara da yazabilirsin.',
+          'Open a ticket to see its status, assignee and replies. You can also enter a number like #DF-0001 here.',
+          mine,
+          closed,
+        );
+      if (
+        /talep|ticket|destek|ariza|bilgisayar|yazici|internet|vpn|havuz|ustlen|uzerime|claim|problem|support|printer|computer/.test(
+          q,
+        )
+      )
+        return staff
+          ? reply(
+              'Yeni talep düğmesine basıp bir kategori seç. Başlık, konum ve sorunu yaz. İşine etkisini seçip Talebi gönder düğmesine bas.',
+              'Select New ticket and choose a category. Enter the title, location and issue. Choose the impact and submit.',
+              createLink,
+            )
+          : reply(
+              'Talep havuzundan bir kayıt seç. Üzerime al ile sana atanır. Sonra Üzerimdeki talepler bölümünden devam edebilirsin.',
+              'Choose a ticket in the queue and click Claim. Continue from Assigned to me.',
+              pool,
+              mine,
+            );
+      if (/tesekkur|sag ol|thanks/.test(q)) return reply('Rica ederim!', 'You’re welcome!');
+      return reply(
+        'Talep işlemleri konusunda yardımcı olabilirim. Talep numaranı yazabilir veya aşağıdan bir konu seçebilirsin.',
+        'I can help with DeskFlow tickets. Enter your ticket number or choose a topic below.',
+        ...suggestions(),
+      );
+    }
+    function suggestions() {
+      const topics = staff
+        ? [
+            ['Talep nasıl açılır?', 'How do I submit a ticket?'],
+            ['Dosya ekleme', 'Attach a file'],
+            ['Talebim nerede?', 'My ticket status'],
+          ]
+        : [
+            ['Talep nasıl üstlenilir?', 'How do I claim a ticket?'],
+            ['Bildirim sesi', 'Notification sound'],
+            admin ? ['Raporlar', 'Reports'] : ['Talep kapatma', 'Close a ticket'],
+          ];
+      return topics.map(([tr, en]) => [lang(tr, en), () => ask(lang(tr, en)), true]);
+    }
+    function bubble(text, actions = [], own = false) {
+      const item = document.createElement('div');
+      item.className = own ? 'ask-me' : 'ask-answer';
+      const body = document.createElement('p');
+      body.textContent = text;
+      item.append(body);
+      for (const [label, action, keepOpen] of actions) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = label;
+        b.onclick = () => {
+          if (!keepOpen) toggle(false);
+          action();
+        };
+        item.append(b);
+      }
+      log.append(item);
+      while (log.children.length > 40) log.firstChild.remove();
+      log.scrollTop = log.scrollHeight;
+    }
+    function ask(q) {
+      if (!q.trim()) return;
+      input.value = '';
+      bubble(q, [], true);
+      answer(q);
+      input.focus({ preventScroll: true });
+    }
+    function toggle(open) {
+      win.hidden = !open;
+      launch.setAttribute('aria-expanded', String(open));
+      if (open) {
+        input.focus({ preventScroll: true });
+        log.scrollTop = log.scrollHeight;
+      } else launch.focus({ preventScroll: true });
+    }
+    function labels() {
+      const title = lang('DeskFlow Asistanı', 'DeskFlow Assistant');
+      get('#ask-heading').textContent = title;
+      launch.title = title;
+      launch.setAttribute('aria-label', title);
+      get('.ask-top small').textContent = lang('Otomatik yanıt · Bu oturumda', 'Automated replies · This session');
+      get('.ask-close').setAttribute('aria-label', lang('Sohbeti kapat', 'Close chat'));
+      input.placeholder = lang('Bir soru veya talep numarası yaz', 'Ask a question or enter a ticket ID');
+      input.setAttribute('aria-label', input.placeholder);
+      get('.ask-input button').setAttribute('aria-label', lang('Gönder', 'Send'));
+      log.replaceChildren();
+      bubble(
+        lang(
+          'Merhaba ' + employee() + '! DeskFlow’da ne yapmak istiyorsun?',
+          'Hi ' + employee() + '! What would you like to do in DeskFlow?',
+        ),
+        suggestions(),
+      );
+    }
+    labels();
+    launch.onclick = () => toggle(win.hidden);
+    get('.ask-close').onclick = () => toggle(false);
+    widget.onkeydown = (e) => {
+      if (e.key === 'Escape') toggle(false);
+    };
+    widget.onclick = (e) => e.stopPropagation();
+    get('form').onsubmit = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      ask(input.value);
+    };
+    root.querySelector('.language-switch')?.addEventListener('click', labels);
+  }
   function render() {
     disposeSky?.();
     disposeSky = null;
@@ -1545,11 +1793,13 @@
  <div id="list"></div></section></div>`;
     list();
     mountTheme();
+    if (typeof mountLanguage === 'function') mountLanguage();
     alerts.paint();
     const hero = $('.panorama');
     hero.insertAdjacentHTML('afterbegin', '<canvas class="sky-strip" aria-hidden="true"></canvas>');
     if (!staff || hero.classList.contains('home')) hero.insertAdjacentHTML('beforeend', flowBot);
     mountWorkspaceTools();
+    mountHelper();
     disposeSky = startNightScene($('.sky-strip'));
     $('.rail-tips').hidden = tipsOff();
     if (page === 'dashboard') $('.content').append($('.charts'));
@@ -1976,8 +2226,81 @@
     initAttachmentList(t);
     if ($('#message textarea')) $('#message textarea').placeholder = 'Mesajını yaz…';
   }
-  async function refresh(force = false) {
-    if (forcing && !force) return;
+  async function flyToDesk() {
+    const scene = $('.night-login'),
+      pilot = $('.pilot');
+    if (
+      !scene ||
+      !pilot ||
+      document.documentElement.classList.contains('quiet-motion') ||
+      matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      render();
+      return;
+    }
+    const r = pilot.getBoundingClientRect(),
+      w = innerWidth,
+      h = innerHeight;
+    const courier = document.createElement('div');
+    courier.className = 'courier';
+    courier.setAttribute('aria-hidden', 'true');
+    courier.innerHTML = flowBot.replaceAll('id="', 'id="travel-').replaceAll('url(#', 'url(#travel-');
+    document.body.append(courier);
+    pilot.style.visibility = 'hidden';
+    root.inert = true;
+    const pose = (x, y, size, angle) => ({
+      transform:
+        'translate3d(' +
+        x +
+        'px,' +
+        y +
+        'px,0) translate(-50%,-50%) rotate(' +
+        angle +
+        'deg) scale(' +
+        size / 180 +
+        ')',
+    });
+    const center = pose(w * 0.5, h * 0.46, Math.min(w * 0.55, 280), -6);
+    try {
+      const flight = courier.animate(
+        [
+          pose(Math.max(0, r.x + r.width / 2), r.y + r.height / 2, r.width, 0),
+          pose(w * 0.4, h * 0.35, Math.min(w * 0.36, 185), -27),
+          center,
+        ],
+        { duration: 535, easing: 'cubic-bezier(.34,0,.25,1)', fill: 'forwards' },
+      );
+      scene.animate(
+        [
+          { opacity: 1, transform: 'scale(1)' },
+          { opacity: 0, transform: 'scale(1.32)' },
+        ],
+        { duration: 535, easing: 'ease-in', fill: 'forwards' },
+      );
+      await flight.finished;
+      render();
+      window.scrollTo(0, 0);
+      const target = $('.panorama .flow-bot');
+      if (target) target.style.visibility = 'hidden';
+      const dest = (target || $('.panorama')).getBoundingClientRect();
+      entrance();
+      await courier.animate(
+        [
+          center,
+          pose(w * 0.64, h * 0.23, Math.min(215, w * 0.4), 21),
+          pose(dest.x + dest.width / 2, dest.y + dest.height / 2, target ? dest.width : 0, 0),
+        ],
+        { duration: 565, easing: 'cubic-bezier(.25,.55,.22,1)', fill: 'forwards' },
+      ).finished;
+    } finally {
+      courier.remove();
+      root.inert = false;
+      const target = $('.panorama .flow-bot');
+      if (target) target.style.visibility = '';
+    }
+  }
+  async function refresh(force = false, handoff = false) {
+    if ((forcing || boarding) && !force) return;
     const rev = ++revision;
     let next;
     if (force) forcing = true;
@@ -1995,7 +2318,8 @@
     state = next;
     me = state.user;
     const newAlert = alerts.sync();
-    if (force || !$('.support')) render();
+    if (handoff) await flyToDesk();
+    else if (force || !$('.support')) render();
     else if (changes.length || usersChanged) liveRefresh();
     if (firstVisit) {
       guide();
@@ -2186,17 +2510,12 @@
       if (f.id === 'signin') {
         alerts.unlock();
         token = sessionStorage.dfPortal = (await api('login', e.demo ? { demo: e.demo } : d)).token;
-        if (!(
-          document.documentElement.classList.contains('quiet-motion') ||
-          matchMedia('(prefers-reduced-motion: reduce)').matches
-        )) {
-          await $('.night-login').animate([{ opacity: 1 }, { opacity: 0, transform: 'scale(1.035)' }], {
-            duration: 240,
-            easing: 'ease-in',
-          }).finished;
+        boarding = true;
+        try {
+          await refresh(true, true);
+        } finally {
+          boarding = false;
         }
-        await refresh(true);
-        if (!panel.open) entrance();
         return;
       }
       if (f.id === 'create' || f.id === 'add') {
