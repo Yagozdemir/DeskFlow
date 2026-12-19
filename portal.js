@@ -4,7 +4,26 @@
   const root = $('#root'),
     panel = $('#panel');
   const icons = {
-    ...DESK_ICONS,
+    inbox: '<path d="M3 13 6 5h12l3 8v6H3zM3 13h5l2 3h4l2-3h5"/>',
+    notifications: '<path d="M18 8a6 6 0 0 0-12 0c0 6-3 7-3 9h18c0-2-3-3-3-9M10 21h4"/>',
+    'my-tickets': '<circle cx="12" cy="7" r="3"/><path d="M4 20v-2a6 6 0 0 1 6-6h2m3 5 2 2 4-4"/>',
+    'ticket-detail': '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="2.5"/>',
+    'ticket-priority': '<path d="M5 20V4m0 1h14l-3 4 3 4H5"/>',
+    sla: '<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>',
+    assets: '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/>',
+    users: '<circle cx="12" cy="7" r="4"/><path d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2"/>',
+    teams:
+      '<circle cx="9" cy="7" r="3"/><path d="M2 20v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2m1-15a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 4v2"/>',
+    incidents: '<path d="M12 3 2 20h20zM12 9v4m0 3h.01"/>',
+    requests: '<rect x="5" y="5" width="14" height="16" rx="2"/><path d="M9 5V3h6v2m-6 7 2 2 4-4m-6 7h6"/>',
+    catalog:
+      '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M17.5 14v7M14 17.5h7"/>',
+    activity: '<path d="M3 12h4l3-7 4 14 3-7h4"/>',
+    access: '<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/>',
+    network:
+      '<rect x="9" y="3" width="6" height="5" rx="1"/><rect x="3" y="16" width="6" height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/><path d="M12 8v4m-6 4v-4h12v4"/>',
+    software: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 8h18m-12 4-2 2 2 2m6-4 2 2-2 2"/>',
+
     search: '<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>',
     knowledge: '<path d="M12 6q-4-3-10-1v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14Z"/>',
     speaker: '<path d="M3 9h4l5-4v14l-5-4H3zM16 8a6 6 0 0 1 0 8M19 5a10 10 0 0 1 0 14"/>',
@@ -33,7 +52,409 @@
     new Date(v).toLocaleString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
   const name = (id) => esc(state.users.find((u) => u.id === id)?.name || 'Atanmadı');
   const number = (t) => '#DF-' + String(t.id).padStart(4, '0');
-  const status = (t) => `<span class="badge ${t.status}">${statuses[t.status]}</span>`;
+  const status = (t) => `<span class="badge ${t.status}">${statusIcon(t.status)}${statuses[t.status]}</span>`;
+  icons.more = '<circle cx="4" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="20" cy="12" r="1"/>';
+  icons.hold = '<path d="M8 6v12m8-12v12" stroke-width="3"/>';
+  icons.processing = '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/>';
+  function statusIcon(key) {
+    return icon({ new: 'inbox', active: 'processing', waiting: 'hold', closed: 'check' }[key]);
+  }
+
+  function mountWorkspaceTools() {
+    const media = matchMedia('(prefers-reduced-motion: reduce)');
+    const paused = () => localStorage.getItem('dfMotion') === 'paused' || media.matches;
+    const motion = document.createElement('button');
+    motion.type = 'button';
+    motion.id = 'workspace-motion';
+    function paintMotion() {
+      const quiet = paused();
+      document.documentElement.classList.toggle('quiet-motion', quiet);
+      motion.title = media.matches
+        ? 'Cihazda hareket azaltma açık'
+        : quiet
+          ? 'Animasyonları aç'
+          : 'Hareketi azalt';
+      motion.setAttribute('aria-label', motion.title);
+      motion.disabled = media.matches;
+      motion.innerHTML = icon(quiet ? 'play' : 'hold');
+    }
+    motion.onclick = () => {
+      localStorage.setItem('dfMotion', paused() ? 'active' : 'paused');
+      paintMotion();
+    };
+    $('.head-tools').insertBefore(motion, $('#theme-toggle'));
+    paintMotion();
+
+    if (me.role === 'staff') return;
+    const entries = pages();
+    const main = { dashboard: 'Genel bakış', pool: 'Havuz', mine: 'İşlerim' };
+    const others = Object.keys(entries).filter((key) => !(key in main));
+    const active = (key) => (page === key ? 'aria-current="page"' : '');
+    const dock = document.createElement('div');
+    dock.className = 'mobile-dock';
+    dock.setAttribute('role', 'navigation');
+    dock.setAttribute('aria-label', 'Ana menü');
+    dock.innerHTML =
+      Object.entries(main)
+        .map(
+          ([key, label]) =>
+            '<button data-page="' + key + '" ' + active(key) + '>' + icon(entries[key][1]) + label + '</button>',
+        )
+        .join('') +
+      '<button aria-haspopup="dialog" class="' +
+      (others.includes(page) ? 'current' : '') +
+      '">' +
+      icon('more') +
+      'Diğer</button>';
+    dock.lastElementChild.onclick = () => {
+      show(
+        'Diğer sayfalar',
+        '<div class="more-pages">' +
+          others
+            .map(
+              (key) =>
+                '<button data-destination="' +
+                key +
+                '" ' +
+                active(key) +
+                '>' +
+                icon(entries[key][1]) +
+                entries[key][0] +
+                icon('arrow') +
+                '</button>',
+            )
+            .join('') +
+          '</div>',
+      );
+      $('.more-pages').onclick = (event) => {
+        const item = event.target.closest('[data-destination]');
+        if (!item) return;
+        event.stopPropagation();
+        dismiss();
+        $('aside [data-page="' + item.dataset.destination + '"]').click();
+      };
+    };
+    $('.operations').append(dock);
+  }
+
+  let forcing = false,
+    demoMode = false,
+    excludeSelf = false,
+    limit = 20,
+    feedMode = 'unread',
+    feedLimit = 25;
+  const normalizeText = (s) =>
+    String(s).toLocaleLowerCase('tr').replaceAll('ı', 'i').normalize('NFD').replace(/\p{M}/gu, '').trim();
+  function matcher(value) {
+    const q = normalizeText(value),
+      people = new Map(state.users.map((u) => [u.id, u.name]));
+    return (t) =>
+      normalizeText(
+        [number(t), t.title, t.category, people.get(t.ownerId), people.get(t.assigneeId)].join(' '),
+      ).includes(q);
+  }
+  const selectedTicket = () => state.tickets.find((t) => t.id === selected);
+  function elapsed(s) {
+    const m = Math.max(0, Math.floor((Date.now() - Date.parse(s)) / 60000));
+    return m < 1
+      ? '1 dk’dan az'
+      : m < 60
+        ? m + ' dk'
+        : m < 1440
+          ? Math.floor(m / 60) + ' sa ' + (m % 60) + ' dk'
+          : Math.floor(m / 1440) + ' gün ' + (Math.floor(m / 60) % 24) + ' sa';
+  }
+  function due(t) {
+    return t.status === 'waiting' && t.reminderDate && new Date(t.reminderDate + 'T00:00:00') <= new Date();
+  }
+  function waitInfo(t) {
+    if (t.status !== 'waiting') return '';
+    return `<small class="follow ${due(t) ? 'due' : ''}">${esc(t.waitingReason || 'Beklemede')}${t.reminderDate ? ' · ' + (due(t) ? 'Takip zamanı geldi' : 'Takip') + ' · ' + esc(t.reminderDate.split('-').reverse().join('.')) : ''}</small>`;
+  }
+  function ranking(t) {
+    if (page === 'dashboard' && t.status === 'new' && t.priority === urgency[2]) return 0;
+    if (due(t)) return 1;
+    if (page === 'dashboard' && t.status === 'new') return 2;
+    if (me.role === 'staff' && t.waitingReason === 'Personelden yanıt') return 2;
+    return 3;
+  }
+  function staffFocus() {
+    const active = state.tickets.filter((t) => t.status !== 'closed');
+    if (!active.length) return `<div class="category-grid home-grid">${categoryCards('home')}</div>`;
+    const t =
+      active.find((t) => t.waitingReason === 'Personelden yanıt') ||
+      active.find((t) => t.messages.some((m) => m.userId !== me.id)) ||
+      active[0];
+    const reply = t.messages.findLast((m) => m.userId !== me.id && !m.internal);
+    return `<button class="focus-ticket" data-id="${t.id}"><span>${status(t)} ${number(t)}</span><strong>${esc(t.title)}</strong>
+ <span>${reply ? `Son yanıt · ${name(reply.userId)} · ${esc(reply.text.slice(0, 150))}` : t.assigneeId ? name(t.assigneeId) + ' ilgileniyor' : 'IT ekibinin üstlenmesi bekleniyor'}</span>
+ <b>${t.waitingReason === 'Personelden yanıt' ? 'Yanıtın bekleniyor' : 'Talebi incele'} ${icon('arrow')}</b></button>`;
+  }
+  function ticketRow(t, inFinder = false) {
+    const claim = t.status === 'new' && me.role !== 'staff' && !inFinder;
+    const person = state.users.find((u) => u.id === t.ownerId);
+    return `<div class="ticket-item" data-key="${t.id}"><button class="row ${alerts.isNew(t.id) ? 'unread' : ''}" data-id="${t.id}"><span class="code">${number(t)}</span><span class="subject"><strong>${esc(t.title)}</strong>${t.attachments?.length ? '<span class="has-files" aria-label="Ek sayısı">' + icon('clip') + t.attachments.length + '</span>' : ''}<small>${esc(t.category)} · <span class="${t.priority === urgency[2] ? 'urgent' : ''}">${esc(t.priority)}</span> · ${name(t.ownerId)}</small>${claim ? `<small>${esc([person?.department, t.location].filter(Boolean).join(' · '))} · Bekleme · <time datetime="${esc(t.createdAt)}" data-age>${elapsed(t.createdAt)}</time></small>` : waitInfo(t)}</span>${status(t)}<span>${name(t.assigneeId)}<small>${date(t.updatedAt)}</small></span>${icon('arrow')}</button>${claim ? `<button class="take" data-take="${t.id}">Üzerime al</button>` : ''}</div>`;
+  }
+  const eventNames = {
+    create: 'Talep açıldı',
+    claim: 'Üstlenildi',
+    assign: 'Görev atandı',
+    wait: 'Beklemeye alındı',
+    resume: 'Çalışma sürdürüldü',
+    close: 'Kapatıldı',
+    reopen: 'Yeniden açıldı',
+    message: 'Yeni mesaj',
+  };
+  function eventText(e) {
+    return [
+      e.internal ? 'Dahili not' : eventNames[e.type],
+      e.userId ? name(e.userId) : '',
+      e.type === 'assign' && e.assigneeId ? 'Yeni sorumlu ' + name(e.assigneeId) : '',
+      date(e.createdAt),
+    ]
+      .filter(Boolean)
+      .join(' · ');
+  }
+  function historyMarkup(t) {
+    const events = t.events || [],
+      last = events.findLast((e) => e.type === 'close');
+    return (
+      waitInfo(t) +
+      `<details class="history"><summary>İşlem geçmişi</summary>${events
+        .slice()
+        .reverse()
+        .map(
+          (e) =>
+            `<p>${eventText(e)}${e.solution && (t.status !== 'closed' || e !== last) ? `<span class="copy">${esc(e.solution)}</span>` : ''}</p>`,
+        )
+        .join('')}</details>`
+    );
+  }
+  function contextMarkup() {
+    const t = selectedTicket();
+    return `<div class="ticket-context"><small>${number(t)} · ${name(t.ownerId)}</small><strong>${esc(t.title)}</strong></div>`;
+  }
+  function waiting() {
+    show(
+      'Beklemeye al',
+      contextMarkup() +
+        form(
+          'wait',
+          select('Bekleme nedeni', 'waitingReason', options(['Personelden yanıt', 'Parça', 'Dış destek'])) +
+            '<label>Takip tarihi (isteğe bağlı)<input type="date" name="reminderDate"></label>',
+          'Beklemeye al',
+        ) +
+        button('back', 'Geri dön'),
+    );
+  }
+  function compose(staff) {
+    return `<section class="composer">${staff ? '' : `<div class="switches"><button type="button" data-note="0" aria-pressed="true">Personele yanıt</button><button type="button" data-note="1" aria-pressed="false">${icon('lock')} Dahili not</button></div>`}
+ ${form('message', area(staff ? 'IT ekibine mesaj' : 'Personelin göreceği yanıt', 'text'), 'Gönder')}
+ ${staff ? '' : `<div hidden id="private-area">${form('private-note', `<strong>${icon('lock')} Yalnızca IT ekibi görebilir</strong>` + area('Dahili not', 'text'), 'Notu kaydet')}</div>`}</section>`;
+  }
+  function toggleNote(privateMode) {
+    $('#message').hidden = privateMode;
+    $('#private-area').hidden = !privateMode;
+    panel
+      .querySelectorAll('[data-note]')
+      .forEach((el) => el.setAttribute('aria-pressed', String(!!Number(el.dataset.note) === privateMode)));
+    $(privateMode ? '#private-note textarea' : '#message textarea').focus({ preventScroll: true });
+  }
+  function openInbox(mode) {
+    feedMode = mode || ([...state.tickets].some((t) => alerts.isNew(t.id)) ? 'unread' : 'all');
+    feedLimit = 25;
+    const tabs = `<div class="switches" id="inbox">${[['unread', 'Okunmamış'], ['all', 'Tümü'], ...(me.role === 'staff' ? [] : [['settings', 'Ayarlar']])].map(([v, l]) => `<button data-feed="${v}" aria-pressed="${v === feedMode}">${l}</button>`).join('')}</div>`;
+    if (feedMode === 'settings') return alerts.settings(tabs);
+    show(
+      'Bildirimler',
+      tabs +
+        `<div class="feed-head">${alerts.actions()}${button('read-all', 'Tümünü okundu işaretle')}</div><div id="activity"></div>`,
+    );
+    alerts.paint();
+    paintFeed();
+  }
+  function paintFeed() {
+    if (!$('#activity')) return;
+    const events = state.tickets
+      .flatMap((t) =>
+        (t.events || [])
+          .filter((e) => feedMode === 'all' || (alerts.isNew(t.id) && e === t.events.at(-1)))
+          .map((e) => ({ e, t })),
+      )
+      .sort((a, b) => b.e.createdAt.localeCompare(a.e.createdAt) || b.e.id - a.e.id);
+    $('#activity').innerHTML =
+      events
+        .slice(0, feedLimit)
+        .map(
+          ({ t, e }) =>
+            `<button data-id="${t.id}" class="feed-entry ${alerts.isNew(t.id) ? 'unread' : ''}"><small>${eventText(e)}</small><strong>${number(t)} · ${esc(t.title)}</strong></button>`,
+        )
+        .join('') || '<p>Yeni bildirim yok.</p>';
+    if (events.length > feedLimit)
+      $('#activity').insertAdjacentHTML('beforeend', button('feed-more', 'Daha fazla göster'));
+    $('[data-do=read-all]').disabled = !state.tickets.some((t) => alerts.isNew(t.id));
+  }
+
+  let startNew;
+  function newRequest(category, title) {
+    const begin = () => {
+      create(category);
+      if (title) {
+        const f = $('#create');
+        f.elements.title.value = title;
+        f.elements.title.dispatchEvent(new Event('input', { bubbles: true }));
+        f.elements.location.focus({ preventScroll: true });
+      }
+    };
+    if (!sessionStorage.getItem(draftKey()) && !pendingFiles.length) return begin();
+    startNew = begin;
+    const draft = JSON.parse(sessionStorage.getItem(draftKey()) || '{}');
+    show(
+      'Kaydedilmiş taslak',
+      `<section class="draft-prompt"><strong>${esc(draft.title || draft.category || 'Başlıksız talep')}</strong><p>${pendingFiles.length} ek · Yeni talebe başlamak için mevcut taslağı silmen gerekir.</p>${button('continue', 'Taslağa devam', 'primary')}${button('confirm-new', 'Yeni talep')}</section>`,
+    );
+  }
+  function handleFlow(b, a) {
+    if (b.dataset.note !== undefined) toggleNote(b.dataset.note === '1');
+    else if (b.dataset.feed) openInbox(b.dataset.feed);
+    else if (b.dataset.take) run(b, () => update('claim', {}, Number(b.dataset.take)));
+    else if (a === 'wait') waiting();
+    else if (a === 'feed-more') {
+      feedLimit += 25;
+      paintFeed();
+    } else if (a === 'read-all') {
+      alerts.mark();
+      document.querySelectorAll('.unread').forEach((el) => el.classList.remove('unread'));
+      paintFeed();
+    } else if (a === 'toggle-tips') {
+      localStorage.setItem('dfTips.' + me.id, tipsOff() ? 'on' : 'off');
+      dismiss();
+      render();
+    } else if (a === 'confirm-new')
+      show(
+        'Taslak silinsin mi?',
+        `<section class="draft-prompt"><p>Yazdığın metin ve göndermediğin ekler silinecek.</p>${button('discard', 'Taslağı sil ve başla', 'primary')}${button('continue', 'Taslağa dön')}</section>`,
+      );
+    else if (a === 'discard') {
+      sessionStorage.removeItem(draftKey());
+      clearUploads();
+      startNew();
+    } else if (a === 'more') {
+      limit += 20;
+      list();
+    } else if (b.dataset.scope) {
+      excludeSelf = b.dataset.scope === 'others';
+      document.querySelectorAll('[data-scope]').forEach((el) => el.setAttribute('aria-pressed', String(el === b)));
+      limit = 20;
+      list();
+    } else return false;
+    return true;
+  }
+  const tipsOff = () => localStorage.getItem('dfTips.' + me.id) === 'off';
+  function syncRows(box, html) {
+    const next = document.createElement('template');
+    next.innerHTML = html;
+    const old = new Map([...box.querySelectorAll('[data-key]')].map((el) => [el.dataset.key, el]));
+    let anchor = box.firstElementChild;
+    for (const el of [...next.content.children]) {
+      const prev = old.get(el.dataset.key);
+      const node = prev?.isEqualNode(el) ? prev : el;
+      if (node !== anchor) box.insertBefore(node, anchor);
+      else anchor = anchor.nextElementSibling;
+      if (prev && node !== prev) {
+        if (anchor === prev) anchor = prev.nextElementSibling;
+        prev.remove();
+      }
+    }
+    while (anchor) {
+      const n = anchor.nextElementSibling;
+      anchor.remove();
+      anchor = n;
+    }
+  }
+  function liveRefresh() {
+    if ($('#ticket-find')) $('#ticket-find').dispatchEvent(new Event('input'));
+    const top = window.scrollY;
+    const nav = pages();
+    for (const el of document.querySelectorAll('[data-page] small')) {
+      const filter = nav[el.closest('[data-page]').dataset.page]?.[2];
+      if (filter && !preview) el.textContent = state.tickets.filter(filter).length;
+    }
+    const fragment = document.createElement('template');
+    function patch(markup, selectors) {
+      fragment.innerHTML = markup;
+      for (const sel of selectors) {
+        const old = root.querySelector(sel),
+          next = fragment.content.querySelector(sel);
+        if (old && next && !old.isEqualNode(next)) old.replaceWith(next);
+      }
+    }
+    if (page === 'dashboard' && !preview)
+      patch(dashboard(), [
+        '.welcome span',
+        '.charts',
+        ...Object.keys(groups).map((key) => `[data-filter="${key}"] strong`),
+      ]);
+    if (me.role === 'staff') {
+      patch(staffRail(), ['.rail-links']);
+      if (page === 'mine') patch(staffFocus(), ['.focus-ticket,.home-grid']);
+    }
+    if (!$('#report-start') || !$('.df-dates:focus-within')) list();
+    paintFeed();
+    alerts.paint();
+    if (window.scrollY !== top) window.scrollTo(0, top);
+  }
+  function refreshDetail(t, prior) {
+    if (!panel.querySelector('.track')) return;
+    if (
+      prior &&
+      t.events.length > prior.events.length &&
+      t.events.slice(prior.events.length).every((e) => e.type === 'message')
+    ) {
+      const scroll = panel.scrollTop;
+      const history = $('.history');
+      const opened = history.open;
+      const content = document.createElement('template');
+      content.innerHTML = historyMarkup(t);
+      history.replaceWith(content.content.querySelector('.history'));
+      $('.history').open = opened;
+      const thread = $('#thread');
+      thread.innerHTML = messagesMarkup(t);
+
+      const fields = panel.querySelectorAll('.facts dd');
+      fields[fields.length - 1].textContent = date(t.updatedAt);
+      alerts.mark(t.id);
+      document.querySelectorAll('[data-id="' + t.id + '"]').forEach((el) => el.classList.remove('unread'));
+      panel.scrollTop = scroll;
+      return;
+    }
+    const old = panel.scrollTop;
+    const active = document.activeElement;
+    const fields = [...panel.querySelectorAll('textarea,select')].map((el) => [
+      el.closest('form').id,
+      el.value,
+      el === active,
+      el.selectionStart,
+      el.selectionEnd,
+    ]);
+    const opened = [...panel.querySelectorAll('details')].map((d) => d.open);
+    const privateMode = $('#private-area') && !$('#private-area').hidden;
+    detail(t.id);
+    panel.querySelectorAll('details').forEach((d, i) => (d.open = !!opened[i]));
+    if (privateMode && $('#private-area')) toggleNote(true);
+    for (const [id, value, focused, start, end] of fields) {
+      const el = panel.querySelector(`#${id} textarea,#${id} select`);
+      if (!el) continue;
+      if (el.tagName !== 'SELECT' || [...el.options].some((o) => o.value === value)) el.value = value;
+      if (focused) {
+        el.focus({ preventScroll: true });
+        if (start != null) el.setSelectionRange(start, end);
+      }
+    }
+    panel.scrollTop = old;
+  }
+
+  icons.lock = '<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>';
   const button = (action, label, style = '') =>
     `<button type="button" class="${style}" data-do="${action}">${label}</button>`;
   const field = (label, key, max = 100, type = 'text') =>
@@ -187,6 +608,8 @@
         else pendingFiles.push(file);
       }
       draw();
+      if (pendingFiles.length)
+        sessionStorage.setItem(draftKey(), JSON.stringify(Object.fromEntries(new FormData(rootForm))));
       $('#df-upload-error').textContent = Array.from(errors).join(' ');
       if (errors.size) notify(Array.from(errors)[0]);
     }
@@ -322,17 +745,22 @@
     clearTimeout(timer);
     $('#toast').hidden = true;
     if (me) sessionStorage.removeItem(draftKey());
+    startNew = null;
     resetFilters();
     state = me = page = null;
+    stateTag = '';
     preview = false;
     segment = 'open';
     query = '';
     root.replaceChildren($('#login').content.cloneNode(true));
+    if (!demoMode) root.querySelectorAll('.roles,.divider').forEach((el) => el.remove());
+    else $('#signin').querySelector('.divider').textContent = 'Yerel demo · Test hesabıyla giriş';
     root.querySelectorAll('[data-icon]').forEach((el) => (el.innerHTML = icon(el.dataset.icon)));
     const sky = $('#night-sky'),
       toggle = $('#motion-switch');
     const reduce = matchMedia('(prefers-reduced-motion: reduce)');
     function motion(paused) {
+      document.documentElement.classList.toggle('quiet-motion', paused);
       sky.dataset.paused = String(paused);
       toggle.setAttribute('aria-label', paused ? 'Animasyonu başlat' : 'Animasyonu duraklat');
       toggle.title = toggle.getAttribute('aria-label');
@@ -349,16 +777,23 @@
     mountTheme();
     disposeSky = startNightScene(sky);
   }
-  async function api(path, data) {
+  let stateTag = '';
+  async function api(path, data, conditional = false) {
     const r = await fetch('/api/' + path, {
       method: data ? 'POST' : 'GET',
-      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (token || '') },
+      headers: {
+        ...(conditional && stateTag ? { 'If-None-Match': stateTag } : {}),
+        'Content-Type': 'application/json',
+        Authorization: 'Bearer ' + (token || ''),
+      },
       body: JSON.stringify(data),
     });
+    if (r.status === 304) return null;
     const result = await r.json();
+    if (path === 'state' && r.ok) Object.defineProperty(result, 'tag', { value: r.headers.get('etag') });
     if (!r.ok) {
       if (r.status === 401 && path !== 'login') login();
-      throw Error(result.error || 'İşlem başarısız.');
+      throw Object.assign(Error(result.error || 'İşlem başarısız.'), { status: r.status });
     }
     return result;
   }
@@ -366,7 +801,7 @@
     preview = false;
   const groups = {
     open: ['Açık talepler', 'requests', (t) => t.status !== 'closed'],
-    mine: ['Üzerimdekiler', 'my-tickets', (t) => t.status !== 'closed' && t.assigneeId === me.id],
+    mine: ['Üzerimdeki talepler', 'my-tickets', (t) => t.status !== 'closed' && t.assigneeId === me.id],
     pool: ['Atama bekleyenler', 'inbox', (t) => t.status === 'new'],
     closed: ['Kapanan talepler', 'check', (t) => t.status === 'closed'],
   };
@@ -410,7 +845,12 @@
       return [
         day.toLocaleDateString('tr-TR', { weekday: 'short' }),
         tickets.filter((t) => same(t.createdAt)).length,
-        tickets.filter((t) => t.status === 'closed' && same(t.updatedAt)).length,
+        preview
+          ? tickets.filter((t) => t.status === 'closed' && same(t.updatedAt)).length
+          : tickets.reduce(
+              (n, t) => n + t.events.filter((e) => e.type === 'close' && same(e.createdAt)).length,
+              0,
+            ),
       ];
     });
     const max = Math.max(4, ...days.flatMap((d) => d.slice(1)));
@@ -426,11 +866,11 @@
           : '';
       })
       .join('');
-    return `<section class="welcome panorama"><canvas class="sky-strip" aria-hidden="true"></canvas>
+    return `<section class="welcome panorama">
       <div><small>${today.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', weekday: 'long' })}</small>
       <h1>Merhaba, ${esc(me.name.split(' ')[0])}</h1>
       <span>${preview ? 'Örnek verileri görüntülüyorsun.' : counts[0] ? counts[0] + ' talep havuzda atama bekliyor.' : 'Havuzda atama bekleyen talep yok.'}</span></div>
-      ${button('preview', preview ? 'Gerçek verilere dön' : 'Örnek görünüm', 'demo-toggle')}
+      ${demoMode ? button('preview', preview ? 'Gerçek verilere dön' : 'Örnek görünüm', 'demo-toggle') : ''}
     </section>
     <div class="metrics">${Object.entries(groups)
       .map(
@@ -442,16 +882,19 @@
       .join('')}</div>
     <div class="charts">
       <section class="chart"><div class="chart-title"><h2>Talep hareketleri</h2><small>Son 7 gün</small></div>
-      <div class="legend"><span class="s0">Açılan</span><span class="s3">Kapanan</span></div>
+      <div class="legend"><span class="s0">Yeni talep</span><span class="s3">Kapatma işlemi</span></div>
       <div class="plot">${days.map(([day, a, c]) => `<div class="day" aria-label="${day} · ${a} açılan, ${c} kapanan"><div>${[a, c].map((n, j) => `<div class="bar s${j ? 3 : 0}" style="height:${(n * 85) / max}%"><b>${n || ''}</b></div>`).join('')}</div><small>${day}</small></div>`).join('')}
       ${days.every((d) => !d[1] && !d[2]) ? '<span class="no-data">Son 7 günde hareket yok</span>' : ''}</div></section>
       <section class="chart"><div class="chart-title"><h2>Durum dağılımı</h2><small>Tüm zamanlar</small></div>
       <div class="distribution"><div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="51"/>${rings}</svg><strong>${tickets.length}</strong><small>Toplam</small></div>
       <div class="keys">${Object.values(statuses)
-        .map((label, i) => `<span class="s${i}">${label}<b>${counts[i]}</b></span>`)
+        .map(
+          (label, i) =>
+            `<span class="s${i}">${statusIcon(Object.keys(statuses)[i])}${label}<b>${counts[i]}</b></span>`,
+        )
         .join('')}</div></div></section>
     </div>
-    <div class="queue-title"><h2 id="queue-name">${groups[segment][0]}</h2><input id="search" type="search" aria-label="Talep ara" placeholder="Numara, başlık veya kategori ara…" value="${esc(query)}"></div>`;
+    <div class="queue-title"><h2 id="queue-name">${groups[segment][0]}</h2><input id="search" type="search" aria-label="Talep ara" placeholder="Listede numara, başlık, kişi, kategori…" value="${esc(query)}"></div>`;
   }
   function pages() {
     const open = (t) => t.status !== 'closed';
@@ -459,20 +902,20 @@
       me.role === 'staff'
         ? { mine: ['Taleplerim', 'requests', open] }
         : {
-            dashboard: ['Dashboard', 'catalog'],
+            dashboard: ['Genel bakış', 'catalog'],
             pool: ['Talep havuzu', 'inbox', (t) => open(t) && !t.assigneeId],
-            mine: ['İşlerim', 'my-tickets', (t) => open(t) && t.assigneeId === me.id],
+            mine: ['Üzerimdeki talepler', 'my-tickets', (t) => open(t) && t.assigneeId === me.id],
             team: ['Ekip işleri', 'teams', (t) => open(t) && t.assigneeId],
           };
     entries.closed = ['Kapatılanlar', 'check', (t) => !open(t)];
     if (me.role === 'admin') {
-      entries.users = ['Personeller', 'users'];
+      entries.users = ['Personel', 'users'];
       entries.reports = ['Raporlar', 'activity'];
     }
     return entries;
   }
   let priority = '',
-    order = 'recent';
+    order = 'smart';
   const categories = {
     Donanım: 'assets',
     Yazılım: 'software',
@@ -488,7 +931,7 @@
       mine: staff
         ? 'Açık taleplerini takip et veya IT ekibine yeni bir sorun bildir.'
         : 'Üstlendiğin talepleri takip et. Çözüm hazır olduğunda talebi açıp kapatabilirsin.',
-      team: 'Ekipte kimin hangi taleple ilgilendiğini ve son güncellemeleri gör.',
+      team: 'Menüdeki ekip sayısına senin üzerindeki açık talepler de dahildir.',
       closed: staff
         ? 'Çözüm notuna bakmak veya sorun sürüyorsa talebi yeniden açmak için bir kayıt seç.'
         : 'Çözüm notlarını incele. Yeniden açılan talepler ortak havuza döner.',
@@ -496,21 +939,21 @@
       reports: 'Ekipteki iş dağılımını ve en sık karşılaşılan sorunları incele.',
     };
     const home = staff && page === 'mine';
-    return `<section class="page-banner panorama ${home ? 'home' : ''}"><canvas class="sky-strip" aria-hidden="true"></canvas><div>
+    return `<section class="page-banner panorama ${home ? 'home' : ''}"><div>
     <small>${home ? 'Merhaba, ' + esc(me.name.split(' ')[0]) : staff ? 'Destek geçmişi' : roles[me.role]}</small>
-    <h1>${home ? 'Nasıl yardımcı olabiliriz?' : title}</h1><p>${tips[page]}</p></div>
+    <h1>${home ? (state.tickets.some((t) => t.status !== 'closed') ? 'Aktif taleplerin' : 'Nasıl yardımcı olabiliriz?') : title}</h1><p>${tips[page]}</p></div>
     ${page === 'users' ? button('add', icon('plus') + ' Personel ekle', 'primary') : ''}</section>
-    ${home ? `<div class="category-grid home-grid">${categoryCards('home')}</div>` : ''}
+    ${home ? staffFocus() : ''}
     ${
       page === 'reports'
         ? ''
         : `<div class="queue-title"><h2>${home ? 'Taleplerim' : page === 'users' ? 'Hesaplar' : 'Talep listesi'}</h2>
-      <input id="search" type="search" aria-label="Ara" placeholder="${page === 'users' ? 'Personel ara…' : 'Numara, başlık veya kategori ara…'}" value="${esc(query)}"></div>`
+      <input id="search" type="search" aria-label="Ara" placeholder="${page === 'users' ? 'Personel ara…' : 'Listede numara, başlık, kişi, kategori…'}" value="${esc(query)}"></div>`
     }`;
   }
   function controls() {
-    return `<div class="tools"><select id="priority" aria-label="Aciliyet"><option value="">Tüm aciliyetler</option>${urgency.map((x) => `<option ${priority === x ? 'selected' : ''}>${x}</option>`).join('')}</select>
-    <select id="order" aria-label="Sıralama"><option value="recent">Son güncellenen</option><option value="old" ${order === 'old' ? 'selected' : ''}>En eski talep</option><option value="urgent" ${order === 'urgent' ? 'selected' : ''}>Önce acil işler</option></select>
+    return `${page === 'team' ? '<div class="switches"><button data-scope="everyone" aria-pressed="' + !excludeSelf + '">Tüm ekip</button><button data-scope="others" aria-pressed="' + excludeSelf + '">Ben hariç</button></div>' : ''}<div class="tools"><select id="priority" aria-label="Aciliyet"><option value="">Tüm aciliyetler</option>${urgency.map((x) => `<option ${priority === x ? 'selected' : ''}>${x}</option>`).join('')}</select>
+    <select id="order" aria-label="Sıralama"><option value="smart">Önerilen sıra</option><option value="recent" ${order === 'recent' ? 'selected' : ''}>Son güncellenen</option><option value="old" ${order === 'old' ? 'selected' : ''}>En eski talep</option><option value="urgent" ${order === 'urgent' ? 'selected' : ''}>Önce acil işler</option></select>
     <small id="result-count" role="status"></small></div>`;
   }
   function guide() {
@@ -534,13 +977,13 @@
         : [
             [
               'Bildirimleri ayarla',
-              'Üst çubuktaki hoparlörden sesi açıp deneyebilirsin. Yeni talep kartına tıklarsan ilgili kayıt açılır.',
+              'Bildirimler içindeki Ayarlar sekmesinden sesi açıp deneyebilirsin. Yeni talep kartına tıklarsan ilgili kayıt açılır.',
             ],
-            ['Talep seç', 'Talep havuzundan bir kayıt aç. “Üzerime al” ile talep İşlerim listene taşınır.'],
             [
-              'İletişime geç',
-              'Mesajlar personele görünür. Ekip içi bilgi paylaşırken Dahili not kutusunu işaretle.',
+              'Talep seç',
+              'Talep havuzundan bir kayıt aç. “Üzerime al” ile talep Üzerimdeki talepler bölümüne taşınır.',
             ],
+            ['İletişime geç', 'Mesajlar personele görünür. Ekip içi bilgi paylaşırken Dahili not sekmesini seç.'],
             [
               'Takip et',
               'Yanıt veya parça bekliyorsan talebi beklemeye al. Gerekirse başka bir IT çalışanına devret.',
@@ -552,12 +995,13 @@
           ];
     show(
       'DeskFlow rehberi',
-      steps
-        .map(
-          ([t, d], i) =>
-            `<section class="guide-step"><b>${i + 1}</b><div><strong>${t}</strong><p>${d}</p></div></section>`,
-        )
-        .join(''),
+      button('toggle-tips', tipsOff() ? 'İpuçlarını göster' : 'İpuçlarını gizle') +
+        steps
+          .map(
+            ([t, d], i) =>
+              `<section class="guide-step"><b>${i + 1}</b><div><strong>${t}</strong><p>${d}</p></div></section>`,
+          )
+          .join(''),
     );
   }
   function progress(t) {
@@ -567,11 +1011,19 @@
   function resetFilters() {
     query = '';
     priority = '';
-    order = 'recent';
+    order = 'smart';
+    excludeSelf = false;
+    limit = 20;
   }
   function entrance() {
     const el = $('.content');
-    if (el && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (
+      el &&
+      !(
+        document.documentElement.classList.contains('quiet-motion') ||
+        matchMedia('(prefers-reduced-motion: reduce)').matches
+      )
+    ) {
       el.animate(
         [
           { opacity: 0.4, transform: 'translateY(8px)' },
@@ -603,11 +1055,11 @@
   const itTips = [
     ['Talebi üstlen', 'Havuzdaki talebi açıp Üzerime al ile kendi listene taşı.', 0],
     ['Dahili not bırak', 'Yalnızca IT ekibiyle paylaşacağın mesajlarda Dahili not seçeneğini kullan.', 4],
-    ['Sesi ayarla', 'Yeni talep sesini üst çubuktaki hoparlörden değiştirebilirsin.', 2],
+    ['Sesi ayarla', 'Yeni talep sesini Bildirimler içindeki Ayarlar sekmesinden değiştirebilirsin.', 2],
   ];
   const managerTips = [
     ['İş yükünü incele', 'Raporlar bölümünde ekipteki açık ve kapanan görevleri karşılaştır.', 1],
-    ['Ekibe katılanlar', 'Personeller bölümünden hesap açabilir ve erişim rolünü seçebilirsin.', 3],
+    ['Ekibe katılanlar', 'Personel bölümünden hesap açabilir ve erişim rolünü seçebilirsin.', 3],
     ['Görevi devret', 'Talep detayında Görevi ata veya devret ile sorumluyu değiştirebilirsin.', 4],
   ];
   function operationsRail() {
@@ -624,22 +1076,29 @@
     );
     const input = $('#ticket-find'),
       tabs = [...panel.querySelectorAll('.finder-tabs button')];
-    const normalize = (s) => s.toLocaleLowerCase('tr').replaceAll('ı', 'i');
-    let filter = 0;
+    let filter = 0,
+      foundLimit = 20;
     function search() {
-      const q = normalize(input.value.trim());
-      const people = new Map(state.users.map((u) => [u.id, u.name]));
-      const result = state.tickets.filter((t) => {
+      const result = state.tickets.filter(matcher(input.value)).filter((t) => {
         const open = t.status !== 'closed';
-        return (
-          [true, open, open && t.priority === urgency[2], !open][filter] &&
-          normalize(
-            [number(t), t.title, t.category, people.get(t.ownerId), people.get(t.assigneeId)].join(' '),
-          ).includes(q)
-        );
+        return [true, open, open && t.priority === urgency[2], !open][filter];
       });
       $('#match-count').textContent = (preview ? 'Gerçek kayıtlar · ' : '') + result.length + ' talep';
-      $('#matches').innerHTML = result.map(row).join('') || '<p>Bu ölçütlere uygun talep yok.</p>';
+      $('#matches').innerHTML =
+        result
+          .slice(0, foundLimit)
+          .map((t) => ticketRow(t, true))
+          .join('') || '<p>Bu ölçütlere uygun talep yok.</p>';
+      if (result.length > foundLimit) {
+        const more = document.createElement('button');
+        more.type = 'button';
+        more.textContent = 'Daha fazla göster';
+        more.onclick = () => {
+          foundLimit += 20;
+          search();
+        };
+        $('#matches').append(more);
+      }
     }
     tabs.forEach(
       (tab, i) =>
@@ -667,7 +1126,7 @@
   function sideTip() {
     const tips = me.role === 'staff' ? staffTips : me.role === 'admin' ? managerTips : itTips;
     const [heading, copy, art] = tips[tipIndex];
-    return `<div class="tip-top"><span>İPUCU</span><div class="tip-art">${categoryArt(art, 'sidebar')}</div></div>
+    return `<div class="tip-top"><button title="İpuçlarını gizle" aria-label="İpuçlarını gizle" data-do="toggle-tips">${icon('close')}</button><span>İPUCU</span><div class="tip-art">${categoryArt(art, 'sidebar')}</div></div>
     <div class="tip-text" aria-live="polite"><strong>${heading}</strong><p>${copy}</p></div>
     <div class="tip-controls">${tips.map((t, i) => `<button type="button" data-tip="${i}" aria-label="${t[0]}" aria-pressed="${tipIndex === i}"></button>`).join('')}
     <button type="button" aria-label="Sonraki ipucu" data-tip="${(tipIndex + 1) % tips.length}" class="next-tip">${icon('arrow')}</button></div>`;
@@ -696,11 +1155,8 @@
   }
 
   function render() {
-    const existingSky = $('.sky-strip');
-    if (!existingSky) {
-      disposeSky?.();
-      disposeSky = null;
-    }
+    disposeSky?.();
+    disposeSky = null;
     const nav = pages();
     page ||= Object.keys(nav)[0];
     const staff = me.role === 'staff';
@@ -720,33 +1176,132 @@
      .join('')
      .slice(0, 2),
  )}</span><strong>${esc(me.name)}</strong><small>${roles[me.role]}</small><button data-do="logout" aria-label="Çıkış yap" title="Çıkış yap">${icon('logout')}</button></div></aside>
- <section class="content"><header><span>Destek Merkezi <b class="crumb"> / ${nav[page][0]}</b></span><div class="head-tools">${button('guide', 'Rehber')}${alerts.actions()}<button data-do="updates" aria-label="Son hareketler">${icon('bell')}<span>Son hareketler</span><b id="unread-count" hidden></b></button></div></header>
+ <section class="content"><header><span>Destek Merkezi <b class="crumb"> / ${nav[page][0]}</b></span><div class="head-tools">${button('guide', 'Rehber')}<button data-do="updates" aria-label="Bildirimler">${icon('bell')}<span>Bildirimler</span><b id="unread-count" hidden></b></button></div></header>
  ${page === 'dashboard' ? dashboard() : intro(staff, nav[page][0])}
  ${page === 'dashboard' || nav[page][2] ? controls() : ''}
  <div id="list"></div></section></div>`;
-    const banner = $('.sky-strip');
-    if (existingSky && banner) banner.replaceWith(existingSky);
-    else if (banner) {
-      banner.dataset.paused = String(
-        localStorage.getItem('dfMotion') === 'paused' || matchMedia('(prefers-reduced-motion: reduce)').matches,
-      );
-      disposeSky = startNightScene(banner);
-    }
     list();
     mountTheme();
     alerts.paint();
-    if (innerWidth < 850) {
-      const bar = $('nav'),
-        current = $('nav .current');
-      bar.scrollLeft = current.getBoundingClientRect().left - bar.getBoundingClientRect().left - 12;
-    }
+    mountWorkspaceTools();
+    $('.rail-tips').hidden = tipsOff();
+    if (page === 'dashboard') $('.content').append($('.charts'));
   }
-
-  function row(t) {
-    return `<button class="row ${alerts.isNew(t.id) ? 'unread' : ''}" data-id="${t.id}"><span class="code">${number(t)}</span><span class="subject"><strong>${esc(t.title)}</strong>${t.attachments?.length ? '<span class="has-files" aria-label="Ek sayısı">' + icon('clip') + t.attachments.length + '</span>' : ''}<small>${esc(t.category)} · <span class="${t.priority === urgency[2] ? 'urgent' : ''}">${esc(t.priority)}</span> · ${name(t.ownerId)}</small></span>${status(t)}<span>${name(t.assigneeId)}<small>${date(t.updatedAt)}</small></span>${icon('arrow')}</button>`;
+  const reportPeriods = new Map();
+  function adminEdit(user, assigned) {
+    const last =
+      user.role === 'admin' &&
+      user.active &&
+      state.users.filter((u) => u.active && u.role === 'admin').length === 1;
+    const lock = last;
+    const recipients = state.users.filter((u) => u.id !== user.id && u.active && u.role !== 'staff');
+    show(
+      'Hesabı düzenle',
+      form(
+        'edit-user',
+        `<p class="hint">@${esc(user.username)} · ${assigned} açık görev</p>` +
+          field('Ad soyad', 'name', 120) +
+          field('Departman', 'department', 120) +
+          select('Yetki', 'role', roles) +
+          select('Hesap durumu', 'active', { true: 'Aktif', false: 'Pasif' }) +
+          (lock ? `<p class="hint">Son aktif yöneticinin yetkisi ve durumu korunur.</p>` : '') +
+          `<div class="handover" hidden><label>${assigned} açık görevi devret<select name="reassignTo"><option value="">Ekip üyesi seç</option>${recipients.map((u) => `<option value="${u.id}">${esc(u.name)} · @${esc(u.username)}</option>`).join('')}</select></label>${!recipients.length ? '<p>Önce aktif bir IT hesabı oluştur.</p>' : ''}</div>
+<p class="hint" id="account-change" role="status"></p>`,
+        'Değişiklikleri kaydet',
+      ),
+    );
+    const f = $('#edit-user'),
+      fields = f.elements;
+    f.dataset.account = user.id;
+    for (const key of ['name', 'department', 'role', 'active']) fields[key].value = String(user[key]);
+    fields.role.disabled = fields.active.disabled = lock;
+    function review() {
+      const disabling = fields.active.value === 'false';
+      const transfer = assigned > 0 && (disabling || fields.role.value === 'staff');
+      f.querySelector('.handover').hidden = !assigned;
+      fields.reassignTo.required = transfer;
+      fields.reassignTo.options[0].text = transfer ? 'Ekip üyesi seç' : 'Devretme';
+      fields.reassignTo.disabled = !assigned;
+      f.querySelector('#account-change').textContent =
+        user.id === me.id && (disabling || fields.role.value !== 'admin')
+          ? 'Kaydettiğinde oturumun kapanacak.'
+          : disabling && user.active
+            ? 'Bu hesap oturum açamayacak. Geçmiş kayıtları korunacak.'
+            : fields.role.value !== user.role
+              ? 'Yeni yetki kaydettiğinde geçerli olacak.'
+              : '';
+    }
+    f.addEventListener('change', review);
+    review();
+  }
+  async function saveUser(f, d) {
+    await api('users/' + f.dataset.account, {
+      ...d,
+      active: f.elements.active.value === 'true',
+      role: f.elements.role.value,
+      reassignTo: d.reassignTo ? Number(d.reassignTo) : undefined,
+    });
+    dismiss();
+    if (
+      Number(f.dataset.account) === me.id &&
+      (f.elements.active.value === 'false' || f.elements.role.value !== 'admin')
+    )
+      return login();
+    await refresh(true);
+    notify('Hesap güncellendi.');
+  }
+  function reportStats(tickets) {
+    const samples = [],
+      done = new Set(),
+      reopened = new Set(),
+      pending = [];
+    for (const t of tickets) {
+      const events = t.events || [];
+      if (events.some((e) => e.type === 'close') || t.status === 'closed') done.add(t.id);
+      if (events.some((e) => e.type === 'reopen')) {
+        reopened.add(t.id);
+        done.add(t.id);
+      }
+      const response = events.find(
+        (e) => e.type === 'close' || (e.type === 'message' && !e.internal && ['it', 'admin'].includes(e.role)),
+      );
+      if (response) samples.push(Math.max(0, Date.parse(response.createdAt) - Date.parse(t.createdAt)));
+      if (t.status === 'new' || t.status === 'waiting') {
+        const start =
+          events.findLast((e) => e.type === (t.status === 'new' ? 'reopen' : 'wait'))?.createdAt ||
+          (t.status === 'new' ? t.createdAt : null);
+        if (start) pending.push({ t, start });
+      }
+    }
+    pending.sort((a, b) => Date.parse(a.start) - Date.parse(b.start));
+    samples.sort((a, b) => a - b);
+    const i = Math.floor(samples.length / 2);
+    const median = samples.length % 2 ? samples[i] : (samples[i - 1] + samples[i]) / 2;
+    const duration = (ms) =>
+      ms < 60000
+        ? '<1 dk'
+        : ms < 3600000
+          ? Math.floor(ms / 60000) + ' dk'
+          : ms < 86400000
+            ? Math.floor(ms / 3600000) + ' sa ' + Math.floor((ms / 60000) % 60) + ' dk'
+            : Math.floor(ms / 86400000) + ' gün ' + Math.floor((ms / 3600000) % 24) + ' sa';
+    const oldest = pending[0];
+    return `<div class="df-report-kpis">
+<section class="df-panel"><h2>Ortanca ilk yanıt</h2><strong>${samples.length ? esc(duration(median)) : '—'}</strong><p>${samples.length} talep · İlk herkese açık IT mesajına veya çözüme kadar geçen süre.</p></section>
+<section class="df-panel"><h2>Yeniden açılma</h2><strong>${done.size ? '%' + ((100 * reopened.size) / done.size).toLocaleString('tr', { maximumFractionDigits: 1 }) : '—'}</strong><p>En az bir kez kapanan ${done.size} talepten ${reopened.size} tanesi tekrar açıldı.</p></section>
+<section class="df-panel"><h2>En uzun bekleyen</h2><strong>${oldest ? esc(duration(Date.now() - Date.parse(oldest.start))) : '—'}</strong>${oldest ? `<button type="button" class="report-link" data-id="${oldest.t.id}">${number(oldest.t)} · ${esc(oldest.t.title)}</button>` : '<p>Bekleme süresi bilinen yeni veya beklemedeki talep yok.</p>'}</section>
+</div>`;
   }
   function renderAdmin(box) {
-    const { tickets, users } = state;
+    const { users } = state;
+    const period = reportPeriods.get(me.id) || { start: '', end: '' };
+    const tickets =
+      page === 'users'
+        ? state.tickets
+        : state.tickets.filter((t) => {
+            const day = new Date(t.createdAt).toLocaleDateString('sv-SE');
+            return (!period.start || day >= period.start) && (!period.end || day <= period.end);
+          });
     const open = tickets.filter((t) => t.status !== 'closed');
     const identity = (u) => {
       const initials = u.name
@@ -762,7 +1317,9 @@
     if (page === 'users') {
       const normalize = (value) => value.toLocaleLowerCase('tr').replaceAll('ı', 'i');
       const matches = users.filter((u) =>
-        normalize([u.name, u.username, u.department, roles[u.role]].join(' ')).includes(normalize(query.trim())),
+        normalize(
+          [u.name, u.username, u.department, roles[u.role], u.active ? 'aktif' : 'pasif'].join(' '),
+        ).includes(normalize(query.trim())),
       );
       box.innerHTML = `<section class="df-admin df-panel">
         <div class="df-admin-head"><h2>Personel dizini</h2><span role="status">${matches.length} / ${users.length} kişi</span></div>
@@ -772,14 +1329,19 @@
                 .map((u) => {
                   const staff = u.role === 'staff';
                   const count = open.filter((t) => (staff ? t.ownerId : t.assigneeId) === u.id).length;
-                  return `<li class="df-account">${identity(u)}<span>${esc(u.department)}</span>
+                  return `<li class="df-account df-managed">${identity(u)}<span>${esc(u.department)}${u.active ? '' : ' · Pasif'}</span>
             <span class="df-role df-kind-${u.role}">${icon(staff ? 'users' : u.role === 'admin' ? 'shield' : 'assets')}${roles[u.role]}</span>
-            <span class="df-count">${count} ${staff ? 'açık talep' : 'aktif görev'}</span></li>`;
+            <span class="df-count">${count} ${staff ? 'açık talep' : 'aktif görev'}</span><button type="button" class="report-link" data-account="${u.id}" aria-label="${esc(u.name)} hesabını düzenle">Düzenle</button></li>`;
                 })
                 .join('')}</ul>`
             : '<p>Bu aramayla eşleşen hesap yok. Ad, kullanıcı adı, departman veya rol ile tekrar dene.</p>'
         }
       </section>`;
+      for (const b of box.querySelectorAll('button[data-account]'))
+        b.onclick = () => {
+          const user = state.users.find((u) => u.id === Number(b.dataset.account));
+          adminEdit(user, state.tickets.filter((t) => t.assigneeId === user.id && t.status !== 'closed').length);
+        };
       return;
     }
 
@@ -804,11 +1366,17 @@
       ['Kapanan', tickets.length - open.length, 'check'],
     ];
     box.innerHTML = `<div class="df-admin">
-      <section class="df-overview df-panel" aria-label="Tüm zamanların talep özeti">${totals.map(([label, value, key]) => `<div>${icon(key)}<span>${label}</span><strong>${value}</strong></div>`).join('')}</section>
-      <div class="df-report">
+      <section class="df-panel df-dates">
+<div><h2>Açılış tarihi</h2><p>Seçilen dönemde açılan taleplerin bugünkü durumu ve tüm geçmişi.</p></div>
+<label>Başlangıç<input type="date" value="${period.start}" id="report-start"></label>
+<label>Bitiş<input type="date" value="${period.end}" id="report-end"></label>
+<button type="button" class="report-link" id="all-periods">Tüm zamanlar</button>
+</section>
+<section class="df-overview df-panel" aria-label="Talep özeti" aria-live="polite">${totals.map(([label, value, key]) => `<div>${icon(key)}<span>${label}</span><strong>${value}</strong></div>`).join('')}</section>
+      ${reportStats(tickets)}<div class="df-report">
         <section class="df-panel">
           <h2>Ekip iş yükü</h2>
-          <p>Çubuklar, her çalışana atanmış açık ve kapanan talepleri karşılaştırır. Atama bekleyenler bu dağılıma dahil edilmez.</p>
+          <p>Çubuklar, her çalışana atanmış açık ve kapanan talepleri karşılaştırır. Atama bekleyenler ve eski ekip üyeleri dahil edilmez.</p>
           <ul>${team
             .map(
               ({ user, active, closed }) => `<li>
@@ -818,7 +1386,7 @@
             .join('')}</ul>
         </section>
         <section class="df-panel"><h2>Kategori dağılımı</h2>
-          <p>Tüm talepler içinde her kategorinin payı.</p>
+          <p>Seçili dönemde her kategorinin payı.</p>
           ${
             tickets.length
               ? `<ul>${[...categories]
@@ -833,6 +1401,21 @@
           }
         </section>
       </div></div>`;
+    const start = $('#report-start'),
+      end = $('#report-end');
+    start.onchange = end.onchange = () => {
+      end.setCustomValidity(end.value && start.value > end.value ? 'Bitiş başlangıçtan önce olamaz.' : '');
+      if (!start.reportValidity() || !end.reportValidity()) return;
+      reportPeriods.set(me.id, { start: start.value, end: end.value });
+      const id = document.activeElement.id;
+      renderAdmin(box);
+      if (id === start.id || id === end.id) document.getElementById(id).focus({ preventScroll: true });
+    };
+    $('#all-periods').onclick = () => {
+      reportPeriods.delete(me.id);
+      renderAdmin(box);
+      $('#all-periods').focus({ preventScroll: true });
+    };
   }
 
   function list() {
@@ -841,21 +1424,34 @@
     const items = records()
       .filter(page === 'dashboard' ? groups[segment][2] : pages()[page][2])
       .filter((t) => !priority || t.priority === priority)
-      .filter((t) =>
-        [number(t), t.title, t.category].join(' ').toLocaleLowerCase('tr').includes(query.toLocaleLowerCase('tr')),
+      .filter(matcher(query))
+      .filter((t) => page !== 'team' || !excludeSelf || t.assigneeId !== me.id);
+    if (order === 'smart')
+      items.sort(
+        (a, b) =>
+          ranking(a) - ranking(b) ||
+          (due(a) && due(b)
+            ? a.reminderDate.localeCompare(b.reminderDate)
+            : (page === 'dashboard' && segment !== 'closed') || page === 'pool'
+              ? a.createdAt.localeCompare(b.createdAt)
+              : 0),
       );
     if (order === 'old') items.sort((a, b) => a.createdAt.localeCompare(b.createdAt));
     if (order === 'urgent') items.sort((a, b) => urgency.indexOf(b.priority) - urgency.indexOf(a.priority));
-    $('#result-count').textContent = items.length + ' talep';
-    box.innerHTML =
+    $('#result-count').textContent =
+      (page === 'team' ? (excludeSelf ? 'Ben hariç' : 'Tüm ekip') + ' · ' : '') + items.length + ' talep';
+    let html =
       items
+        .slice(0, limit)
         .map((t) =>
           preview
             ? `<div class="row"><span class="code">${number(t)}</span><span class="subject"><strong>${t.title}</strong><small>Örnek · ${t.category}</small></span>${status(t)}<span>${!t.assigneeId ? 'Atanmadı' : t.assigneeId === me.id ? 'Ben' : 'IT ekibi'}<small>${date(t.updatedAt)}</small></span></div>`
-            : row(t),
+            : ticketRow(t),
         )
         .join('') ||
       `<div class="empty">${icon('inbox')}<h3>${query || priority ? 'Eşleşen talep yok' : 'Burada henüz talep yok'}</h3>${query || priority ? button('clear', 'Filtreleri temizle') : page === 'pool' ? 'Yeni talepler otomatik olarak burada görünecek.' : me.role === 'staff' && page === 'mine' ? 'Destek almak için yeni bir talep oluşturabilirsin.' : ''}</div>`;
+    if (items.length > limit) html += button('more', 'Daha fazla göster · ' + (items.length - limit));
+    syncRows(box, html);
   }
   function show(title, html) {
     alerts.hideNotice();
@@ -941,7 +1537,7 @@
         ${urgency.map((v, k) => `<label class="impact-${k}"><input type="radio" name="priority" value="${v}" ${k === 0 ? 'checked' : ''}><span><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">${[0, 1, 2].map((j) => `<rect fill="currentColor" x="${j * 5 + 2}" y="${11 - j * 4}" height="${5 + j * 4}" width="3" rx="1" opacity="${j <= k ? 1 : 0.23}"/>`).join('')}</svg>${v}</span></label>`).join('')}
        </fieldset>
        ${uploadMarkup()}
-       <footer><small id="draft-state">Metin bu sekmede korunur.</small><button class="primary">Talebi gönder ${icon('arrow')}</button></footer>
+       <footer><small><span id="draft-state">Metin bu sekmede korunur.</span><br>Ekler yalnızca bellekte kalır. Yenilersen tekrar seç.</small><button class="primary">Talebi gönder ${icon('arrow')}</button></footer>
        </section></form>`,
     );
     initUpload();
@@ -971,6 +1567,14 @@
       ),
     );
   }
+  function messagesMarkup(t) {
+    return t.messages
+      .map(
+        (m) =>
+          `<article class="${m.internal ? 'note' : ''}"><small>${name(m.userId)} · ${date(m.createdAt)}${m.internal ? ' · Dahili not' : ''}</small><div class="copy">${esc(m.text)}</div></article>`,
+      )
+      .join('');
+  }
   function detail(id) {
     const t = state.tickets.find((t) => t.id === id);
     if (!t) return;
@@ -980,9 +1584,7 @@
     const staff = me.role === 'staff',
       closed = t.status === 'closed';
     const manage = !staff && (me.id === t.assigneeId || me.role === 'admin');
-    const team = state.users.filter((u) => u.role !== 'staff' && u.id !== t.assigneeId);
-    const draft = panel.querySelector('[name=text]')?.value;
-    const note = panel.querySelector('[name=internal]')?.checked;
+    const team = state.users.filter((u) => u.active && u.role !== 'staff' && u.id !== t.assigneeId);
     show(
       number(t) + ' ' + status(t),
       `
@@ -1001,52 +1603,48 @@
  <div class="owner">${icon('my-tickets')} Sorumlu <b>${name(t.assigneeId)}</b></div>
  ${closed ? '<div class="solution"><b>Çözüm</b><p class="copy">' + esc(t.solution) + '</p></div>' + (staff || manage ? button('reopen', 'Yeniden aç') : '') : !staff && !t.assigneeId ? button('claim', 'Üzerime al', 'primary') : manage ? '<div class="actions">' + button(t.status === 'waiting' ? 'resume' : 'wait', t.status === 'waiting' ? 'Devam et' : 'Beklemeye al') + button('resolve', 'Talebi kapat', 'primary') + '</div>' : ''}
  ${manage && !closed && team.length ? '<details><summary>Görevi ata veya devret</summary>' + form('assign', select('IT çalışanı', 'assigneeId', Object.fromEntries(team.map((u) => [u.id, u.name]))), 'Ata') + '</details>' : ''}
- <h3>Yazışmalar</h3>${t.messages.map((m) => `<article class="${m.internal ? 'note' : ''}"><small>${name(m.userId)} · ${date(m.createdAt)}${m.internal ? ' · Dahili not' : ''}</small><div class="copy">${esc(m.text)}</div></article>`).join('') || '<p>Henüz mesaj yok. ' + (staff ? 'Buradan IT ekibine bilgi ekleyebilirsin.' : !manage ? 'Yazışmaya katılmak için önce talebi üstlen.' : 'Yanıtın talebi açan kişiye görünür.') + '</p>'}
- ${!closed && (staff || manage) ? form('message', area('Mesaj', 'text') + (staff ? '' : '<label><input type="checkbox" name="internal"> Dahili not · Sadece IT ekibi</label>'), 'Gönder') : ''}`,
+ ${historyMarkup(t)}<h3>Yazışmalar</h3><div id="thread">${messagesMarkup(t) || '<p>Henüz mesaj yok. ' + (staff ? 'Buradan IT ekibine bilgi ekleyebilirsin.' : !manage ? 'Yazışmaya katılmak için önce talebi üstlen.' : 'Yanıtın talebi açan kişiye görünür.') + '</p>'}</div>
+ ${!closed && (staff || manage) ? compose(staff) : ''}`,
     );
     initAttachmentList(t);
     if ($('#message textarea')) $('#message textarea').placeholder = 'Mesajını yaz…';
-    if (draft && $('#message')) {
-      $('#message textarea').value = draft;
-      if (note) $('#message input').checked = true;
-    }
   }
   async function refresh(force = false) {
-    const rev = ++revision,
-      next = await api('state');
-    if (rev !== revision) return;
-    if (!force && JSON.stringify(next) === JSON.stringify(state)) return;
-    const changes =
-      state &&
-      next.tickets.filter(
-        (t) => !state.tickets.some((x) => x.id === t.id && JSON.stringify(t) === JSON.stringify(x)),
-      );
-    const focus = document.activeElement?.id === 'search';
+    if (forcing && !force) return;
+    const rev = ++revision;
+    let next;
+    if (force) forcing = true;
+    try {
+      next = await api('state', undefined, !force);
+    } finally {
+      if (force) forcing = false;
+    }
+    if (rev !== revision || !next) return;
+    stateTag = next.tag;
+    const prev = new Map(state?.tickets.map((t) => [t.id, t]));
+    const changes = next.tickets.filter((t) => JSON.stringify(t) !== JSON.stringify(prev.get(t.id)));
+    const usersChanged = JSON.stringify(state?.users) !== JSON.stringify(next.users);
     state = next;
     me = state.user;
     const newAlert = alerts.sync();
-    render();
-    if (focus) $('#search')?.focus();
-    if (!force && changes?.length) {
+    if (force || !$('.support')) render();
+    else if (changes.length || usersChanged) liveRefresh();
+    if (!force && changes.length) {
       const t = changes[0];
-      if (selected && changes.some((x) => x.id === selected) && !$('#resolve')) {
-        const active = document.activeElement;
-        const pos = active.selectionStart;
-        const offset = panel.scrollTop;
-        detail(selected);
-        if (active.name === 'text' && $('#message textarea')) {
-          const input = $('#message textarea');
-          input.focus();
-          input.setSelectionRange(pos, pos);
-        }
-        panel.scrollTop = offset;
-      }
+      if (selected && changes.some((x) => x.id === selected)) refreshDetail(selectedTicket(), prev.get(selected));
       if (!newAlert) notify(number(t) + ' · ' + statuses[t.status] + ' · ' + t.title);
     }
   }
-  async function update(action, data = {}) {
-    const id = selected;
-    await api('tickets/' + id + '/' + action, data);
+  async function update(action, data = {}, id = selected) {
+    try {
+      await api('tickets/' + id + '/' + action, data);
+    } catch (err) {
+      if (err.status === 409) {
+        if (selected === id) dismiss();
+        await refresh(true);
+      }
+      throw err;
+    }
     if (['claim', 'reopen', 'close'].includes(action)) resetFilters();
     if (page === 'dashboard') {
       if (action === 'claim') segment = 'mine';
@@ -1063,6 +1661,7 @@
   }
   document.onchange = (e) => {
     if (e.target.id === 'priority' || e.target.id === 'order') {
+      limit = 20;
       priority = $('#priority').value;
       order = $('#order').value;
       list();
@@ -1074,6 +1673,7 @@
       $('#draft-state').textContent = 'Form metni bu sekmede kaydedildi.';
     }
     if (e.target.id === 'search') {
+      limit = 20;
       query = e.target.value;
       list();
     }
@@ -1094,11 +1694,13 @@
     const { demo, page: p, id, do: a } = b.dataset;
     if (demo) {
       if ($('#signin .primary').disabled) return;
-      $('#signin').elements.username.value = demo;
-      $('#signin').elements.password.value = 'Deskflow123!';
-      $('#signin').requestSubmit();
+      if (!demoMode) return;
+      $('#signin').dispatchEvent(
+        Object.assign(new Event('submit', { bubbles: true, cancelable: true }), { demo }),
+      );
       return;
     }
+    if (handleFlow(b, a)) return;
     if (b.dataset.tip !== undefined) {
       tipIndex = Number(b.dataset.tip);
       const box = $('.rail-tips');
@@ -1110,22 +1712,13 @@
     }
     if (b.dataset.issue !== undefined) {
       const [, , index, title] = quickIssues[Number(b.dataset.issue)];
-      if (sessionStorage.getItem(draftKey())) {
-        create();
-        notify('Mevcut taslağın açıldı. Yazdığın bilgiler korundu.');
-        return;
-      }
-      create(Object.keys(categories)[index]);
-      const f = $('#create');
-      f.elements.title.value = title;
-      f.elements.title.dispatchEvent(new Event('input', { bubbles: true }));
-      f.elements.location.focus({ preventScroll: true });
-      return;
+      return newRequest(Object.keys(categories)[index], title);
     }
-    if (b.dataset.category) return create(b.dataset.category);
+    if (b.dataset.category)
+      return b.closest('#panel') ? create(b.dataset.category) : newRequest(b.dataset.category);
     if (a === 'categories') return create(null, true);
     if (a === 'continue') return create();
-    if (a === 'sound') return alerts.settings();
+    if (a === 'sound') return alerts.toggle();
     if (a === 'find') return findTickets();
     if (a === 'guide' || a === 'rail-guide') return guide();
     if (a === 'clear') {
@@ -1133,7 +1726,7 @@
       render();
       return;
     }
-    if (a === 'preview') {
+    if (a === 'preview' && demoMode) {
       resetFilters();
       preview = !preview;
       query = '';
@@ -1141,6 +1734,7 @@
       return;
     }
     if (b.dataset.filter) {
+      limit = 20;
       segment = b.dataset.filter;
       query = '';
       $('#search').value = '';
@@ -1178,7 +1772,7 @@
       b.ariaLabel = i.type === 'text' ? 'Şifreyi gizle' : 'Şifreyi göster';
       return;
     }
-    if (a === 'create') return create();
+    if (a === 'create') return newRequest();
     if (a === 'add') return add();
     if (a === 'dismiss') return dismiss();
     if (a === 'updates' && preview) {
@@ -1186,23 +1780,12 @@
       resetFilters();
       render();
     }
-    if (a === 'updates') {
-      alerts.mark();
-      document.querySelectorAll('.row.unread').forEach((el) => el.classList.remove('unread'));
-    }
-    if (a === 'updates')
-      return show(
-        'Son hareketler',
-        [...state.tickets]
-          .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
-          .slice(0, 15)
-          .map(row)
-          .join('') || '<p>Henüz hareket yok.</p>',
-      );
+    if (a === 'updates') return openInbox();
     if (a === 'resolve')
       return show(
         'Talebi kapat',
-        '<p class="hint">Çözüm notunu personel de görecek. Sorunun nedenini ve yaptığın işlemi kısaca yaz.</p>' +
+        contextMarkup() +
+          '<p class="hint">Çözüm notunu personel de görecek. Sorunun nedenini ve yaptığın işlemi kısaca yaz.</p>' +
           form('resolve', area('Çözüm açıklaması', 'solution'), 'Çözümü kaydet ve kapat') +
           button('back', 'Geri dön'),
       );
@@ -1225,10 +1808,14 @@
     let submitted;
     if (b.disabled) return;
     run(b, async () => {
+      if (f.id === 'edit-user') return saveUser(f, d);
       if (f.id === 'signin') {
         alerts.unlock();
-        token = sessionStorage.dfPortal = (await api('login', d)).token;
-        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        token = sessionStorage.dfPortal = (await api('login', e.demo ? { demo: e.demo } : d)).token;
+        if (!(
+          document.documentElement.classList.contains('quiet-motion') ||
+          matchMedia('(prefers-reduced-motion: reduce)').matches
+        )) {
           await $('.night-login').animate([{ opacity: 1 }, { opacity: 0, transform: 'scale(1.035)' }], {
             duration: 240,
             easing: 'ease-in',
@@ -1272,13 +1859,24 @@
             row.classList.add('just-created');
             row.scrollIntoView({
               block: 'nearest',
-              behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+              behavior:
+                document.documentElement.classList.contains('quiet-motion') ||
+                matchMedia('(prefers-reduced-motion: reduce)').matches
+                  ? 'instant'
+                  : 'smooth',
             });
           }
         } else notify('Hesap oluşturuldu.');
         return;
       }
-      if (f.id === 'message') d.internal = !!d.internal;
+      if (f.id === 'private-note' || f.id === 'message') {
+        const internal = f.id === 'private-note';
+        const other = internal ? '#message textarea' : '#private-note textarea';
+        const unsent = $(other)?.value;
+        await update('message', { text: d.text, internal });
+        if (unsent && $(other)) $(other).value = unsent;
+        return;
+      }
       if (f.id === 'assign') d.assigneeId = Number(d.assigneeId);
       await update(f.id === 'resolve' ? 'close' : f.id, d);
     });
@@ -1286,8 +1884,25 @@
   document.addEventListener('visibilitychange', () => {
     if (token && !document.hidden) refresh().catch(() => {});
   });
-  if (token) refresh(true).catch(() => login());
-  else login();
+  api('config')
+    .then((c) => {
+      demoMode = !!c.demo;
+    })
+    .catch(() => {})
+    .finally(() => {
+      if (token) refresh(true).catch(login);
+      else login();
+    });
+  let today = new Date().toDateString();
+  setInterval(() => {
+    if (!me || document.hidden) return;
+    document.querySelectorAll('time[data-age]').forEach((el) => (el.textContent = elapsed(el.dateTime)));
+    const day = new Date().toDateString();
+    if (today !== day) {
+      today = day;
+      liveRefresh();
+    }
+  }, 30000);
   setInterval(() => {
     if (token && (!document.hidden || (me && me.role !== 'staff' && !alerts.connected)))
       refresh().catch(() => notify('Bağlantı kesildi. Yeniden deneniyor…'));

@@ -2,13 +2,17 @@
 
 ## Local IT portal (v2 preview)
 
-Run `node server.cjs` with Node 26 and open http://127.0.0.1:8787/ in two tabs. Use Personel to create a ticket and IT Destek to claim and close it. Yönetici manages accounts and views workloads. A signed-in IT or administrator tab receives new-ticket events over an authenticated stream. Periodic checks cover updates and stream outages. SQLite data lives in `%LOCALAPPDATA%\DeskFlow\portal.sqlite`. Keep the preview on loopback and use test data only. Replace demo credentials and configure production authentication before company deployment.
+Run `node server.cjs` with Node 26 and open http://127.0.0.1:8787/ in two tabs. Use Personel to create a ticket and IT Destek to claim and close it. Yönetici manages accounts and views workloads. A signed-in IT or administrator tab receives new-ticket events over an authenticated stream. Periodic checks cover updates and stream outages. SQLite data lives in `%LOCALAPPDATA%\DeskFlow\portal.sqlite`. Keep the preview on loopback and use test data only.
 
-Use the speaker in the header to enable sound, choose a tone, adjust volume or play a test. Browser autoplay rules may require interaction after a reload. Suspended tabs may receive events late. Changes to existing tickets do not trigger a new-ticket chime.
+Set DESKFLOW_MODE=company to use separate company.sqlite storage without demo login, previews or /v1. On first startup supply DESKFLOW_ADMIN_PASSWORD (8–256 characters) through the environment for the admin account. Remove the bootstrap variable after initialization. Both modes bind to loopback. Company mode does not provide network deployment, TLS or single sign-on.
+
+Opening an existing local database migrates it automatically. Only confirmed creation, message and current closure records are backfilled. Earlier transitions without timestamps remain unknown. Charts count closing events, including repeated closures. Date filters select tickets by local creation day. Report medians use the first public IT response or closure. Reopening rates count distinct tickets reopened out of those closed at least once.
+
+Open Bildirimler and choose Ayarlar to enable sound, choose a tone, adjust volume or play a test. Browser autoplay rules may require interaction after a reload. Suspended tabs may receive events late. Changes to existing tickets do not trigger a new-ticket chime.
 
 Attach screenshots with Ctrl+V, drag and drop, or select up to five files. Each file can be up to 5 MiB with a combined limit of 10 MiB. Supported extensions are PNG, JPG, JPEG, WebP, PDF, TXT, LOG, CSV, DOCX, XLSX and PPTX. Unsubmitted files stay in tab memory and must be selected again after reload. Submitted files are stored with the ticket in SQLite. Only the owner and support roles can retrieve them. File signature checks do not scan for malware.
 
-Run `node --test tests/api.cjs tests/core.test.cjs tests/attachments.cjs` for 19 tests. The optional browser test `node tests/portal-media.cjs` needs playwright-core and Chrome (set CHROME_PATH outside the default Windows installation). It uses a temporary in-memory database and verifies file selection, paste, drag and drop, downloads, audio generation, mute and tone choice.
+Run `node --test tests/api.cjs tests/core.test.cjs tests/attachments.cjs tests/timeline.cjs` for API and core tests. Run `node tests/portal-flow.cjs` to verify both modes, notification states, pagination, private notes, waiting, resolution, reopening and accounts. Both browser tests require playwright-core and Chrome. The optional browser test `node tests/portal-media.cjs` needs playwright-core and Chrome (set CHROME_PATH outside the default Windows installation). It uses a temporary in-memory database and verifies file selection, paste, drag and drop, downloads, audio generation, mute and tone choice.
 
 ## Original V1 demo
 

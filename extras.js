@@ -74,7 +74,7 @@ function createAlerts({ show, icon, notify, refresh, getState, getToken }) {
     const b = $('[data-do="sound"]');
     if (b) {
       b.dataset.mode = !preferences.enabled ? 'off' : ready() ? 'on' : 'pending';
-      b.title = soundLabel() + ' · Bildirim ayarları';
+      b.title = preferences.enabled?'Sessize al':'Sesi aç';
       b.setAttribute('aria-label', b.title);
       b.innerHTML = icon(preferences.enabled ? 'speaker' : 'mute') + '<span>' + soundLabel() + '</span>';
     }
@@ -102,11 +102,10 @@ function createAlerts({ show, icon, notify, refresh, getState, getToken }) {
     localStorage.setItem(key(), JSON.stringify(preferences));
     paint();
   }
-  function settings() {
+  function settings(tabs="") {
     if (!allowed()) return;
     show(
-      'Bildirim ayarları',
-      `<section class="audio-card">
+      'Bildirimler',tabs+`<section class="audio-card">
       <div class="audio-line"><div class="audio-symbol">${icon('speaker')}</div><div><h2>Yeni talep sesi</h2><small id="stream-status"></small></div>
       <label class="switch"><input id="audio-on" type="checkbox" role="switch" aria-label="Yeni talep sesi" ${preferences.enabled ? 'checked' : ''}><span></span></label></div>
       <p id="audio-status"></p>
@@ -191,7 +190,7 @@ function createAlerts({ show, icon, notify, refresh, getState, getToken }) {
     stream = null;
     connected = false;
     account = null;
-    known.clear();
+    known.clear();knownEvents.clear();
     unread.clear();
     document.title = title;
     if (context) {
@@ -232,21 +231,26 @@ function createAlerts({ show, icon, notify, refresh, getState, getToken }) {
     }
   }
   function sync() {
-    if (!allowed()) return;
-    const { user, tickets } = getState();
+    const {user,tickets} = getState();
     if (!account) {
       account = user.id;
       preferences = readPrefs();
       known = new Set(tickets.map((t) => t.id));
-      connect();
-      return;
+try{unread=new Set(JSON.parse(localStorage.getItem(key()+'.unread')||'[]').filter(id=>known.has(id)))}catch{unread=new Set()}
+      for(const t of tickets)knownEvents.set(t.id,t.events?.at(-1)?.id);
+connect();return;
     }
     const additions = tickets.filter((t) => !known.has(t.id));
     for (const t of additions) {
-      known.add(t.id);
-      unread.add(t.id);
+      known.add(t.id);if(t.ownerId!==user.id) unread.add(t.id);
     }
-    if (!additions.length) return;
+    for(const t of tickets){
+ const last=t.events?.at(-1);
+ if(last&&knownEvents.has(t.id)&&knownEvents.get(t.id)!==last.id&&last.userId!==user.id)unread.add(t.id);
+ knownEvents.set(t.id,last?.id)
+}
+persistUnread();
+if (!additions.length||!allowed()) return;
     const latest = additions[0];
     announce(latest, additions.length);
     if (preferences.enabled && ready()) {
@@ -262,10 +266,12 @@ function createAlerts({ show, icon, notify, refresh, getState, getToken }) {
     }
     return true;
   }
-  function mark(id) {
+  const knownEvents=new Map();
+function persistUnread(){localStorage.setItem(key()+'.unread',JSON.stringify([...unread]))}
+function mark(id) {
     hideNotice();
     if (id) unread.delete(id);
-    else unread.clear();
+    else unread.clear();persistUnread();
     paint();
   }
   window.addEventListener('storage', (e) => {
@@ -279,6 +285,7 @@ function createAlerts({ show, icon, notify, refresh, getState, getToken }) {
     actions,
     paint,
     settings,
+toggle(){if(!allowed())return;preferences.enabled=!preferences.enabled;if(preferences.enabled)unlock();save()},
     sync,
     stop,
     unlock,
@@ -754,7 +761,7 @@ function mountTheme(){
  btn.onclick=()=>{
    const theme=document.documentElement.dataset.theme==='light'?'dark':'light';
    const change=()=>{setPortalTheme(theme);localStorage.setItem('deskflow.theme',theme)};
-   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return change();
+   if((document.documentElement.classList.contains('quiet-motion')||matchMedia('(prefers-reduced-motion: reduce)').matches))return change();
    if(!document.startViewTransition){change();document.body.animate([{opacity:.55},{opacity:1}],{duration:280});return}
    const r=btn.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
    const radius=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));

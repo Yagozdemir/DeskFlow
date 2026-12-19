@@ -374,10 +374,10 @@ html[data-theme=light]{
 [data-theme=light] :is(#root,#panel) :is(p,small,dt,.head-tools button,nav button,.field>span,.field button,.rail-help,.rail-links button,.tools select,.impact span,.path-steps,.track li,.ticket-user,.ticket-side p,.finder-label,.df-file-head small,.tip-text p,.tip-top>span,.chart-title small,.legend,.no-data,.content>header>span,.category-tile small,.subject small,.profile small,.recent-link small,.day small){color:var(--sub)}
 [data-theme=light] #root .support aside nav h2,[data-theme=light] #root .support .rail-links h2{color:#836c75}
 [data-theme=light] :is(#root,#panel) button:not(.primary){color:#49313c;background:white;border-color:var(--edge)}
-[data-theme=light] :is(#root,#panel) button:not(.primary):hover,[data-theme=light] #root aside nav button.current,[data-theme=light] #panel .finder-tabs button[aria-pressed=true]{background:var(--rose);color:var(--ruby);border-color:#efb8c6}
+[data-theme=light] :is(#root,#panel) button:not(.primary):hover,[data-theme=light] #root aside nav button.current,html[data-theme=light] body:has(.support) #panel .finder-tabs button[aria-pressed=true],html[data-theme=light] body:has(.support) #panel .finder-tabs button:not([aria-pressed=true]):hover{background:var(--rose);color:var(--ruby);border-color:#efb8c6}
 [data-theme=light] #root aside nav button.current{box-shadow:inset 3px 0 var(--ruby)}
 [data-theme=light] #root aside nav button svg,[data-theme=light] :is(#root,#panel) :is(.row svg,.code,.has-files,.urgent,.tile-arrow,.empty svg,.issue-mark,.tip-top span,summary,.owner svg,.track .reached,.guide-step b,.path-steps .here,.df-overview svg,.df-values span,.rail-help svg,.audio-symbol,.df-ext,.df-file-action){color:var(--ruby)}
-[data-theme=light] #root .brand img,[data-theme=light] .cat-art,[data-theme=light] .picked-art,[data-theme=light] .tip-art{filter:hue-rotate(160deg) saturate(1.45)}
+[data-theme=light] #root .brand img{filter:hue-rotate(160deg) saturate(1.45)}
 [data-theme=light] #root .support button.primary,[data-theme=light] #panel button.primary,[data-theme=light] #root #signin button.primary{
  color:white;background:linear-gradient(115deg,#cf1644,#a30a31);box-shadow:0 5px 15px #a30a3126;text-shadow:none
 }
@@ -394,10 +394,6 @@ html[data-theme=light]{
 [data-theme=light] :is(#root,#panel) .badge.active{background:#ffedf1;color:#a30a31;box-shadow:inset 0 0 0 1px #eab5c1}
 [data-theme=light] :is(#root,#panel) .badge.waiting{background:#f6e8df;color:#7f411d}
 [data-theme=light] :is(#root,#panel) .badge.closed{background:#efedef;color:#584850}
-[data-theme=light] #root .support .s0{--tone:#b4103c}
-[data-theme=light] #root .support .s1{--tone:#e04b6c}
-[data-theme=light] #root .support .s2{--tone:#752041}
-[data-theme=light] #root .support .s3{--tone:#e991a5}
 [data-theme=light] #root .support .metric span,[data-theme=light] #root .support .bar b{color:var(--ruby)}
 [data-theme=light] #root .support .metric[aria-pressed=true]{background:var(--rose);border-color:#cc3155;box-shadow:none}
 [data-theme=light] #root .ring svg{stroke:#f1e8eb}
@@ -417,7 +413,7 @@ html[data-theme=light]{
 [data-theme=light] #root #signin label,[data-theme=light] #root #signin h1{color:var(--text)}
 [data-theme=light] #root #signin p{color:var(--sub)}
 [data-theme=light] #root #theme-toggle,[data-theme=light] #root #motion-switch{color:var(--ruby);background:white;border-color:#efccd6}
-[data-theme=light] #root #signin input,[data-theme=light] #root .support :is(#search,select),[data-theme=light] body #panel :is(input,textarea,select),[data-theme=light] #panel #create :is(input[name],textarea){
+[data-theme=light] #root #signin input,[data-theme=light] #root .support :is(#search,select),html[data-theme=light] body:has(.support) #panel :is(input:not([type=range]),textarea,select),[data-theme=light] #panel #create :is(input[name],textarea){
  background:white;color:var(--text);border-color:#d7c4ca;box-shadow:none;accent-color:var(--ruby)}
 [data-theme=light] :is(#root,#panel) :is(input,textarea)::placeholder{color:#806b74}
 [data-theme=light] :focus-visible{outline:2px solid #b4103c!important;outline-offset:2px}
@@ -437,7 +433,7 @@ html[data-theme=light]{
 [data-theme=light] body #toast,[data-theme=light] #new-ticket{background:#54142a;color:white;border-color:#b4103c}
 @media(max-width:850px){
  [data-theme=light] #root .panorama:before{background:#fff8f9e6}
- [data-theme=light] #root .sky-tools .brand{color:white;text-shadow:0 1px 6px #381429}
+ [data-theme=light] #root .sky-tools .brand{color:var(--text);background:white;border-radius:12px;padding:6px 10px;box-shadow:0 2px 16px #45142617}
 }
 
 
@@ -451,4 +447,199 @@ html[data-theme=light] body #panel:has(#create,.choice-body),html[data-theme=lig
 [data-theme=light] #panel .path-steps .here{color:var(--ruby)}
 [data-theme=light] #root .support .category-tile:hover{border-color:var(--ruby)}
 [data-theme=light] #root .support .panorama .demo-toggle{box-shadow:0 3px 12px #47102522}
+
+
+/* Shared state colours and symbols for lists, charts and tickets. */
+:root {
+  --df-new: #00c2ff;
+  --df-active: #7befff;
+  --df-wait: #ffcb80;
+  --df-closed: #6398ad;
+  --df-accent: #7befff;
+  --df-on-accent: #001f2e;
+  --df-highlight: #003e5c;
+  --df-dock: #002637;
+}
+html[data-theme=light] {
+  --df-new: var(--ruby);
+  --df-active: #f685a0;
+  --df-wait: #bc6e2b;
+  --df-closed: #826e7c;
+  --df-accent: var(--ruby);
+  --df-on-accent: white;
+  --df-highlight: var(--rose);
+  --df-dock: white;
+}
+#root .support .s0, :is(#root,#panel) .new { --tone:var(--df-new) }
+#root .support .s1, :is(#root,#panel) .active { --tone:var(--df-active) }
+#root .support .s2, :is(#root,#panel) .waiting { --tone:var(--df-wait) }
+#root .support .s3, :is(#root,#panel) .closed { --tone:var(--df-closed) }
+html :is(#root,#panel) .badge:is(.new,.active,.waiting,.closed) {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
+  white-space:nowrap;
+  background:color-mix(in srgb,var(--tone) 15%,var(--df-dock));
+  color:var(--ink);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tone) 45%,transparent);
+}
+html :is(#root,#panel) .badge.new {
+  background:var(--df-new);
+  color:var(--df-on-accent);
+}
+html :is(#root,#panel) .row .badge svg,
+html :is(#root,#panel) .badge svg,
+#root .support .keys span svg {
+  color:inherit;
+  width:15px;
+  height:15px;
+  flex:none;
+  stroke-width:2;
+}
+#root .keys span { gap:5px }
+#root .support .recent-link .rail-dot { background:var(--tone,var(--df-accent)) }
+html[data-theme=light] #root .support .tip-controls button[aria-pressed]:before { background:#c7b0ba }
+html[data-theme=light] #root .support .tip-controls button[aria-pressed=true]:before { background:var(--ruby) }
+html[data-theme=light] :is(#root,#panel) .subject .urgent { color:var(--ruby) }
+html[data-theme=light] :is(#root,#panel) .subject .urgent:before { background:var(--ruby);color:white }
+html[data-theme=light] body:has(.support) #panel :is(.solution,article.note) {
+  background:#fff7f9; border-color:#e39cb0; border-left-color:var(--ruby);
+}
+html[data-theme=light] #panel .track li[aria-current] { color:var(--ruby) }
+html[data-theme=light] #panel #create .impact label:hover input:not(:checked)+span {
+  background:var(--rose); color:var(--ruby); border-color:var(--ruby);
+}
+html[data-theme=light] #panel #create .impact input:checked+span svg { color:inherit }
+html[data-theme=light] :is(#panel,#root) :is(input,textarea,select):focus-visible {
+  outline-color:var(--ruby)!important;
+  border-color:var(--ruby);
+}
+html[data-theme=light] :is(#panel,#root) :is(input,textarea)::placeholder { color:#76616b }
+
+/* Recolour the vector materials individually, including edge lighting. */
+[data-theme=light] :is(.cat-art,.picked-art,.tip-art) {
+  --gloss:#fff5f6;
+  --bloom:#ffa3b1;
+  --enamel:#db2851;
+  --shadow:#752045;
+}
+[data-theme=light] :is(.cat-art,.picked-art,.tip-art):has([id$="-tile-1-face"]) { --bloom:#f7bbce;--enamel:#bc3d71;--shadow:#472c46 }
+[data-theme=light] :is(.cat-art,.picked-art,.tip-art):has([id$="-tile-2-face"]) { --bloom:#ffaf89;--enamel:#de4a39;--shadow:#822131 }
+[data-theme=light] :is(.cat-art,.picked-art,.tip-art):has([id$="-tile-3-face"]) { --bloom:#f991ad;--enamel:#b4103c;--shadow:#501424 }
+[data-theme=light] :is(.cat-art,.picked-art,.tip-art):has([id$="-tile-4-face"]) { --bloom:#ffb7b8;--enamel:#ec5a6c;--shadow:#a62247 }
+[data-theme=light] :is(.cat-art,.picked-art,.tip-art) [stop-color="#e6fcff"] { stop-color:var(--gloss) }
+[data-theme=light] :is(.cat-art,.picked-art,.tip-art) [stop-color="#7befff"] { stop-color:var(--bloom) }
+[data-theme=light] :is(.cat-art,.picked-art,.tip-art) [stop-color="#00c2ff"] { stop-color:var(--enamel) }
+[data-theme=light] :is(.cat-art,.picked-art,.tip-art) :is([stop-color="#003e5c"],[stop-color="#007ea7"]) { stop-color:var(--shadow) }
+[data-theme=light] :is(.cat-art,.picked-art,.tip-art) [fill="#e6fcff"] { fill:var(--bloom) }
+[data-theme=light] :is(.cat-art,.picked-art,.tip-art) [fill="#00c2ff"] { fill:var(--enamel) }
+[data-theme=light] :is(.cat-art,.picked-art,.tip-art) :is([fill="#003e5c"],[fill="#007ea7"]) { fill:var(--shadow) }
+[data-theme=light] :is(.cat-art,.picked-art,.tip-art) [stroke="#e6fcff"] { stroke:var(--gloss) }
+[data-theme=light] :is(.cat-art,.picked-art,.tip-art) [stroke="#7befff"] { stroke:var(--bloom) }
+[data-theme=light] :is(.cat-art,.picked-art,.tip-art) [stroke="#00c2ff"] { stroke:var(--enamel) }
+[data-theme=light] :is(.cat-art,.picked-art,.tip-art) :is([stroke="#003e5c"],[stroke="#007ea7"]) { stroke:var(--shadow) }
+[data-theme=light] :is(#root,#panel) :is(.cat-art,.picked-art,.tip-art) { filter:drop-shadow(0 5px 6px #53132717) }
+:is(#root,#panel) .category-tile .cat-art { width:min(81%,80px) }
+
+/* Keep the animated landscape on the login screen. */
+#root .support .panorama {
+  min-height:0;
+  padding:14px 18px;
+  gap:12px;
+  border-radius:14px;
+  box-shadow:none;
+  background:linear-gradient(108deg,var(--df-dock),var(--df-highlight));
+}
+#root .support .panorama:before { display:none }
+#root .support .panorama > div { max-width:none;text-shadow:none }
+#root .support .panorama h1 { margin:0;font-size:clamp(20px,1.65vw,26px) }
+#root .support .panorama p { margin:4px 0 0;font-size:13px;max-width:78ch }
+#root .support .panorama small { display:none }
+#root .support .welcome.panorama > div { display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px }
+#root .support .welcome.panorama span { margin:0;font-size:13px }
+#root .head-tools #workspace-motion {
+  display:grid; place-items:center; flex:none;
+  width:40px; height:40px; padding:0;
+  color:var(--df-accent);
+  border-radius:50%;
+  background:var(--df-highlight);
+}
+#root .head-tools #workspace-motion svg { display:block }
+#root .head-tools #workspace-motion:hover { box-shadow:inset 0 0 0 1px var(--df-accent) }
+html.quiet-motion *,html.quiet-motion *:before,html.quiet-motion *:after {
+  animation-duration:.01ms!important;
+  animation-iteration-count:1!important;
+  transition-duration:.01ms!important;
+  scroll-behavior:auto!important;
+}
+#root .mobile-dock { display:none }
+#panel .more-pages { display:grid; gap:8px; padding:16px 0 }
+#panel .more-pages button {
+  display:flex; justify-content:flex-start; align-items:center; gap:12px;
+  min-height:50px; width:100%; border:1px solid var(--line);
+}
+#panel .more-pages button svg:last-child { margin-left:auto }
+html #panel .more-pages button[aria-current] { color:var(--df-accent);background:var(--df-highlight) }
+@media(max-width:849px) {
+  html:has(.operations) { scroll-padding-bottom:calc(84px + env(safe-area-inset-bottom)) }
+  #root .operations aside nav { display:none }
+  #root .operations aside .rail-create { grid-column:1/-1;width:100%;justify-content:flex-start }
+  #root .operations .content { padding-bottom:calc(92px + env(safe-area-inset-bottom)) }
+  #root .operations .mobile-dock {
+    position:fixed; inset:auto 0 0; z-index:20;
+    display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:3px;
+    background:var(--df-dock);
+    box-shadow:0 -8px 24px #001f2e10;
+    border-top:1px solid var(--line);
+    padding:6px 5px calc(6px + env(safe-area-inset-bottom));
+  }
+  #root .operations .mobile-dock button {
+    display:flex; flex-direction:column; justify-content:center; align-items:center;
+    min-height:54px; gap:4px; padding:5px 0;
+    font-size:clamp(11px,2.95vw,13px); line-height:1.2; letter-spacing:-.02em;
+    color:var(--muted); border:none; border-radius:12px;
+    background:none;
+  }
+  #root .operations .mobile-dock button:is([aria-current],.current,:hover) {
+    color:var(--df-accent);
+    background:var(--df-highlight);
+  }
+  body:has(.operations) :is(#toast,#new-ticket) { bottom:calc(82px + env(safe-area-inset-bottom)) }
+}
+@media(max-width:600px) {
+  #root .head-tools #workspace-motion { width:32px;height:32px }
+  #root .support .panorama { padding:12px;gap:8px }
+  #root .support .panorama .demo-toggle { padding:6px 9px;font-size:12px }
+}
+html[data-theme=light] #panel .path-steps .connector { background:#dfafbc }
+html[data-theme=light] #panel .path-steps .done b { border-color:#dfafbc }
+html[data-theme=light] #panel .choice-body .category-tile:hover { border-color:var(--ruby) }
+
+/* Keep form hints, action states and ticket metadata legible in daylight. */
+html[data-theme=light] body #panel #create footer small,
+html[data-theme=light] body #panel #df-volatile {color:var(--sub)}
+html #panel .finder-tabs button[aria-pressed=true]::before {content:'✓';margin-right:4px}
+html body :is(#root,#panel) .switches button[aria-pressed=true],
+html body #root .ticket-item button.take,
+html body #panel .feed-entry.unread {color:var(--df-accent);background:var(--df-highlight);border-color:var(--flow-border)}
+html body #root .ticket-item button.take:hover {border-color:var(--df-accent)}
+html #panel .feed-entry.unread {border-left:4px solid var(--df-accent)}
+html body #root .ticket-item .follow.due {color:var(--df-accent)}
+#panel .feed-entry strong,#panel .ticket-context strong {overflow-wrap:anywhere;min-width:0}
+#panel .finder-tabs button {padding-inline:9px}
+#panel .history p {overflow-wrap:anywhere}
+@media(max-width:600px){
+ #root .support .metrics{gap:8px;margin:10px 0}
+ #root .support .metric{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px;padding:10px;min-height:62px;font-size:12px;border-radius:12px}
+ #root .support .metric strong{grid-row:1;grid-column:2;font-size:22px}
+ #root .support .metric span,#root .support .metric>svg{display:none}
+ #root .support .queue-title{margin:12px 0 8px;gap:8px}
+ #root .support .tools{margin-bottom:10px}
+ #root .support .welcome.panorama{flex-direction:row;align-items:center;flex-wrap:nowrap}
+ #root .support .welcome.panorama .demo-toggle{flex-shrink:0}
+ #root .support .welcome.panorama h1{font-size:18px}
+ #root .support .welcome.panorama span{font-size:12px}
+ #root .support .ticket-item .row{padding:14px;gap:8px}
+}
 

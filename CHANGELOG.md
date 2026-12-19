@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Applied the 23 portal review recommendations across sign-in, mobile navigation, both themes, the triage queue, drafts, notifications, private notes, activity history, account administration and reporting. Added isolated company mode and automated workflow tests.
+
 - Added persistent white and ruby daylight mode with a radial theme switch and reduced motion support. Checked 31 desktop views and verified both directions and reload in Chrome.
 
 - Checked 31 portal views and dialogs in Chrome at 1440 and 390 px with isolated ticket fixtures. Fixed contrast for the request steps, role and status badges, notification count, selected filters, internal notes and settings. Restored the account creation form selector. Automated solid-background text checks were supplemented by visual inspection.
