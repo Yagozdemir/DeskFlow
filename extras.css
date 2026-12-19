@@ -1405,3 +1405,98 @@ html body #panel label.finder-label:has(input:not(:placeholder-shown)) {padding-
   #panel .finder-label:has(input:not(:placeholder-shown)) + .clear-query {top:11px;right:46px}
   html body #panel label.finder-label:has(input:not(:placeholder-shown)) {padding-right:112px}
 }
+
+/* The first read is independent of the ticket's assignment and status. */
+#root .staff .view-receipt, #panel .view-receipt {
+  display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;
+  font-size:13px;line-height:1.5;color:var(--accent);font-weight:600;
+}
+#root .staff #list .view-receipt {margin-top:7px}
+#root .staff #list .view-receipt svg,#root .staff .view-receipt svg,#panel .view-receipt svg {
+  display:block;width:17px;height:17px;flex:none
+}
+#panel .view-receipt {
+  margin:12px 0;padding:10px 12px;border-radius:12px;
+  background:var(--focus-wash);color:var(--action)
+}
+#root .staff .view-receipt time,#panel .view-receipt time {font-weight:400;color:var(--subtle);white-space:nowrap}
+#panel .view-receipt time {margin-inline-start:auto;color:var(--body-ink)}
+#root .staff .focus-ticket {margin-block:16px;grid-template-columns:minmax(0,1fr)}
+#root .staff .focus-ticket > span:first-child {display:flex;align-items:center;gap:10px}
+#root .staff .focus-ticket > strong {font-size:17px;color:var(--copy)}
+@media(min-width:600px) {
+  #root .staff .focus-ticket {grid-template-columns:minmax(0,1fr) auto;column-gap:20px;padding:20px 22px}
+  #root .staff .focus-ticket > b {grid-area:1/2/4/3}
+}
+#root .support #list .ticket-item {container-type:inline-size}
+#root .support #list .row > span {min-width:0;overflow-wrap:anywhere}
+#root .support #list .row .badge {width:max-content}
+#root .support #list .ticket-item .take {flex:none;white-space:nowrap}
+@container (max-width: 815px) {
+  #root .support #list .ticket-item .row {
+    grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"subject status" "code owner";
+    align-items:center;gap:10px 16px
+  }
+  #root .support #list .row .subject {grid-area:subject}
+  #root .support #list .row .code {grid-area:code;font-size:13px}
+  #root .support #list .row > .badge {grid-area:status;justify-self:end}
+  #root .support #list .row > span:last-of-type {grid-area:owner;text-align:right;font-size:13px}
+  #root .support #list .row > svg {display:none}
+}
+@container (max-width: 530px) {
+  #root .support #list .ticket-item .row {
+    grid-template-areas:"subject subject" "code status" "owner owner"
+  }
+  #root .support #list .row > span:last-of-type {
+    display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:6px;text-align:left
+  }
+  #root .support #list .row > span:last-of-type small {margin:0}
+}
+@media(min-width:850px) {
+  html body #root .support .content {padding-right:max(80px,4%);padding-bottom:60px}
+  html #root #df-helper {right:14px}
+  html #root #df-helper .ask-launch {width:52px;height:52px}
+  html #root #df-helper .ask-launch .flow-bot {width:64px;margin:-4px -6px 0}
+}
+@media(max-width:849px) {
+  html body #root .operations .mobile-dock {padding-right:68px}
+  html body #root .operations .mobile-dock button {font-size:clamp(10px,2.75vw,13px)}
+  html body #root .staff aside {grid-template-columns:1fr}
+  html body #root .staff aside .rail-create {grid-area:2/1;width:100%;font-size:14px}
+  html body #root .staff aside nav {
+    display:grid;position:fixed;inset:auto 0 0;z-index:20;margin:0;
+    grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;
+    background:var(--rail);border-top:1px solid var(--rim);height:auto;
+    padding:9px 68px calc(9px + env(safe-area-inset-bottom)) 8px
+  }
+  html body #root .staff aside nav button {justify-content:center;min-height:48px;margin:0}
+  html body #root .staff .content {padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+  html #root .support #df-helper {right:11px;bottom:calc(10px + env(safe-area-inset-bottom))}
+  html #root .support #df-helper .ask-launch {width:46px;height:46px}
+  html #root .support #df-helper .ask-launch .flow-bot {width:56px;margin:-3px -5px 0}
+}
+
+/* Keep the hero copy legible and the action outside the illustration. */
+html[data-theme=light] #root .support .panorama:before {
+  background:linear-gradient(90deg,#fff,#f5fcfff5 45%,#edfaffc9 57%,#c9f4ff22 74%)
+}
+html[data-theme=dark] #root .support .panorama:before {
+  background:linear-gradient(90deg,#06172afc,#071c34e6 43%,#071c34ba 57%,transparent 74%)
+}
+@media(min-width:731px) and (max-width:1230px) {
+  html #root .operations .panorama:has(button) {
+    display:flex;align-items:flex-start;justify-content:center;flex-direction:column;gap:12px;
+  }
+  html #root .operations .panorama:has(button)>div:not(.sky-depth) {max-width:60%}
+  html #root .operations .panorama:has(button) .flow-bot {
+    width:29%;right:4%;height:auto;max-width:176px;top:50%;translate:0 -50%
+  }
+  html #root .operations .panorama button {margin:0;min-height:38px}
+}
+@media(max-width:849px) {
+  body:has(.staff) > #toast {bottom:calc(82px + env(safe-area-inset-bottom))}
+  html:has(.staff) {scroll-padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+}
+@media(max-width:480px) {
+  #panel .view-receipt time {margin-inline-start:25px;flex-basis:100%}
+}

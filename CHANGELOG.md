@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Show staff the first support view for each open ticket cycle, separately from assignment. Adjusted responsive ticket rows, assistant placement, banners and mobile navigation.
+
 - Updated the login scene, robot flight and blue themes. Added a centered keyboard-friendly ticket search and aligned tour controls, draft status and report filters.
 
 - Added local troubleshooting and editable, confirmed ticket creation in the staff assistant. The launcher now holds a tablet.

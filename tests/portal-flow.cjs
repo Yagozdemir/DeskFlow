@@ -108,6 +108,7 @@ async function exercise(browser, company) {
     await click('[data-page=closed]');
     await click('#list .row');
     assert(!(await p.textContent('#panel')).includes('Özel metin'));
+    assert.match(await p.textContent('#panel .view-receipt'), /IT görüntüledi.*Ece Aydın/);
     await click('[data-do=reopen]');
     await p.waitForSelector('.focus-ticket');
     await click('[data-do=create]');

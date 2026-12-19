@@ -18,6 +18,8 @@ Henüz talep yok|No tickets yet
 Ekip üyesi seç|Select team member
 Devretme|Do not transfer
 Talep açıldı|Ticket created
+IT görüntüledi|Seen by IT
+Görüntüleme kaydedilemedi.|Could not save the view receipt.
 Üstlenildi|Claimed
 Görev atandı|Assigned
 Beklemeye alındı|Put on hold
@@ -376,6 +378,7 @@ Kullanıcı adı veya şifre hatalı.|Incorrect username or password.
                   d,
                 ).toLocaleDateString('en-GB', { dateStyle: 'full' }),
             )
+            .replace(/^(.+) ilgileniyor$/, '$1 is working on it')
             .replace(/^Merhaba, /, 'Hello, ')
             .replace(/^\/ /, '/ ')
             .replace(

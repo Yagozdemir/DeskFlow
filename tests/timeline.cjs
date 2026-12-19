@@ -90,3 +90,39 @@ test('Ticket timeline, reminders, cache and atomic account transfers', async (t)
   assert.equal(ticket.messages.length, 0);
   assert.equal(ticket.reminderDate, '');
 });
+
+test('Only the first support view per open cycle is public and leaves the ticket untouched', async (t) => {
+  const api = await start(t, 'demo', 19384);
+  const login = (demo) => api('/api/login', null, { demo });
+  const staff = await login('personel');
+  const it = await login('it');
+  const admin = await login('admin');
+  const { id } = await api('/api/tickets', staff.token, {
+    title: 'VPN', category: 'Ağ', description: 'Hata', priority: 'Normal',
+  });
+  const state = () => api('/api/state', staff.token);
+  const act = (user, action = 'view', data = {}, status = 200) =>
+    api('/api/tickets/' + id + '/' + action, user.token, data, status);
+  await act(staff, 'view', {}, 403);
+  const before = await state();
+  await act(it);
+  const after = await state();
+  assert.notEqual(before.etag, after.etag);
+  const { events, ...ticket } = after.tickets[0];
+  assert.deepEqual({ ...ticket, events: events.slice(0, -1) }, before.tickets[0]);
+  assert.equal(events.at(-1).type, 'view');
+  assert.equal(events.at(-1).userId, it.user.id);
+  assert.ok(events.at(-1).createdAt);
+  await Promise.all([act(it), act(admin)]);
+  assert.equal((await state()).etag, after.etag);
+  await act(it, 'claim');
+  await act(it, 'close', { solution: 'Tamamlandı' });
+  const closed = await state();
+  await act(admin);
+  assert.equal((await state()).etag, closed.etag);
+  await act(staff, 'reopen');
+  await act(admin);
+  await act(it);
+  const views = (await state()).tickets[0].events.filter((e) => e.type === 'view');
+  assert.deepEqual(views.map((e) => e.userId), [it.user.id, admin.user.id]);
+});

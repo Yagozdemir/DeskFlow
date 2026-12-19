@@ -35,6 +35,7 @@
     plus: '<path d="M12 4v16M4 12h16"/>',
     close: '<path d="M6 6l12 12M18 6 6 18"/>',
     logout: '<path d="M10 4H4v16h6m-1-8h12m-5-5 5 5-5 5"/>',
+    viewed: '<path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/>',
     check: '<path d="m4 12 6 6L20 6"/>',
     bell: '<path d="M4 17h16l-2-4V9a6 6 0 0 0-12 0v4zM10 20q2 3 4 0"/>',
   };
@@ -188,16 +189,28 @@
       active[0];
     const reply = t.messages.findLast((m) => m.userId !== me.id && !m.internal);
     return `<button class="focus-ticket" data-id="${t.id}"><span>${status(t)} ${number(t)}</span><strong>${esc(t.title)}</strong>
- <span>${reply ? `Son yanıt · ${name(reply.userId)} · ${esc(reply.text.slice(0, 150))}` : t.assigneeId ? name(t.assigneeId) + ' ilgileniyor' : 'IT ekibinin üstlenmesi bekleniyor'}</span>
+ <span>${reply ? `Son yanıt · ${name(reply.userId)} · ${esc(reply.text.slice(0, 150))}` : t.assigneeId ? name(t.assigneeId) + ' ilgileniyor' : firstView(t) ? receipt(t) : 'IT ekibinin üstlenmesi bekleniyor'}</span>
  <b>${t.waitingReason === 'Personelden yanıt' ? 'Yanıtın bekleniyor' : 'Talebi incele'} ${icon('arrow')}</b></button>`;
+  }
+
+  function firstView(t) {
+    const last = t.events?.findLast((e) => e.type === 'view' || e.type === 'reopen');
+    return last?.type === 'view' ? last : null;
+  }
+  function receipt(t, compact = false) {
+    if (me.role !== 'staff') return '';
+    const view = firstView(t);
+    if (!view) return '';
+    return `<span class="view-receipt">${icon('viewed')}<span>IT görüntüledi</span>${compact ? '' : `<span>${name(view.userId)}</span>`}<time datetime="${esc(view.createdAt)}">${date(view.createdAt)}</time></span>`;
   }
   function ticketRow(t, inFinder = false) {
     const claim = t.status === 'new' && me.role !== 'staff' && !inFinder;
     const person = state.users.find((u) => u.id === t.ownerId);
-    return `<div class="ticket-item" data-key="${t.id}"><button class="row ${alerts.isNew(t.id) ? 'unread' : ''}" data-id="${t.id}"><span class="code">${number(t)}</span><span class="subject"><strong>${esc(t.title)}</strong>${t.attachments?.length ? '<span class="has-files" aria-label="Ek sayısı">' + icon('clip') + t.attachments.length + '</span>' : ''}<small>${esc(t.category)} · <span class="${t.priority === urgency[2] ? 'urgent' : ''}">${esc(t.priority)}</span> · ${name(t.ownerId)}</small>${claim ? `<small>${esc([person?.department, t.location].filter(Boolean).join(' · '))} · Bekleme · <time datetime="${esc(t.createdAt)}" data-age>${elapsed(t.createdAt)}</time></small>` : waitInfo(t)}</span>${status(t)}<span>${name(t.assigneeId)}<small>${date(t.updatedAt)}</small></span>${icon('arrow')}</button>${claim ? `<button class="take" data-take="${t.id}">Üzerime al</button>` : ''}</div>`;
+    return `<div class="ticket-item" data-key="${t.id}"><button class="row ${alerts.isNew(t.id) ? 'unread' : ''}" data-id="${t.id}"><span class="code">${number(t)}</span><span class="subject"><strong>${esc(t.title)}</strong>${t.attachments?.length ? '<span class="has-files" aria-label="Ek sayısı">' + icon('clip') + t.attachments.length + '</span>' : ''}<small>${esc(t.category)} · <span class="${t.priority === urgency[2] ? 'urgent' : ''}">${esc(t.priority)}</span> · ${name(t.ownerId)}</small>${claim ? `<small>${esc([person?.department, t.location].filter(Boolean).join(' · '))} · Bekleme · <time datetime="${esc(t.createdAt)}" data-age>${elapsed(t.createdAt)}</time></small>` : waitInfo(t)}${!inFinder && t.status !== 'closed' ? receipt(t, true) : ''}</span>${status(t)}<span>${name(t.assigneeId)}<small>${date(t.updatedAt)}</small></span>${icon('arrow')}</button>${claim ? `<button class="take" data-take="${t.id}">Üzerime al</button>` : ''}</div>`;
   }
   const eventNames = {
     create: 'Talep açıldı',
+    view: 'IT görüntüledi',
     claim: 'Üstlenildi',
     assign: 'Görev atandı',
     wait: 'Beklemeye alındı',
@@ -398,7 +411,7 @@
       ]);
     if (me.role === 'staff') {
       patch(staffRail(), ['.rail-links']);
-      if (page === 'mine') patch(staffFocus(), ['.focus-ticket,.home-grid']);
+      if (page === 'mine') patch(intro(true, ''), ['.home h1', '.focus-ticket,.home-grid']);
     }
     if (!$('#report-start') || !$('.df-dates:focus-within')) list();
     paintFeed();
@@ -411,7 +424,7 @@
     if (
       prior &&
       t.events.length > prior.events.length &&
-      t.events.slice(prior.events.length).every((e) => e.type === 'message')
+      t.events.slice(prior.events.length).every((e) => e.type === 'message' || e.type === 'view')
     ) {
       const scroll = panel.scrollTop;
       const history = $('.history');
@@ -420,8 +433,11 @@
       content.innerHTML = historyMarkup(t);
       history.replaceWith(content.content.querySelector('.history'));
       $('.history').open = opened;
+      if (me.role === 'staff' && firstView(t) && !firstView(prior)) {
+        $('.track').insertAdjacentHTML('afterend', receipt(t));
+      }
       const thread = $('#thread');
-      thread.innerHTML = messagesMarkup(t);
+      if (t.messages.length !== prior.messages.length) thread.innerHTML = messagesMarkup(t);
 
       const fields = panel.querySelectorAll('.facts dd');
       fields[fields.length - 1].textContent = date(t.updatedAt);
@@ -1444,7 +1460,7 @@
       tr('Talep ara', 'Search tickets'),
       `
       <label class="finder-label">${icon('search')}
-        <input id="ticket-find" type="search" aria-label="${tr('Tüm taleplerde ara', 'Search all tickets')}" placeholder="${tr('Numara, başlık, kişi veya kategori…', 'Ticket ID, title, person or category…')}" autocomplete="off" autofocus aria-controls="matches">
+        <input id="ticket-find" type="search" aria-label="${tr('Tüm taleplerde ara', 'Search all tickets')}" placeholder="${window.innerWidth < 450 ? tr('Talep ara…', 'Search tickets…') : tr('Numara, başlık, kişi veya kategori…', 'Ticket ID, title, person or category…')}" autocomplete="off" autofocus aria-controls="matches">
       </label>
       <button class="clear-query" type="button">${tr('Temizle', 'Clear')}</button>
       <div class="lookup-tools"><div class="finder-tabs">${(en ? ['All', 'Open', 'Urgent', 'Closed'] : ['Tümü', 'Açık', 'Acil', 'Kapalı']).map((s, i) => `<button type="button" aria-pressed="${i === 0}">${s}</button>`).join('')}</div><small id="match-count" role="status"></small></div>
@@ -2510,6 +2526,7 @@
       `
  <h2>${esc(t.title)}</h2><small>${name(t.ownerId)} · ${date(t.createdAt)}</small>
  ${progress(t)}
+ ${receipt(t)}
  <p class="copy description">${esc(t.description)}</p>
  ${attachmentList(t)}
  <dl class="facts">${[
@@ -2527,6 +2544,11 @@
  ${!closed && (staff || manage) ? compose(staff) : ''}`,
     );
     initAttachmentList(t);
+    if (!staff && !closed && !firstView(t)) {
+      api('tickets/' + id + '/view', {}).catch(() => {
+        if (selected === id && panel.open) notify('Görüntüleme kaydedilemedi.');
+      });
+    }
     if ($('#message textarea')) $('#message textarea').placeholder = 'Mesajını yaz…';
   }
   async function flyToDesk() {
@@ -2635,7 +2657,11 @@
     if (!force && changes.length) {
       const t = changes[0];
       if (selected && changes.some((x) => x.id === selected)) refreshDetail(selectedTicket(), prev.get(selected));
-      if (!newAlert) notify(number(t) + ' · ' + statuses[t.status] + ' · ' + t.title);
+      if (!newAlert) {
+        const viewed = t.events.at(-1)?.type === 'view' && !firstView(prev.get(t.id) || {});
+        if (!viewed || (me.role === 'staff' && !(selected === t.id && panel.querySelector('.track'))))
+          notify(number(t) + ' · ' + (viewed ? 'IT görüntüledi' : statuses[t.status]) + ' · ' + t.title);
+      }
     }
   }
   async function update(action, data = {}, id = selected) {

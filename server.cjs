@@ -206,6 +206,15 @@ function change(user, id, action, body) {
   const assigned = ticket.assigneeId === user.id;
   const now = date();
   const canManage = admin || assigned;
+  if (action === 'view') {
+    check(!staff, 403, 'Yetkiniz yok.');
+    // One public receipt per open cycle, without changing assignment or queue order.
+    const last = sql(
+      "SELECT type FROM events WHERE ticketId=? AND type IN ('view','reopen') ORDER BY id DESC LIMIT 1",
+    ).get(id);
+    if (ticket.status !== 'closed' && last?.type !== 'view') record(id, action, user, now);
+    return { id };
+  }
   if (action === 'claim') {
     check(!staff, 403, 'Yetkiniz yok.');
     const result = sql(
