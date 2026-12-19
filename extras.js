@@ -199,6 +199,7 @@ function createAlerts({ show, icon, notify, refresh, getState, getToken }) {
     }
   }
   async function connect() {
+    if (window.deskFlowDemo) return;
     if (!allowed()) return;
     const controller = (stream = new AbortController());
     try {

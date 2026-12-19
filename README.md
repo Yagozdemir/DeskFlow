@@ -2,9 +2,15 @@
 
 **Kurum içi IT destek taleplerini tek ekrandan takip edin.** Personel bir sorun bildirir, IT ekibi ortak havuzdan talebi üstlenir ve çözümü kaydeder. Personel, talebin ilk kez kim tarafından görüldüğünü ve şu anda kimin ilgilendiğini ayrı ayrı görebilir.
 
-[Önizleme](https://yagozdemir.github.io/DeskFlow/) · [V2 indir](https://github.com/Yagozdemir/DeskFlow/archive/refs/tags/v2.0.0.zip) · [Sürüm notları](CHANGELOG.md) · [English](#english)
+[V2’yi tarayıcıda aç](https://yagozdemir.github.io/DeskFlow/) · [V2 indir](https://github.com/Yagozdemir/DeskFlow/archive/refs/tags/v2.0.0.zip) · [Sürüm notları](CHANGELOG.md) · [English](#english)
 
 ![DeskFlow V2 yönetici paneli, örnek talep sayıları ve iş kuyruğu](docs/screenshots/v2-dashboard.png)
+
+## Kurulumsuz demo
+
+[DeskFlow V2’yi açın](https://yagozdemir.github.io/DeskFlow/) ve **Personel** seçin. Aynı tarayıcı profilinde yeni bir sekmede aynı adresi açıp **IT Destek** seçin. İki sekme üzerinden bir talebi oluşturabilir, üstlenebilir ve kapatabilirsiniz.
+
+Bu demoda hesaplar örnektir. Rol seçimi erişim güvenliği sağlamaz. Talepler ve ekler yalnızca bu tarayıcının IndexedDB alanında kalır. Başka cihazlarla veya yerel sunucuyla eşitlenmez. Gerçek kişisel bilgi ve özel dosya kullanmayın. Site verilerini silmek demo kayıtlarını da siler.
 
 ## Başlangıç
 
@@ -14,7 +20,7 @@
 node server.cjs
 ```
 
-[127.0.0.1:8787](http://127.0.0.1:8787/) adresini açın. Uygulama Node.js ile gelen SQLite modülünü kullanır. Çalıştırmak için paket kurulumu gerekmez. GitHub Pages yalnızca ekran önizlemelerini sunar.
+[127.0.0.1:8787](http://127.0.0.1:8787/) adresini açın. Uygulama Node.js ile gelen SQLite modülünü kullanır. Çalıştırmak için paket kurulumu gerekmez. Bu kurulum ayrı bir SQLite veritabanıyla çalışır.
 
 ### İki sekmede deneyin
 
@@ -46,7 +52,7 @@ Her iki mod da yalnızca 127.0.0.1 üzerinde dinler. Ağ dağıtımı, TLS ve ku
 
 DeskFlow is a local IT help desk built with Node.js, SQLite and vanilla JavaScript. Staff submit tickets and see when support first opens them. IT agents claim, transfer, discuss and resolve tickets. Administrators manage users and review workloads. The interface supports Turkish and English.
 
-Run `node server.cjs` with Node.js 26 and open [localhost](http://127.0.0.1:8787/) in two tabs. Select **EN**, then try staff and IT support with sample data. The server binds to loopback. The [GitHub Pages preview](https://yagozdemir.github.io/DeskFlow/) shows the interface without running the backend.
+Run `node server.cjs` with Node.js 26 and open [localhost](http://127.0.0.1:8787/) in two tabs. Select **EN**, then try staff and IT support with sample data. The server binds to loopback. The [interactive browser demo](https://yagozdemir.github.io/DeskFlow/) runs without a server. Its sample roles share data only across tabs of the same browser profile. Use synthetic data only.
 
 ## Tests
 
@@ -58,6 +64,7 @@ npm install --no-save --no-package-lock playwright-core
 node tests/portal-flow.cjs
 node tests/portal-media.cjs
 node tests/portal-assistant.cjs
+node tests/pages.cjs
 node tests/browser.cjs
 ```
 

@@ -3,6 +3,10 @@ const mountLanguage = (() => {
   let english = localStorage.getItem('deskflow.lang') === 'en';
   const words = new Map(
     `
+Demo hesabı|Demo account
+Hızlı giriş|Quick sign-in
+Kurulum ve indirme|Setup and download
+Bu demo yalnızca bu tarayıcıda çalışır. Gerçek bilgi veya dosya kullanma.|This demo runs only in this browser. Use sample data and files.
 Pzt|Mon
 Sal|Tue
 Çar|Wed

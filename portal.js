@@ -1,5 +1,6 @@
 'use strict';
 (() => {
+  const browserDemo = window.deskFlowDemo;
   const $ = (s) => document.querySelector(s);
   const root = $('#root'),
     panel = $('#panel');
@@ -688,10 +689,14 @@
       const file = t.attachments[i];
       let loading;
       function getBlob() {
-        return (loading ||= fetch('/api/attachments/' + encodeURIComponent(file.id), {
-          headers: { Authorization: 'Bearer ' + token },
-          signal,
-        })
+        return (loading ||= (
+          browserDemo
+            ? browserDemo.attachment(file.id)
+            : fetch('/api/attachments/' + encodeURIComponent(file.id), {
+                headers: { Authorization: 'Bearer ' + token },
+                signal,
+              })
+        )
           .then((res) => {
             if (!res.ok) throw new Error('Dosya alınamadı.');
             return res.blob();
@@ -775,7 +780,17 @@
     query = '';
     root.replaceChildren($('#login').content.cloneNode(true));
     if (!demoMode) root.querySelectorAll('.roles,.divider').forEach((el) => el.remove());
-    else $('#signin').querySelector('.divider').textContent = 'Yerel demo · Test hesabıyla giriş';
+    else if (browserDemo) {
+      const select = $('#signin select');
+      $('#signin .divider').textContent = 'Hızlı giriş';
+      api('accounts')
+        .then((users) => {
+          select.replaceChildren(...users.map((u) => new Option(u.name + ' · @' + u.username, u.username)));
+          for (const b of root.querySelectorAll('[data-demo]'))
+            b.disabled = !users.some((u) => u.username === b.dataset.demo);
+        })
+        .catch(() => notify('Demo için tarayıcı depolamasını etkinleştirin.'));
+    } else $('#signin').querySelector('.divider').textContent = 'Yerel demo · Test hesabıyla giriş';
     root.querySelectorAll('[data-icon]').forEach((el) => (el.innerHTML = icon(el.dataset.icon)));
     const sky = $('#night-sky'),
       toggle = $('#motion-switch');
@@ -818,6 +833,14 @@
   }
   let stateTag = '';
   async function api(path, data, conditional = false) {
+    if (browserDemo) {
+      try {
+        return await browserDemo.api(path, data, token, conditional ? stateTag : '');
+      } catch (err) {
+        if (err.status === 401) login();
+        throw err;
+      }
+    }
     const r = await fetch('/api/' + path, {
       method: data ? 'POST' : 'GET',
       headers: {
@@ -2503,7 +2526,7 @@
           field('Ad soyad', 'name') +
           field('Departman', 'department') +
           field('Kullanıcı adı', 'username') +
-          field('Şifre (en az 8 karakter)', 'password', 100, 'password') +
+          (browserDemo ? '' : field('Şifre (en az 8 karakter)', 'password', 100, 'password')) +
           select('Yetki', 'role', roles),
         'Hesap oluştur',
       ),
@@ -2941,6 +2964,9 @@
   };
   document.addEventListener('visibilitychange', () => {
     if (token && !document.hidden) refresh().catch(() => {});
+  });
+  browserDemo?.changes?.addEventListener('message', () => {
+    if (token && me) refresh().catch(() => {});
   });
   api('config')
     .then((c) => {

@@ -1,5 +1,9 @@
 # Changelog
 
+## GitHub Pages
+
+- Open the interactive V2 demo at the project URL. Sample accounts share tickets and files across tabs of the same browser profile using IndexedDB. The installation guide and screenshot gallery moved to preview.html.
+
 ## 2.0.0
 
 - Moved the support portal to a local Node.js server with SQLite, staff, IT and administrator accounts. The original browser demo remains available at /v1 in demo mode.

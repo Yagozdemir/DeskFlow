@@ -1,87 +1,56 @@
 <!doctype html>
 <html lang="tr">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#061321">
-<meta name="description" content="DeskFlow V2 ile IT destek taleplerini oluşturun, üstlenin ve çözümü takip edin. Ekranları inceleyin ve yerel sürümü indirin.">
-<title>DeskFlow V2 · IT Destek Merkezi</title>
-<link rel="icon" href="favicon.svg">
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:radial-gradient(ellipse at 90% 28%,#0d3955,transparent 55%),#061321;color:#f4fbff;font:16px/1.6 'Segoe UI',system-ui,sans-serif;min-height:100vh}
-main,header,footer{width:min(91%,1440px);margin:auto}
-header,footer,.brand,.links,.tabs{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
-header,footer{padding:22px 0;border-bottom:1px solid #ffffff20}
-.brand{font-size:24px;letter-spacing:-1px;gap:10px}
-.brand img{width:36px}
-a,button{font:inherit;color:#b6def5;text-underline-offset:5px;cursor:pointer}
-a:hover,button:hover{color:white}
-:focus-visible{outline:3px solid #70efff;outline-offset:4px}
-.hero{display:grid;gap:32px;padding:clamp(40px,6vw,94px) 0;align-items:center}
-h1{font-size:clamp(34px,4.25vw,65px);letter-spacing:-.06em;line-height:1.05;margin:14px 0 20px}
-h1 span,small{color:#6ce5ff}
-p{color:#b1c8da;max-width:45ch;font-size:17px}
-small{font-size:13px;font-weight:700;letter-spacing:.1em}
-.links{justify-content:flex-start;margin-top:26px;gap:22px}
-.cta{background:linear-gradient(110deg,#13c5ff,#81f1ff);color:#032035;padding:13px 23px;border-radius:12px;text-decoration:none;font-weight:700}
-.cta:hover{background:white;color:#06263a}
-figure{margin:0;min-width:0}
-figure img{width:100%;aspect-ratio:1440/945;display:block;border-radius:16px;border:1px solid #ffffff32;box-shadow:0 24px 64px #01091180}
-.tabs{justify-content:center;gap:4px;margin-top:18px}
-button{border:1px solid transparent;background:none;border-radius:20px;padding:8px clamp(8px,1.1vw,18px);font-size:14px}
-button[aria-pressed=true]{background:#103b51;color:#89f5ff;border-color:#32788e}
-figcaption{font-size:14px;color:#bad0de;text-align:center;margin-top:12px}
-#kurulum{border-block:1px solid #ffffff20;padding:26px 0}
-h2{margin:0 0 18px;letter-spacing:-.03em}
-ol{padding:0;list-style-position:inside;display:grid;gap:16px;margin:0}
-li::marker{color:#72e8ff;font-weight:700}
-code{color:#86efff}
-footer{border:none;font-size:14px;color:#9fb9cb}
-@media(min-width:920px){.hero{grid-template-columns:4fr 6fr;gap:5%}ol{grid-template-columns:repeat(3,1fr)}}
-@media(prefers-reduced-motion:no-preference){.show{animation:rise .35s ease-out}@keyframes rise{from{opacity:.35;transform:translateY(8px)}}a,button{transition:background-color .2s,color .2s}}
-</style>
-</head>
-<body>
-<header><strong class="brand"><img src="favicon.svg" alt="">DeskFlow</strong><a href="https://github.com/Yagozdemir/DeskFlow">GitHub ↗</a></header>
-<main>
-<section class="hero">
-<div><small>IT DESTEK MERKEZİ · V2.0.0</small>
-<h1>Talebini ilet.<br><span>Çözümü izle.</span></h1>
-<p>IT ekibinin talebini ne zaman gördüğünü, kimin üstlendiğini ve nasıl çözdüğünü tek ekrandan izle.</p>
-<div class="links"><a class="cta" href="https://github.com/Yagozdemir/DeskFlow/archive/refs/tags/v2.0.0.zip">V2’yi indir ↓</a><a href="#kurulum">Nasıl kurulur?</a></div>
-</div>
-<figure>
-<a id="full" href="docs/screenshots/v2-dashboard.png" target="_blank" rel="noopener" aria-label="Önizlemeyi büyüt"><img class="show" id="screen" src="docs/screenshots/v2-dashboard.png" alt="IT panelinde örnek talep istatistikleri"></a>
-<div class="tabs" role="group" aria-label="Ekran önizlemeleri">
-<button data-page="dashboard" aria-pressed="true">IT paneli</button>
-<button data-page="request" aria-pressed="false">Yeni talep</button>
-<button data-page="search" aria-pressed="false">Arama</button>
-<button data-page="login" aria-pressed="false">Giriş</button>
-</div>
-<figcaption aria-live="polite">Önizleme · Açık işleri, bekleyen talepleri ve ekip yükünü incele.</figcaption>
-</figure>
-</section>
-<section id="kurulum"><h2>Bilgisayarında çalıştır</h2>
-<ol><li><a href="https://nodejs.org/">Node.js 26</a> kur ve ZIP dosyasını çıkar.</li>
-<li>Proje klasöründe <code>node server.cjs</code> çalıştır.</li>
-<li><a href="http://127.0.0.1:8787/">Yerel paneli aç</a> ve bir demo rolü seç.</li></ol>
-</section>
-</main>
-<footer><span>Yağız Özdemir</span><a href="v1.html">V1 tarayıcı demosu</a><a href="https://github.com/Yagozdemir/DeskFlow/releases/tag/v2.0.0">Sürüm notları ↗</a></footer>
-<script>
-const captions={dashboard:'Açık işleri, bekleyen talepleri ve ekip yükünü incele.',request:'Sorunu anlat, önceliğini seç ve ekran görüntüsü ekle.',search:'Ctrl + K ile numara, başlık, kişi veya kategori ara.',login:'Personel, IT destek veya yönetici hesabıyla başla.'};
-const screenShot=document.querySelector('#screen');
-const buttons=document.querySelectorAll('[data-page]');
-for(const button of buttons) button.onclick=()=>{
-  const page=button.dataset.page;
-  for(const item of buttons)item.setAttribute('aria-pressed',String(item===button));
-  screenShot.src=document.querySelector('#full').href='docs/screenshots/v2-'+page+'.png';
-  screenShot.alt=button.textContent+' ekranı';
-  document.querySelector('figcaption').textContent='Önizleme · '+captions[page];
-  screenShot.classList.remove('show');
-  void screenShot.offsetWidth;
-  screenShot.classList.add('show');
-};
-</script>
-</body></html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#001f2e" />
+    <title>DeskFlow V2 · IT Destek Merkezi</title>
+    <meta name="description" content="Personel, IT ve yönetici rollerinde DeskFlow V2’yi tarayıcında dene." />
+    <link rel="icon" type="image/svg+xml" sizes="any" href="favicon.svg?v=4" />
+    <link rel="stylesheet" href="portal.css" />
+    <link rel="stylesheet" href="extras.css" />
+    <style>
+      #root #signin select {display:block;width:100%;height:50px;margin-top:8px;padding:0 12px;font:inherit;border-radius:12px;color:inherit;border:1px solid #48bce28c;background:#031b2b}
+      #root #signin .setup {display:block;text-align:center;font-size:13px;color:inherit;margin-top:22px;text-underline-offset:4px}
+      #root #signin .setup:hover {color:var(--accent)}
+      html[data-theme=light] #root #signin select {background:white;color:#003e5c}
+    </style>
+  </head>
+  <body>
+    <main id="root"></main>
+    <dialog id="panel"></dialog>
+    <div id="toast" role="status" hidden></div>
+    <template id="login">
+      <section class="night-login">
+        <canvas id="night-sky" aria-hidden="true"></canvas>
+        <div class="sky-tools">
+          <div class="brand"><img src="favicon.svg" alt="" />DeskFlow</div>
+          <button type="button" id="motion-switch"></button>
+        </div>
+        <div class="night-story">
+          <div class="story-tag">IT DESTEK MERKEZİ</div>
+          <h2><span>Sorununu bildir.</span><span>Çözümü takip et.</span></h2>
+          <p>IT ekibinle yazış, dosya paylaş ve taleplerini tek yerden yönet.</p>
+        </div>
+        <form id="signin">
+          <div class="login-lock" data-icon="access"></div>
+          <h1>Hoş geldin</h1>
+          <p>Bu demo yalnızca bu tarayıcıda çalışır. Gerçek bilgi veya dosya kullanma.</p>
+          <label>Demo hesabı<select required name="username"></select></label>
+          <button class="primary">Giriş yap <span data-icon="arrow"></span></button>
+          <div class="divider">Test hesabıyla giriş</div>
+          <div class="roles">
+            <button type="button" data-demo="personel"><span data-icon="users"></span>Personel</button>
+            <button type="button" data-demo="it"><span data-icon="assets"></span>IT Destek</button>
+            <button type="button" data-demo="admin"><span data-icon="shield"></span>Yönetici</button>
+          </div>
+          <a class="setup" href="preview.html">Kurulum ve indirme</a>
+        </form>
+      </section>
+    </template>
+    <script src="browser-demo.js"></script>
+    <script src="extras.js?v=201"></script>
+    <script src="locale.js?v=201"></script>
+    <script src="portal.js?v=201"></script>
+  </body>
+</html>
