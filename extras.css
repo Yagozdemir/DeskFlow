@@ -834,3 +834,34 @@ html:has(.tour) #root .support :is(.panorama,.metric,.df-panel,.df-account,.focu
  #panel .tour-actions button{padding-inline:10px;font-size:13px}
  #panel .tour-actions .primary{min-width:74px}
 }
+
+/* DeskFlow launch sequence */
+html #root .night-login .pilot{
+ position:absolute;left:0;top:0;z-index:0;width:clamp(124px,12vw,250px);height:auto;aspect-ratio:8/7;display:block;
+ border:0;background:none;padding:0;box-shadow:none;border-radius:50%;will-change:transform;opacity:1
+}
+#root .pilot .flow-bot{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 9px 16px #00192ebb);transition:scale .35s}
+#root .pilot:not(:disabled):hover .flow-bot{scale:1.12}
+#root .night-login #signin{isolation:isolate;position:relative}
+#root .night-login #signin:before{content:"";pointer-events:none;position:absolute;inset:-1px;border-radius:inherit;padding:1.5px;background:conic-gradient(from var(--orbit),transparent 0 35%,#7befff 42%,#fff 44%,transparent 50% 86%,#00c2ff 94%,transparent);mask:linear-gradient(white 0 0) content-box exclude,linear-gradient(white 0 0)}
+@property --orbit{syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes edgeFlight{to{--orbit:360deg}}
+@keyframes wordArrival{from{opacity:0;translate:0 28px;filter:blur(9px);letter-spacing:-.025em}to{opacity:1;translate:0 0;filter:none}}
+@keyframes starSweep{to{background-position:220% center}}
+@keyframes lockPulse{50%{box-shadow:0 0 0 8px #00c2ff0c,0 0 26px #00c2ff30}}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.quiet-motion) #root .night-login #signin:before{animation:edgeFlight 7s linear infinite}
+ html:not(.quiet-motion) #root .night-story h2 span{animation:wordArrival .76s .18s cubic-bezier(.15,.7,.24,1) backwards}
+ html:not(.quiet-motion) #root .night-story h2 span+span{animation:wordArrival .8s .36s cubic-bezier(.15,.7,.24,1) backwards,starSweep 6s linear infinite}
+ html:not(.quiet-motion) #root .night-story p{animation:flowPop .55s .65s backwards}
+ html:not(.quiet-motion) #root #signin .login-lock{animation:lockPulse 3s infinite}
+}
+html[data-theme=dark] #root .night-story h2 span+span{background:linear-gradient(105deg,#7befff 15%,#fff 38%,#00c2ff 62%,#7befff 85%) 0 0/220% auto;background-clip:text}
+#root .night-login .night-story{position:relative;pointer-events:none}
+#root .night-login #signin .roles button:hover{transform:translateY(-4px);box-shadow:0 8px 24px #00c2ff24}
+#root .night-login .sky-tools{z-index:2}
+@media(max-width:849px){html #root .night-login .pilot{width:clamp(92px,26vw,140px)}}
+@media(min-width:850px) and (max-width:1150px){html #root .night-login .pilot{width:106px}}
+
+html #root .night-login button.pilot {transition:none;animation:none}
+html.quiet-motion #root .night-login .pilot *{animation:none!important}

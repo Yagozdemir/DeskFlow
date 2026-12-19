@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added a replayable space flight to sign-in with parallax, an animated robot and reduced-motion support.
+
 - Show the skippable tour once per account and keep manual replay available. Pair the dark blue theme with white and ice blue across the portal.
 
 - Added animated IT and admin dashboards, illustrated counters, chart details and a role-specific guided tour with spotlight, keyboard navigation and return to the previous view.

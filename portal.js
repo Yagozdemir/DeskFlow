@@ -764,7 +764,7 @@
     const reduce = matchMedia('(prefers-reduced-motion: reduce)');
     function motion(paused) {
       document.documentElement.classList.toggle('quiet-motion', paused);
-      sky.dataset.paused = String(paused);
+      sky.dataset.paused = String(paused); if($('.pilot'))$('.pilot').disabled=paused;
       toggle.setAttribute('aria-label', paused ? 'Animasyonu başlat' : 'Animasyonu duraklat');
       toggle.title = toggle.getAttribute('aria-label');
       toggle.innerHTML = paused
@@ -778,7 +778,8 @@
     };
     disposeSky?.();
     mountTheme();
-    disposeSky = startNightScene(sky);
+    sky.insertAdjacentHTML('afterend','<button type="button" class="pilot" aria-label="Uçuşu tekrar oynat" title="Uçuşu tekrar oynat">'+flowBot+'</button>');
+    $('.pilot').disabled=sky.dataset.paused==='true';disposeSky = startNightScene(sky);
   }
   let stateTag = '';
   async function api(path, data, conditional = false) {
