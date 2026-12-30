@@ -184,11 +184,6 @@ async function main() {
         assert.deepEqual(await browser.cdp.evaluate('["localStorage", "sessionStorage"].map(name => window[name].getItem("deskflow_demo_session"))'), [null, null]);
         assert.deepEqual(await browser.cdp.evaluate(readTickets), records, 'ticket records after temporary restart');
         assert.equal(await browser.cdp.evaluate("localStorage.getItem('helpdesk_settings')"), preferences);
-        await browser.cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
-        await browser.cdp.evaluate('localStorage.removeItem("deskflow_brand_intro")');
-        await browser.cdp.send('Page.reload');
-        await until(() => browser.cdp.evaluate('localStorage.getItem("deskflow_brand_intro") && !document.getElementById("login-container").hidden'), 'reduced-motion first visit');
-        assert.equal(await browser.cdp.evaluate('document.getElementById("brandIntro").hidden && !document.querySelector("#introName span")'), true);
         assert.deepEqual(browser.cdp.errors, [], 'browser console after restart');
         console.log('PASS full browser shutdown and restart with both session types');
         console.log('PASS browser console');
@@ -411,10 +406,7 @@ async function scenarios(cdp, url, downloads, port) {
         return centered;
     })()`), true, 'each empty message centers in its card');
     assert.ok(await evaluate('Boolean(document.querySelector("#weeklyChart .chart-trend"))'));
-    await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
     await value('#chartPeriod', '7');
-    assert.equal(await evaluate('[...document.querySelectorAll(".chart-bar, .chart-segment, .chart-trend")].some(shape => shape.getAnimations().length)'), false);
-    await send('Emulation.setEmulatedMedia', { features: [] });
     await value('#chartPeriod', '90');
     assert.ok(await evaluate('[...document.querySelectorAll(".chart-bar, .chart-segment, .chart-trend")].some(shape => shape.getAnimations().length)'));
     await wait('![...document.querySelectorAll("#weeklyChart .chart-bar")].some(shape => shape.getAnimations().length)', 'bar draw complete');

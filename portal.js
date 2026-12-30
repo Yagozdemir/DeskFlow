@@ -63,7 +63,7 @@
   }
 
   function mountWorkspaceTools() {
-    const media = matchMedia('(prefers-reduced-motion: reduce)');
+    const media = matchMedia('not all');
     const paused = () => localStorage.getItem('dfMotion') === 'paused' || media.matches;
     const motion = document.createElement('button');
     motion.type = 'button';
@@ -792,7 +792,7 @@
     root.querySelectorAll('[data-icon]').forEach((el) => (el.innerHTML = icon(el.dataset.icon)));
     const sky = $('#night-sky'),
       toggle = $('#motion-switch');
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+    const reduce = matchMedia('not all');
     function motion(paused) {
       document.documentElement.classList.toggle('quiet-motion', paused);
       sky.dataset.paused = String(paused);
@@ -1434,7 +1434,7 @@
       el &&
       !(
         document.documentElement.classList.contains('quiet-motion') ||
-        matchMedia('(prefers-reduced-motion: reduce)').matches
+        matchMedia('not all').matches
       )
     ) {
       el.animate(
@@ -2585,7 +2585,7 @@
       !scene ||
       !pilot ||
       document.documentElement.classList.contains('quiet-motion') ||
-      matchMedia('(prefers-reduced-motion: reduce)').matches
+      matchMedia('not all').matches
     ) {
       render();
       return;
@@ -2823,7 +2823,7 @@
         newTab &&
         newTab.offsetWidth &&
         !document.documentElement.classList.contains('quiet-motion') &&
-        !matchMedia('(prefers-reduced-motion:reduce)').matches
+        !matchMedia('not all').matches
       ) {
         const rect = newTab.getBoundingClientRect();
         const slide = document.createElement('i');
@@ -2940,7 +2940,7 @@
               block: 'nearest',
               behavior:
                 document.documentElement.classList.contains('quiet-motion') ||
-                matchMedia('(prefers-reduced-motion: reduce)').matches
+                matchMedia('not all').matches
                   ? 'instant'
                   : 'smooth',
             });

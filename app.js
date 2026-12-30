@@ -95,7 +95,7 @@ let demoChannel;
 let workspaceActive = false;
 let slaTimer;
 const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
-const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const reducedMotion = window.matchMedia('not all');
 const finePointer = window.matchMedia('(hover: hover) and (pointer: fine) and (min-width: 841px)');
 const lightMotion = (window.navigator?.hardwareConcurrency || 8) <= 4 || (window.navigator?.deviceMemory || 8) <= 4;
 

@@ -460,7 +460,7 @@ article small {
     transform: translateX(50px);
   }
 }
-@media (prefers-reduced-motion: reduce) {
+@media not all{
   * {
     animation: none !important;
     transition: none !important;
@@ -1001,7 +1001,7 @@ body:has(.support) dialog .note {
     font-size: 27px;
   }
 }
-@media (prefers-reduced-motion: reduce) {
+@media not all{
   .bar {
     animation: none;
   }
@@ -1116,7 +1116,7 @@ body:has(.support) dialog .note {
     margin-top: 24px;
   }
 }
-@media (prefers-reduced-motion: reduce) {
+@media not all{
   #signin .primary:disabled span {
     animation: none;
   }
@@ -1319,7 +1319,7 @@ body:has(.support) dialog .note {
     grid-template-columns: 1.5fr 1fr;
   }
 }
-@media (prefers-reduced-motion: no-preference) {
+@media all {
   .df-track span {
     animation: df-grow 0.5s ease-out both;
   }
@@ -1783,7 +1783,7 @@ body:has(.support) #toast {
     font-size: 11px;
   }
 }
-@media (prefers-reduced-motion: reduce) {
+@media not all{
   *,
   *::before,
   *::after {
@@ -1919,7 +1919,7 @@ body:has(.support) #toast {
   max-height: 54vh;
   object-fit: contain;
 }
-@media (prefers-reduced-motion: no-preference) {
+@media all {
   .df-file,
   .df-enlarged .df-thumb img {
     animation: enter 0.23s ease-out;
@@ -2750,7 +2750,7 @@ body:has(.support) dialog .choice-body h2 {
     transform: translateY(-6px) rotate(2deg);
   }
 }
-@media (prefers-reduced-motion: no-preference) {
+@media all {
   .choice-body,
   .ticket-input {
     animation: enter 0.28s ease-out;
@@ -2784,7 +2784,7 @@ body:has(.support) dialog .choice-body h2 {
 .night-login:has([data-paused='true']) .night-story * {
   animation: none;
 }
-@media (prefers-reduced-motion: reduce) {
+@media not all{
   #panel[open],
   .night-login *,
   #panel #create .picked-art,
@@ -2864,7 +2864,7 @@ body:has(.support) dialog .choice-body h2 {
     width: auto;
   }
 }
-@media (prefers-reduced-motion: no-preference) {
+@media all {
   #list .row.just-created {
     animation: new-row 1.6s ease-out;
   }
@@ -3193,7 +3193,7 @@ body:has(.support) dialog .choice-body h2 {
     margin-top: auto;
   }
 }
-@media (prefers-reduced-motion: no-preference) {
+@media all {
   .tip-art {
     animation: levitate 4.8s ease-in-out infinite;
   }
@@ -3581,7 +3581,7 @@ body:has(.support) #panel .finder-tabs button:not([aria-pressed=true]):hover{bac
     grid-column: auto;
   }
 }
-@media (prefers-reduced-motion: reduce) {
+@media not all{
   .df-admin .report-link {
     transition: none;
     transform: none;

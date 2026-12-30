@@ -792,7 +792,7 @@ function mountTheme(){
  btn.onclick=()=>{
    const theme=document.documentElement.dataset.theme==='light'?'dark':'light';
    const change=()=>{setPortalTheme(theme);localStorage.setItem('deskflow.theme',theme)};
-   if((document.documentElement.classList.contains('quiet-motion')||matchMedia('(prefers-reduced-motion: reduce)').matches))return change();
+   if((document.documentElement.classList.contains('quiet-motion')||matchMedia('not all').matches))return change();
    if(!document.startViewTransition){change();document.body.animate([{opacity:.55},{opacity:1}],{duration:280});return}
    const r=btn.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
    const radius=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));

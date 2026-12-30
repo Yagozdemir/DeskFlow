@@ -413,7 +413,7 @@ table {
     outline-offset: 2px;
 }
 
-@media (prefers-reduced-motion: reduce) {
+@media not all{
     *, *::before, *::after {
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
@@ -2831,7 +2831,7 @@ body.theme-switching {
 @keyframes drawer-out { from { transform: translateX(0); } to { transform: translateX(100%); } }
 .toggle-track { transition: background-color var(--transition-fast), border-color var(--transition-fast); }
 
-@media (prefers-reduced-motion: reduce) {
+@media not all{
     .login-brand, .login-showcase, .login-frame, .login-form > *,
     .login-form[data-state="error"] .login-error, .login-leaving .login-page,
     .login-hero::after, .login-ambient, .login-ambient > i, .login-ambient::before,
@@ -3239,7 +3239,7 @@ body.theme-switching {
 .login-hero:not(.showcase-visible) .login-ambient::before,
 .login-hero:not(.showcase-visible) .login-ambient > i { animation-play-state: paused; }
 
-@media (prefers-reduced-motion: reduce) {
+@media not all{
     .brand-intro, .auth-wave, .showcase-light, .preview-complete { display: none; }
     :is(.intro-mark path, .intro-name span, .intro-caption, .login-return .login-page, .login-leaving .login-frame,
         .preview-visible *, .view.active, .view.active > *, .command-overlay.show .command-dialog,
@@ -3364,7 +3364,7 @@ body.theme-switching {
 @media (min-width: 1025px) {
     .sidebar-collapsed :is(.desk-nav-heading, .desk-nav-count) { display: none; }
 }
-@media (prefers-reduced-motion: reduce) {
+@media not all{
     .desk-nav-fold { transition: none; }
     .desk-sla-time .sla-progress, .desk-catalog .desk-catalog-card { animation: none; }
 }
